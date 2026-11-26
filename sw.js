@@ -1,5 +1,5 @@
-// FunLingo Network-First PWA Service Worker v12
-const CACHE_NAME = 'funlingo-pwa-v12';
+// FunLingo Network-First PWA Service Worker v13
+const CACHE_NAME = 'funlingo-pwa-v13';
 const ASSETS = [
   './',
   './index.html',
