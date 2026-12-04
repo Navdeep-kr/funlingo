@@ -1,0 +1,11 @@
+{
+  "images": [
+    {
+      "size": "1024x1024",
+      "idiom": "universal",
+      "filename": "app_icon_1024.png",
+      "platform": "ios"
+    }
+  ],
+  "info": { "version": 1, "author": "xcode" }
+}

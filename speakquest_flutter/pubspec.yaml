@@ -1,0 +1,38 @@
+name: speakquest
+description: "SpeakQuest - Spoken English Mastery & Interactive Practice App"
+publish_to: "none"
+version: 1.1.0+2
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.7.0
+  webview_flutter_android: ^3.16.0
+  webview_flutter_wkwebview: ^3.13.0
+  permission_handler: ^11.3.1
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/speakquest_logo.png
+    - assets/web/index.html
+    - assets/web/privacy.html
+    - assets/web/styles/speakquest.css
+    - assets/web/scripts/sq-core.js
+    - assets/web/scripts/sq-engines.js
+    - assets/web/icon-192.png
+    - assets/web/icon-512.png
+    - assets/web/icon-192.svg
+    - assets/web/icon-512.svg
+    - assets/web/manifest.webmanifest
+    - assets/web/sw.js
+    - assets/web/assets/speakquest/

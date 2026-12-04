@@ -1,14 +1,14 @@
 {
-  "id": "com.funlingo.app",
-  "name": "FunLingo - Spoken English Mastery",
-  "short_name": "FunLingo",
-  "description": "Master spoken English confidence with real-time pronunciation karaoke, living mascot Zippy, interactive branching stories, and cooperative speaking duos.",
+  "id": "com.speakquest.app",
+  "name": "SpeakQuest - Spoken English Mastery",
+  "short_name": "SpeakQuest",
+  "description": "Speak English confidently with real-time pronunciation practice, interactive mini-games, 3 fluency levels, and real-life conversation courses.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0F172A",
-  "theme_color": "#845EC2",
+  "background_color": "#F4EFFE",
+  "theme_color": "#7C3AED",
   "categories": ["education", "social", "productivity"],
   "prefer_related_applications": false,
   "icons": [
@@ -35,18 +35,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "icon-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
     }
   ],
   "screenshots": [
@@ -67,31 +55,31 @@
   ],
   "shortcuts": [
     {
-      "name": "Daily Spoken Practice",
+      "name": "Practice Speaking",
       "short_name": "Speak",
-      "description": "Practice spoken English with real-time karaoke phoneme feedback",
+      "description": "Live speech recognition & pronunciation feedback",
       "url": "./?action=speak",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Coffee Break Stories",
-      "short_name": "Talk",
-      "description": "Interactive branching spoken role-play dialogues",
-      "url": "./?action=talk",
+      "name": "Fun Learning Games",
+      "short_name": "Games",
+      "description": "Word Blitz, Sentence Scramble, Voice Echo & Grammar Rush",
+      "url": "./?action=games",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Weekly Leagues",
-      "short_name": "Leagues",
-      "description": "30-player weekly spoken leaderboard",
-      "url": "./?action=leagues",
+      "name": "Courses Hub",
+      "short_name": "Learn",
+      "description": "4 interactive video & speaking courses",
+      "url": "./?action=courses",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Speaking Duos",
-      "short_name": "Duos",
-      "description": "Cooperative partner practice and shared duo streak",
-      "url": "./?action=duos",
+      "name": "My Progress",
+      "short_name": "Progress",
+      "description": "Track your streak, XP, words learned & fluency level",
+      "url": "./?action=progress",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]

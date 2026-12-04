@@ -1,0 +1,3934 @@
+/* ==========================================================================
+       SPEAKQUEST MASTER CARD INTERACTIONS & VOICE CALL SIMULATOR LOGIC
+       ========================================================================== */
+    (function initSpeakQuestInteractiveBridge() {
+      // 1. Live Call Timer & Audio Simulation
+      let callTimerInterval = null;
+      let callSeconds = 0;
+      let isSpeakerMuted = false;
+
+      function startCallTimer() {
+        callSeconds = 0;
+        const timerEl = document.getElementById('aiCallTimer');
+        if (timerEl) timerEl.textContent = '00:00';
+        clearInterval(callTimerInterval);
+        callTimerInterval = setInterval(() => {
+          callSeconds++;
+          const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const secs = String(callSeconds % 60).padStart(2, '0');
+          if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+        }, 1000);
+      }
+
+      function stopCallTimer() {
+        clearInterval(callTimerInterval);
+      }
+
+      // Hook into aiFreeTalkEngine
+      if (window.aiFreeTalkEngine) {
+        const origStartCall = window.aiFreeTalkEngine.startCall.bind(window.aiFreeTalkEngine);
+        const origEndCall = window.aiFreeTalkEngine.endCall.bind(window.aiFreeTalkEngine);
+
+        window.aiFreeTalkEngine.startCall = function() {
+          origStartCall();
+          startCallTimer();
+          if (sounds && sounds.playBubble) sounds.playBubble();
+          if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
+          // Animate avatar
+          renderZippyTo('aiZippyCallMount', 'excited', 60);
+        };
+
+        window.aiFreeTalkEngine.endCall = function() {
+          stopCallTimer();
+          origEndCall();
+          if (sounds && sounds.playPop) sounds.playPop();
+          if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+        };
+      }
+
+      // Tray End Call button
+      const trayEndBtn = document.getElementById('aiEndCallTrayBtn');
+      if (trayEndBtn) {
+        trayEndBtn.addEventListener('click', () => {
+          if (window.aiFreeTalkEngine) window.aiFreeTalkEngine.endCall();
+        });
+      }
+
+      // Speaker Toggle
+      const speakerBtn = document.getElementById('aiSpeakerToggleBtn');
+      const speakerIcon = document.getElementById('aiSpeakerIcon');
+      if (speakerBtn) {
+        speakerBtn.addEventListener('click', () => {
+          isSpeakerMuted = !isSpeakerMuted;
+          if (speakerIcon) speakerIcon.textContent = isSpeakerMuted ? '🔇' : '🔊';
+          if (sounds && sounds.playPop) sounds.playPop();
+          showToast(isSpeakerMuted ? 'Speaker Audio Muted' : 'HD Speaker Audio On');
+        });
+      }
+
+      // 2. Wire Up All 6 Learning Cards & Hero Banner
+      function wireLearningCards() {
+        // Card 1: Daily Lessons
+        const card1 = document.getElementById('cardDailyLessons');
+        if (card1) {
+          card1.addEventListener('click', () => {
+            if (sounds && sounds.playPop) sounds.playPop();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            if (typeof launchSelectedLesson === 'function') {
+              selectedLessonToStart = '1-1';
+              launchSelectedLesson();
+            } else {
+              switchScreen('practice');
+            }
+          });
+        }
+
+        // Card 2: Listen & Learn
+        const card2 = document.getElementById('cardListenLearn');
+        if (card2) {
+          card2.addEventListener('click', () => {
+            if (sounds && sounds.playPop) sounds.playPop();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            switchScreen('talk');
+          });
+        }
+
+        // Card 3: Practice Speaking
+        const card3 = document.getElementById('cardPracticeSpeaking');
+        if (card3) {
+          card3.addEventListener('click', () => {
+            if (sounds && sounds.playKaraokeStep) sounds.playKaraokeStep(1);
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            if (typeof launchSelectedLesson === 'function') {
+              selectedLessonToStart = '1-1';
+              launchSelectedLesson();
+            } else {
+              switchScreen('practice');
+            }
+          });
+        }
+
+        // Card 4: Build Vocabulary
+        const card4 = document.getElementById('cardBuildVocab');
+        if (card4) {
+          card4.addEventListener('click', () => {
+            if (sounds && sounds.playPop) sounds.playPop();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            if (typeof launchSelectedLesson === 'function') {
+              selectedLessonToStart = '1-2';
+              launchSelectedLesson();
+            } else {
+              switchScreen('practice');
+            }
+          });
+        }
+
+        // Card 5: Grammar Made Easy
+        const card5 = document.getElementById('cardGrammarEasy');
+        if (card5) {
+          card5.addEventListener('click', () => {
+            if (sounds && sounds.playPop) sounds.playPop();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            if (typeof launchSelectedLesson === 'function') {
+              selectedLessonToStart = '1-3';
+              launchSelectedLesson();
+            } else {
+              switchScreen('practice');
+            }
+          });
+        }
+
+        // Card 6: Real-Life Conversations (AI VOICE CALL SIMULATOR!)
+        const card6 = document.getElementById('cardRealConversations');
+        if (card6) {
+          card6.addEventListener('click', () => {
+            if (sounds && sounds.playBubble) sounds.playBubble();
+            if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
+            if (window.aiFreeTalkEngine) {
+              window.aiFreeTalkEngine.startCall();
+            }
+          });
+        }
+
+        // Fluency Challenge Banner & Hitbox
+        const joinBtn = document.getElementById('challengeJoinBtn');
+        const fluBanner = document.getElementById('fluencyChallengeBanner');
+        const openChallenge = () => {
+          if (sounds && sounds.playFlameIgnite) sounds.playFlameIgnite();
+          if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
+          if (typeof openStreakModal === 'function') openStreakModal();
+        };
+        if (joinBtn) joinBtn.addEventListener('click', openChallenge);
+        if (fluBanner) fluBanner.addEventListener('click', openChallenge);
+
+        // Hero Welcome Banner
+        const heroBanner = document.getElementById('speakquestHeroBanner');
+        if (heroBanner) {
+          heroBanner.addEventListener('click', () => {
+            if (sounds && sounds.playBubble) sounds.playBubble();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            if (typeof speakTutorText === 'function') {
+              speakTutorText("Welcome to SpeakQuest! Tap any card to begin your English journey today.", 1.0);
+            }
+            showToast("🌟 Welcome to SpeakQuest! Learn, practice and speak English confidently!");
+          });
+        }
+
+        // Header Avatar & Bell Buttons
+        const headerAvatar = document.getElementById('headerAvatarBtn');
+        if (headerAvatar) {
+          headerAvatar.addEventListener('click', () => {
+            if (sounds && sounds.playPop) sounds.playPop();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            if (typeof openShop === 'function') openShop('pro');
+          });
+        }
+
+        const headerBell = document.getElementById('headerBellBtn');
+        if (headerBell) {
+          headerBell.addEventListener('click', () => {
+            if (sounds && sounds.playPop) sounds.playPop();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            if (typeof openStreakModal === 'function') openStreakModal();
+          });
+        }
+
+        // Bottom Dock Nav Items
+        const navHome = document.getElementById('navItemHome');
+        if (navHome) {
+          navHome.addEventListener('click', () => {
+            switchScreen('learn');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+
+        const navLearn = document.getElementById('navItemLearn');
+        if (navLearn) {
+          navLearn.addEventListener('click', () => {
+            switchScreen('learn');
+            const mapEl = document.getElementById('learnMapContainer');
+            if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth' });
+          });
+        }
+
+        const navPractice = document.getElementById('navItemPractice');
+        if (navPractice) {
+          navPractice.addEventListener('click', () => {
+            if (typeof launchSelectedLesson === 'function') {
+              selectedLessonToStart = '1-1';
+              launchSelectedLesson();
+            } else {
+              switchScreen('practice');
+            }
+          });
+        }
+
+        const navProgress = document.getElementById('navItemProgress');
+        if (navProgress) {
+          navProgress.addEventListener('click', () => {
+            if (typeof openStreakModal === 'function') openStreakModal();
+          });
+        }
+
+        const navMore = document.getElementById('navItemMore');
+        if (navMore) {
+          navMore.addEventListener('click', () => {
+            if (typeof openShop === 'function') openShop('pro');
+          });
+        }
+      }
+
+      // 3. Pro Tab Handler in Shop
+      const origUpdateShopUI = window.updateShopUI;
+      window.updateShopUI = function() {
+        if (currentShopCategory === 'pro') {
+          const container = document.getElementById('shopItemsContainer');
+          if (container) {
+            container.innerHTML = `
+              <div class="pro-membership-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                  <div>
+                    <span class="chip" style="background: #F59E0B; color: #1E1B4B; font-size: 0.72rem; font-weight: 900;">SUPER TIER</span>
+                    <h3 style="font-size: 1.35rem; font-weight: 900; margin-top: 4px; color: #FFFFFF;">👑 SpeakQuest Pro</h3>
+                  </div>
+                  <span style="font-size: 1.8rem;">⚡</span>
+                </div>
+                <div class="pro-perk-item"><span class="pro-perk-icon">✓</span> <span>Unlimited AI Conversational Voice Calls</span></div>
+                <div class="pro-perk-item"><span class="pro-perk-icon">✓</span> <span>Deep Accent & Phonetic Diagnostics</span></div>
+                <div class="pro-perk-item"><span class="pro-perk-icon">✓</span> <span>Infinite Streak Freeze Shield Insurance</span></div>
+                <div class="pro-perk-item"><span class="pro-perk-icon">✓</span> <span>Unlock Exclusive Royal Crown & Mascot Capes</span></div>
+                <div class="pro-perk-item"><span class="pro-perk-icon">✓</span> <span>2x XP Boost on all Daily Quests</span></div>
+
+                <button class="btn-3d btn-yellow" id="activateProTrialBtn" style="width: 100%; margin-top: 14px; padding: 12px; font-size: 0.95rem; font-weight: 900;">
+                  <span>🌟 Start 7-Day Free Trial (or 100 💎)</span>
+                </button>
+              </div>
+            `;
+            const actBtn = document.getElementById('activateProTrialBtn');
+            if (actBtn) {
+              actBtn.addEventListener('click', () => {
+                if (sounds && sounds.playTrophyCheer) sounds.playTrophyCheer();
+                if (typeof triggerConfetti === 'function') triggerConfetti();
+                if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
+                showToast("🎉 Welcome to SpeakQuest Pro! All Pro features unlocked!");
+                const modal = document.getElementById('shopModal');
+                if (modal) modal.classList.remove('active');
+              });
+            }
+          }
+          const balanceEl = document.getElementById('shopGemsBalance');
+          if (balanceEl) balanceEl.textContent = appState.gems;
+          renderZippyTo('shopZippyMount', 'celebrating', 84);
+          document.querySelectorAll('.shop-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.shopCat === 'pro');
+          });
+          return;
+        }
+        if (origUpdateShopUI) origUpdateShopUI();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', wireLearningCards);
+      } else {
+        setTimeout(wireLearningCards, 400);
+      }
+    })();
+
+/* ==========================================================================
+       SCREENS 1-4 JAVASCRIPT ENGINE (SPLASH -> WELCOME -> GOAL -> LEVEL -> HOME)
+       ========================================================================== */
+    (function initOnboardingFlowScreens() {
+      // 1. Splash Screen Auto-dismiss
+      const splash = document.getElementById('speakquestSplashScreen');
+      function dismissSplash() {
+        if (!splash || splash.classList.contains('hidden')) return;
+        splash.classList.add('hidden');
+        if (sounds && sounds.playBubble) sounds.playBubble();
+      }
+
+      if (splash) {
+        // Fast handoff inside Android APK (which already showed native splash), gentle reveal on web
+        const splashDelay = window.SpeakQuestNative ? 500 : 1150;
+        setTimeout(dismissSplash, splashDelay);
+        splash.addEventListener('click', dismissSplash);
+      }
+
+      // 2. Step Navigation inside Onboarding
+      const stepWelcome = document.getElementById('obStepWelcome');
+      const stepGoal = document.getElementById('obStepGoal');
+      const stepLevel = document.getElementById('obStepLevel');
+      const overlay = document.getElementById('onboardingOverlay');
+
+      // Click Get Started ➔ (Screen 2 -> Screen 3)
+      const btnGetStarted = document.getElementById('obWelcomeGetStartedBtn');
+      const saveObNameIfEntered = () => {
+        const inp = document.getElementById('obUserNameInput');
+        const val = inp ? inp.value.trim() : '';
+        if (val) {
+          try { localStorage.setItem('sq_user_name', val); } catch (e) {}
+          if (window.appState) window.appState.userName = val;
+        }
+      };
+      if (btnGetStarted) {
+        btnGetStarted.addEventListener('click', () => {
+          saveObNameIfEntered();
+          if (sounds && sounds.playPop) sounds.playPop();
+          if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+          if (stepWelcome) stepWelcome.classList.remove('active');
+          if (stepGoal) stepGoal.classList.add('active');
+        });
+      }
+
+      // Skip Onboarding button (1-tap jump straight to Home)
+      const btnSkipOb = document.getElementById('obSkipBtn');
+      if (btnSkipOb) {
+        btnSkipOb.addEventListener('click', () => {
+          saveObNameIfEntered();
+          try { localStorage.setItem('funlingo_has_onboarded', 'true'); } catch (e) {}
+          if (window.appState) {
+            appState.hasCompletedOnboarding = true;
+            if (typeof saveState === 'function') saveState(appState);
+          }
+          if (overlay) overlay.classList.remove('active');
+          if (typeof window.syncProfileIdentityUI === 'function') window.syncProfileIdentityUI();
+          if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+          switchScreen('learn');
+        });
+      }
+
+      // Goal Selection (Screen 3)
+      document.querySelectorAll('.exact-goal-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('.exact-goal-option').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          if (sounds && sounds.playPop) sounds.playPop();
+          if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+          if (window.appState) window.appState.learningGoal = opt.dataset.goal;
+          try { localStorage.setItem('sq_user_goal', opt.dataset.goal); } catch (e) {}
+        });
+      });
+
+      // Click Continue ➔ on Goal (Screen 3 -> Screen 4)
+      const btnGoalContinue = document.getElementById('obGoalContinueBtn');
+      if (btnGoalContinue) {
+        btnGoalContinue.onclick = function() {
+          if (sounds && sounds.playPop) sounds.playPop();
+          if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+          const g = document.getElementById('obStepGoal');
+          const l = document.getElementById('obStepLevel');
+          if (g) g.classList.remove('active');
+          if (l) l.classList.add('active');
+        };
+      }
+
+      // Level Selection (Screen 4)
+      document.querySelectorAll('.exact-level-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('.exact-level-option').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          if (sounds && sounds.playPop) sounds.playPop();
+          if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+          const lvl = opt.dataset.level;
+          if (window.appState) window.appState.currentLevel = lvl;
+          try {
+            localStorage.setItem('sq_user_level', lvl);
+          } catch(e) {}
+          const levelDisplayMap = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+          document.querySelectorAll('.level-text-val').forEach(el => {
+            el.textContent = levelDisplayMap[lvl] || 'Intermediate';
+          });
+        });
+      });
+
+      // Click Continue ➔ on Level (Screen 4 -> Screen 5: Home Dashboard)
+      const btnLevelContinue = document.getElementById('obLevelContinueBtn');
+      if (btnLevelContinue) {
+        btnLevelContinue.addEventListener('click', () => {
+          saveObNameIfEntered();
+          if (sounds && sounds.playTrophyCheer) sounds.playTrophyCheer();
+          if (typeof triggerConfetti === 'function') triggerConfetti();
+          if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
+
+          try { localStorage.setItem('funlingo_has_onboarded', 'true'); } catch (e) {}
+          if (window.appState) {
+            appState.hasCompletedOnboarding = true;
+            if (typeof saveState === 'function') saveState(appState);
+          }
+          if (overlay) overlay.classList.remove('active');
+          if (typeof window.syncProfileIdentityUI === 'function') window.syncProfileIdentityUI();
+          if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+          if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
+
+          showToast("🎉 Welcome to SpeakQuest! Learn, Practice and Speak English Confidently!");
+          switchScreen('learn');
+        });
+      }
+
+      // Settings replay trigger
+      const replayBtn = document.getElementById('settReplayOnboardingBtn');
+      if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+          if (overlay) {
+            overlay.classList.add('active');
+            if (stepWelcome) stepWelcome.classList.add('active');
+            if (stepGoal) stepGoal.classList.remove('active');
+            if (stepLevel) stepLevel.classList.remove('active');
+          }
+        });
+      }
+    })();
+
+/* ==========================================================================
+       STEP 3: COURSES HUB, TOPICS, MY PLAN & VIDEO LESSON ENGINE (SCREENS 6, 7 & 8)
+       ========================================================================== */
+    (function initCoursesAndVideoEngine() {
+      function getJSON(key, fallback) {
+        try {
+          const r = localStorage.getItem(key);
+          return r ? JSON.parse(r) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function setJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      const COURSE_TRACKS = {
+        basics: {
+          id: 'basics',
+          title: 'English Basics',
+          duration: '1h 45m',
+          heroImg: 'assets/speakquest/hero_banner_exact.png',
+          badgeId: 'trackBadgeBasics',
+          desc: 'Build an unshakable foundation in greetings, polite numbers, daily time, and essential phrases.',
+          modules: [
+            {
+              id: 'eb_1', title: 'Warm Greetings & Politeness', sceneImg: 'assets/speakquest/hero_banner_exact.png',
+              dialogue: 'Good morning! How are you doing today? I am doing wonderfully, thank you!',
+              practice: 'Good morning! How are you doing today?',
+              tip: 'Smile subtly while greeting—your vocal tone immediately sounds warmer and clearer.',
+              takeaways: ['Use Good morning / Good afternoon naturally', 'Combine Thank you + Please in every request', 'Pronounce greeting endings softly without rushing']
+            },
+            {
+              id: 'eb_2', title: 'Introducing Yourself With Ease', sceneImg: 'assets/speakquest/lesson_video_clean.png',
+              dialogue: 'Hello everyone! My name is Maya, and I am learning to speak fluent English.',
+              practice: 'My name is Maya, and I enjoy learning English.',
+              tip: 'Pause briefly after your name so listeners catch every syllable clearly.',
+              takeaways: ['State your name and hometown smoothly', 'Talk about hobbies and work in one short sentence', 'Ask "And what about you?" to keep dialogue flowing']
+            },
+            {
+              id: 'eb_3', title: 'Numbers, Dates & Telling Time', sceneImg: 'assets/speakquest/course_cafe_clean.png',
+              dialogue: 'Excuse me, what time does the train leave? It leaves at half past eight.',
+              practice: 'Excuse me, what time does the train leave?',
+              tip: 'Master "quarter past", "half past", and "quarter to" for real-world schedules.',
+              takeaways: ['Ask for departure and meeting times', 'Distinguish fifteen vs. fifty clearly', 'Confirm dates politely for appointments']
+            },
+            {
+              id: 'eb_4', title: 'Essential Everyday Requests', sceneImg: 'assets/speakquest/conv_airport_clean.png',
+              dialogue: 'Could you please speak a little more slowly? Of course! Let me repeat that clearly.',
+              practice: 'Could you please speak a little more slowly?',
+              tip: 'Never hesitate to ask someone to slow down—native speakers appreciate clear politeness.',
+              takeaways: ['Ask people to repeat or slow down politely', 'Use "Could I have..." for items and help', 'Confirm instructions with "Got it, thank you!"']
+            }
+          ]
+        },
+        conversations: {
+          id: 'conversations',
+          title: 'Everyday Conversations',
+          duration: '2h 30m',
+          heroImg: 'assets/speakquest/course_cafe_clean.png',
+          badgeId: 'trackBadgeConversations',
+          desc: 'Learn practical English conversations for daily life, travel, work and social situations.',
+          modules: [
+            {
+              id: 'ec_1', title: 'Greetings & Introductions', sceneImg: 'assets/speakquest/course_cafe_clean.png',
+              dialogue: 'Hi! It is great to finally meet you in person. Likewise, have you been in town long?',
+              practice: 'It is great to finally meet you in person.',
+              tip: 'Use enthusiastic stress on "great" and "finally" to build instant rapport.',
+              takeaways: ['Greet new friends and acquaintances naturally', 'Bridge greetings into friendly small talk', 'Respond warmly to introductions']
+            },
+            {
+              id: 'ec_2', title: 'Talking About Yourself', sceneImg: 'assets/speakquest/hero_banner_exact.png',
+              dialogue: 'I work in technology and love traveling whenever I get a weekend break.',
+              practice: 'I enjoy traveling whenever I get a weekend break.',
+              tip: 'Connect two related ideas using "and" or "whenever" for smoother flow.',
+              takeaways: ['Describe your daily routine cleanly', 'Share passions and career interests', 'Avoid one-word yes/no replies']
+            },
+            {
+              id: 'ec_3', title: 'Asking Questions', sceneImg: 'assets/speakquest/lesson_video_clean.png',
+              dialogue: 'Excuse me, can you tell me the way to the metro station? Sure! Walk straight ahead and turn right.',
+              practice: 'Can you tell me the way to the metro station?',
+              tip: 'Raise your pitch slightly at the end of Yes/No questions for natural intonation.',
+              takeaways: ['How to ask simple questions', 'Question words: What, Where, When, Why, How', 'Real-life conversation examples']
+            },
+            {
+              id: 'ec_4', title: 'Ordering Food & Coffee', sceneImg: 'assets/speakquest/course_cafe_clean.png',
+              dialogue: 'Could I have an iced latte with oat milk, please? Certainly, would you like anything else?',
+              practice: 'Could I have an iced latte, please?',
+              tip: 'Say "Could I have..." or "I would like..." instead of "Give me...".',
+              takeaways: ['Customize food and coffee orders clearly', 'Ask for the bill or takeaway bag', 'Respond politely to cashier questions']
+            }
+          ]
+        },
+        grammar: {
+          id: 'grammar',
+          title: 'Grammar Essentials',
+          duration: '3h 10m',
+          heroImg: 'assets/speakquest/lesson_video_clean.png',
+          badgeId: 'trackBadgeGrammar',
+          desc: 'Master sentence structure, tenses, prepositions, and conditional speaking with zero confusion.',
+          modules: [
+            {
+              id: 'ge_1', title: 'Present Simple vs. Continuous', sceneImg: 'assets/speakquest/lesson_video_clean.png',
+              dialogue: 'I usually take the train, but today I am working quietly from home.',
+              practice: 'I usually take the train, but today I am working from home.',
+              tip: 'Pair "usually/every day" with Present Simple, and "today/right now" with -ing.',
+              takeaways: ['Contrast daily habits vs. current actions', 'Avoid overusing -ing on state verbs like know/like', 'Build crisp contrasting sentences']
+            },
+            {
+              id: 'ge_2', title: 'Past Tense Storytelling', sceneImg: 'assets/speakquest/course_cafe_clean.png',
+              dialogue: 'Yesterday evening I met an old friend and we talked for two hours.',
+              practice: 'Yesterday evening I met an old friend and talked.',
+              tip: 'Practice irregular past verbs like went, met, spoke, and saw aloud.',
+              takeaways: ['Tell clear stories about yesterday or last weekend', 'Master common irregular verb pairs', 'Use time markers smoothly']
+            },
+            {
+              id: 'ge_3', title: 'Present Perfect Connections', sceneImg: 'assets/speakquest/conv_airport_clean.png',
+              dialogue: 'She has traveled to four countries this year and learned many phrases.',
+              practice: 'I have finished all my important tasks today.',
+              tip: 'Use "have/has + V3" when an action connects the past to right now.',
+              takeaways: ['Link completed tasks to the present', 'Use "already", "yet", and "just" cleanly', 'Distinguish Simple Past vs. Present Perfect']
+            },
+            {
+              id: 'ge_4', title: 'Modal Verbs for Politeness', sceneImg: 'assets/speakquest/track_conv_clean.png',
+              dialogue: 'Would you mind sharing the report before five? Not at all, I will send it soon.',
+              practice: 'Would you mind sharing the report before five?',
+              tip: 'Use "Could" and "Would" to elevate everyday workplace politeness.',
+              takeaways: ['Choose between Can, Could, May, and Would', 'Offer helpful advice with Should', 'Express ability and certainty accurately']
+            }
+          ]
+        },
+        vocab: {
+          id: 'vocab',
+          title: 'Vocabulary Builder',
+          duration: '2h 00m',
+          heroImg: 'assets/speakquest/conv_airport_clean.png',
+          badgeId: 'trackBadgeVocab',
+          desc: 'Unlock high-impact everyday, travel, and career words with clear examples and natural collocations.',
+          modules: [
+            {
+              id: 'vb_1', title: 'Power Adjectives for Confidence', sceneImg: 'assets/speakquest/hero_banner_exact.png',
+              dialogue: 'Staying calm, curious, and articulate makes every presentation memorable.',
+              practice: 'Staying curious and articulate builds lasting confidence.',
+              tip: 'Learn adjectives in pairs with real example sentences instead of isolated lists.',
+              takeaways: ['Upgrade "good/nice" to vibrant words like articulate/versatile', 'Place adjectives before nouns cleanly', 'Express positive emotions naturally']
+            },
+            {
+              id: 'vb_2', title: 'Travel & Transit Vocabulary', sceneImg: 'assets/speakquest/conv_airport_clean.png',
+              dialogue: 'Please proceed to departure gate twelve with your boarding pass and luggage.',
+              practice: 'Please proceed to departure gate twelve with your luggage.',
+              tip: 'Picture airport signs—departure, luggage claim, boarding—as visual memory anchors.',
+              takeaways: ['Master check-in, boarding, and itinerary terms', 'Ask clearly about delays and transfers', 'Understand public announcements easily']
+            },
+            {
+              id: 'vb_3', title: 'Office & Collaboration Phrases', sceneImg: 'assets/speakquest/track_conv_clean.png',
+              dialogue: 'Let us collaborate closely with our colleagues to meet Friday’s milestone.',
+              practice: 'Let us collaborate closely with colleagues on this milestone.',
+              tip: 'Collocations like "meet a deadline" and "reach consensus" sound effortlessly native.',
+              takeaways: ['Use professional action verbs in meetings', 'Speak clearly about timelines and feedback', 'Avoid overly stiff textbook phrasing']
+            },
+            {
+              id: 'vb_4', title: 'Everyday Idioms & Phrasal Verbs', sceneImg: 'assets/speakquest/lesson_video_clean.png',
+              dialogue: 'I am looking forward to catching up with you over coffee this Friday!',
+              practice: 'I am looking forward to catching up with you soon.',
+              tip: '"Look forward to" is always followed by verb-ing (e.g., seeing, catching up).',
+              takeaways: ['Use "catch up", "figure out", and "look forward to"', 'Keep conversational tone relaxed and warm', 'Recognize idioms in movies and podcasts']
+            }
+          ]
+        }
+      };
+
+      const TOPICS_CATALOG = [
+        { title: 'Travel & Airport', sub: 'Check-in, flights & directions', badge: '✈️ Practical', img: 'assets/speakquest/conv_airport_clean.png', action: () => { switchScreen('realConversations'); } },
+        { title: 'Job Interviews & Work', sub: 'Professional answers & confidence', badge: '💼 Career', img: 'assets/speakquest/track_conv_clean.png', action: () => { currentTrackId = 'grammar'; renderCourseDetail(); switchScreen('courseDetail'); } },
+        { title: 'Fluency Power Words', sub: 'High-impact daily vocabulary', badge: '📖 30 Words', img: 'assets/speakquest/track_vocab_clean.png', action: () => { switchScreen('vocabBuilder'); } },
+        { title: 'Speed Word Puzzles', sub: 'Word Blitz & Sentence Scramble', badge: '🎮 XP Games', img: 'assets/speakquest/hero_banner_exact.png', action: () => { switchScreen('gamesArena'); } }
+      ];
+
+      // Start fresh at 0 completed modules for public first-time users
+      let completedCourseModules = getJSON('sq_course_modules_done', null);
+      if (!completedCourseModules) {
+        completedCourseModules = {};
+        setJSON('sq_course_modules_done', completedCourseModules);
+      }
+      let courseBookmarks = getJSON('sq_course_bookmarks', {});
+      let lessonNotesMap = getJSON('sq_lesson_notes', {});
+
+      let currentTrackId = 'conversations';
+      let currentModuleIndex = 2; // Module 3 (Asking Questions) default
+      let currentLearnFilter = 'courses';
+      let videoDialogueRate = 1.0;
+      let videoDialoguePlaying = false;
+      let videoActiveLineIdx = 0;
+      let videoPlaybackTimer = null;
+
+      function getDialogueTurns(mod) {
+        const raw = String((mod && mod.dialogue) || '').trim();
+        const splitSentences = raw.match(/[^.!?]+[.!?]+/g) || [raw];
+        const cleanParts = splitSentences.map(s => s.trim()).filter(Boolean);
+        const turns = cleanParts.map((text, idx) => ({
+          speaker: cleanParts.length > 1 ? (idx % 2 === 0 ? 'Speaker A' : 'Speaker B') : 'Speaker A',
+          roleClass: idx % 2 === 0 ? 'a' : 'b',
+          text
+        }));
+        if (turns.length === 1 && mod && mod.practice && mod.practice.trim() !== turns[0].text) {
+          turns.push({ speaker: 'Your Turn', roleClass: 'b', text: mod.practice.trim() });
+        }
+        return turns;
+      }
+
+      function stopVideoDialoguePlayback() {
+        videoDialoguePlaying = false;
+        if (videoPlaybackTimer) {
+          clearTimeout(videoPlaybackTimer);
+          videoPlaybackTimer = null;
+        }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        const playBtn = document.getElementById('videoPlayOverlayBtn');
+        const seqBtn = document.getElementById('videoPlaySeqBtn');
+        if (playBtn) playBtn.textContent = '▶';
+        if (seqBtn) seqBtn.textContent = '▶ Play Dialogue';
+      }
+
+      window.stopVideoDialoguePlayback = stopVideoDialoguePlayback;
+
+      function getTrackProgress(track) {
+        const done = track.modules.filter(m => completedCourseModules[m.id]).length;
+        const total = track.modules.length;
+        const pct = Math.round((done / total) * 100);
+        return { done, total, pct };
+      }
+
+      // Sync badges on Screen 6 Courses cards + Topics / My Plan views
+      function renderLearnHub() {
+        Object.values(COURSE_TRACKS).forEach(track => {
+          const { done, total } = getTrackProgress(track);
+          const badge = document.getElementById(track.badgeId);
+          if (badge) badge.textContent = `📖 ${total} Modules • ${done}/${total} Done`;
+        });
+
+        const coursesPanel = document.getElementById('learnCoursesListPanel');
+        const topicsPanel = document.getElementById('learnTopicsListPanel');
+        const planPanel = document.getElementById('learnMyPlanPanel');
+
+        if (coursesPanel) coursesPanel.style.display = currentLearnFilter === 'courses' ? 'flex' : 'none';
+        if (topicsPanel) topicsPanel.style.display = currentLearnFilter === 'topics' ? 'flex' : 'none';
+        if (planPanel) planPanel.style.display = currentLearnFilter === 'plan' ? 'flex' : 'none';
+
+        if (currentLearnFilter === 'topics' && topicsPanel) {
+          topicsPanel.innerHTML = '';
+          TOPICS_CATALOG.forEach(tp => {
+            const card = document.createElement('div');
+            card.className = 'course-track-card';
+            card.innerHTML = `
+              <div class="track-thumb-frame"><img src="${tp.img}" alt="${tp.title}"></div>
+              <div class="track-info-col">
+                <span class="track-title">${tp.title}</span>
+                <span class="track-sub">${tp.sub}</span>
+                <span class="track-badge">${tp.badge}</span>
+              </div>
+              <div class="track-chevron-btn">›</div>
+            `;
+            card.onclick = () => { if (sounds?.playBubble) sounds.playBubble(); tp.action(); };
+            topicsPanel.appendChild(card);
+          });
+        }
+
+        if (currentLearnFilter === 'plan' && planPanel) {
+          const lvl = localStorage.getItem('sq_user_level') || 'intermediate';
+          const lvlLabels = { beginner: 'Beginner 🌱', intermediate: 'Intermediate 🚀', advanced: 'Advanced 👑' };
+          const recommendedTrackId = lvl === 'beginner' ? 'basics' : (lvl === 'advanced' ? 'grammar' : 'conversations');
+          const recTrack = COURSE_TRACKS[recommendedTrackId];
+          const prog = getTrackProgress(recTrack);
+
+          const bookmarkedTracks = Object.values(COURSE_TRACKS).filter(t => courseBookmarks[t.id]);
+
+          let planHtml = `
+            <div class="plan-focus-banner">
+              <span class="plan-focus-badge">✨ PERSONALIZED • ${lvlLabels[lvl] || 'Intermediate 🚀'}</span>
+              <h3 class="plan-focus-title">Recommended Focus: ${recTrack.title}</h3>
+              <p class="plan-focus-sub">${prog.done}/${prog.total} modules completed (${prog.pct}%). Finish today's lesson to grow your streak!</p>
+            </div>
+            <div class="course-track-card" data-open-track="${recTrack.id}">
+              <div class="track-thumb-frame"><img src="${recTrack.heroImg}" alt="${recTrack.title}"></div>
+              <div class="track-info-col">
+                <span class="track-title">Next: ${recTrack.title}</span>
+                <span class="track-sub">${recTrack.duration} • Guided Video & Speech</span>
+                <span class="track-badge">🚀 Resume Track (${prog.pct}%)</span>
+              </div>
+              <div class="track-chevron-btn">›</div>
+            </div>
+          `;
+
+          if (bookmarkedTracks.length > 0) {
+            bookmarkedTracks.forEach(bt => {
+              if (bt.id === recTrack.id) return;
+              const bp = getTrackProgress(bt);
+              planHtml += `
+                <div class="course-track-card" data-open-track="${bt.id}">
+                  <div class="track-thumb-frame"><img src="${bt.heroImg}" alt="${bt.title}"></div>
+                  <div class="track-info-col">
+                    <span class="track-title">⭐ ${bt.title}</span>
+                    <span class="track-sub">Saved Bookmark</span>
+                    <span class="track-badge">📖 ${bp.done}/${bp.total} Done</span>
+                  </div>
+                  <div class="track-chevron-btn">›</div>
+                </div>
+              `;
+            });
+          }
+
+          planPanel.innerHTML = planHtml;
+          planPanel.querySelectorAll('[data-open-track]').forEach(el => {
+            el.onclick = () => {
+              if (sounds?.playBubble) sounds.playBubble();
+              currentTrackId = el.dataset.openTrack;
+              renderCourseDetail();
+              switchScreen('courseDetail');
+            };
+          });
+        }
+      }
+
+      // Render Screen 7: Course Detail Overview
+      function renderCourseDetail() {
+        const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+        const { done, total, pct } = getTrackProgress(track);
+
+        const heroImg = document.getElementById('courseDetailHeroImg');
+        const titleEl = document.getElementById('courseDetailTitle');
+        const statsEl = document.getElementById('courseDetailStatsLine');
+        const descEl = document.getElementById('courseDetailDesc');
+        const progText = document.getElementById('courseDetailProgText');
+        const progFill = document.getElementById('courseDetailProgFill');
+        const bmBtn = document.getElementById('courseBookmarkBtn');
+        const modulesList = document.getElementById('courseDetailModulesList');
+
+        if (heroImg) heroImg.src = track.heroImg;
+        if (titleEl) titleEl.textContent = track.title;
+        if (statsEl) statsEl.innerHTML = `<span>📖 ${total} Modules</span><span>•</span><span>⏱ ${track.duration}</span>`;
+        if (descEl) descEl.textContent = track.desc;
+        if (progText) progText.textContent = `${done} / ${total} Lessons (${pct}%)`;
+        if (progFill) progFill.style.width = `${pct}%`;
+        if (bmBtn) bmBtn.textContent = courseBookmarks[track.id] ? '⭐' : '🔖';
+
+        // Determine active/next incomplete module
+        let firstIncompleteIdx = track.modules.findIndex(m => !completedCourseModules[m.id]);
+        if (firstIncompleteIdx === -1) firstIncompleteIdx = track.modules.length - 1;
+
+        if (modulesList) {
+          modulesList.innerHTML = track.modules.map((mod, idx) => {
+            const isDone = !!completedCourseModules[mod.id];
+            const isCurrent = !isDone && idx === firstIncompleteIdx;
+            const rowStyle = isCurrent ? 'border-color: #7C3AED; background: #FAF7FF;' : '';
+            const badgeStyle = isCurrent ? 'background: #7C3AED; color: #FFF;' : '';
+            const titleStyle = isCurrent ? 'color: #7C3AED;' : '';
+            const iconHtml = isDone
+              ? '<span class="lesson-status-icon done">✓</span>'
+              : '<span class="lesson-status-icon active">▶</span>';
+
+            return `
+              <div class="lesson-module-row" data-mod-idx="${idx}" style="${rowStyle}">
+                <div class="lesson-left-wrap">
+                  <span class="lesson-num-badge" style="${badgeStyle}">${idx + 1}</span>
+                  <span class="lesson-module-title" style="${titleStyle}">${mod.title}</span>
+                </div>
+                ${iconHtml}
+              </div>
+            `;
+          }).join('');
+
+          modulesList.querySelectorAll('.lesson-module-row').forEach(row => {
+            row.onclick = () => {
+              if (sounds?.playBubble) sounds.playBubble();
+              if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+              currentModuleIndex = parseInt(row.dataset.modIdx || '0', 10);
+              renderVideoLesson();
+              switchScreen('videoLesson');
+            };
+          });
+        }
+      }
+
+      // Render Screen 8: Video & Dialogue Lesson
+      function renderVideoLesson() {
+        const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+        const mod = track.modules[currentModuleIndex] || track.modules[0];
+        const isDone = !!completedCourseModules[mod.id];
+
+        const badgeEl = document.getElementById('videoLessonBadge');
+        const titleEl = document.getElementById('videoLessonTitle');
+        const sceneEl = document.getElementById('videoLessonSceneImg');
+        const takeawaysList = document.getElementById('videoTakeawaysList');
+        const compBtn = document.getElementById('videoCompleteToggleBtn');
+        const tipEl = document.getElementById('videoNotesTipText');
+        const notesTextarea = document.getElementById('videoNotesTextarea');
+        const notesStatus = document.getElementById('videoNotesSavedStatus');
+
+        if (badgeEl) badgeEl.textContent = `Lesson ${currentModuleIndex + 1} of ${track.modules.length}`;
+        if (titleEl) titleEl.textContent = mod.title;
+        if (sceneEl) sceneEl.src = mod.sceneImg;
+        if (compBtn) {
+          compBtn.classList.toggle('completed', isDone);
+          compBtn.textContent = isDone ? '✓ Done' : '✓ Complete';
+        }
+        if (tipEl) tipEl.textContent = `Tip: ${mod.tip}`;
+        if (notesTextarea) notesTextarea.value = lessonNotesMap[mod.id] || '';
+        if (notesStatus) notesStatus.textContent = lessonNotesMap[mod.id] ? '✓ Saved locally' : '';
+
+        if (takeawaysList) {
+          takeawaysList.innerHTML = mod.takeaways.map(item => `
+            <div class="takeaway-item">
+              <span class="takeaway-check-icon">✓</span>
+              <span>${item}</span>
+            </div>
+          `).join('');
+        }
+
+        // Render synchronized interactive dialogue transcript
+        stopVideoDialoguePlayback();
+        videoActiveLineIdx = 0;
+        const turns = getDialogueTurns(mod);
+        const transcriptEl = document.getElementById('videoTranscriptList');
+        const subtitleBar = document.getElementById('videoLiveSubtitleBar');
+        const lineCounter = document.getElementById('videoLineCounter');
+
+        const highlightTurn = (idx) => {
+          videoActiveLineIdx = idx;
+          if (transcriptEl) {
+            transcriptEl.querySelectorAll('.sq-transcript-line').forEach((row, rIdx) => {
+              row.classList.toggle('active', rIdx === idx);
+            });
+          }
+          if (subtitleBar && turns[idx]) {
+            subtitleBar.textContent = `${turns[idx].speaker}: "${turns[idx].text}"`;
+          }
+          if (lineCounter) {
+            lineCounter.textContent = `Line ${idx + 1} / ${turns.length}`;
+          }
+        };
+
+        if (transcriptEl) {
+          transcriptEl.innerHTML = turns.map((turn, idx) => `
+            <div class="sq-transcript-line ${turn.roleClass} ${idx === 0 ? 'active' : ''}" data-turn-idx="${idx}">
+              <div>
+                <span class="sq-speaker-chip">${turn.speaker}</span>
+                <p class="sq-transcript-text">${turn.text}</p>
+              </div>
+              <span style="font-size: 1rem; flex-shrink: 0;">🔊</span>
+            </div>
+          `).join('');
+
+          transcriptEl.querySelectorAll('.sq-transcript-line').forEach(row => {
+            row.onclick = () => {
+              const idx = parseInt(row.dataset.turnIdx || '0', 10);
+              stopVideoDialoguePlayback();
+              highlightTurn(idx);
+              if (turns[idx] && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(turns[idx].text);
+                utter.lang = 'en-US';
+                utter.rate = videoDialogueRate;
+                window.speechSynthesis.speak(utter);
+              }
+            };
+          });
+        }
+        highlightTurn(0);
+
+        // Default back to Lesson tab whenever opening a module
+        const takeawaysPanel = document.getElementById('videoTakeawaysPanel');
+        const notesPanel = document.getElementById('videoLessonNotesPanel');
+        if (takeawaysPanel) takeawaysPanel.style.display = 'block';
+        if (notesPanel) notesPanel.style.display = 'none';
+        document.querySelectorAll('.lesson-tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === 'lesson');
+        });
+      }
+
+      function markCurrentModuleComplete(awardXp = true) {
+        const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+        const mod = track.modules[currentModuleIndex];
+        if (!mod) return;
+        const wasDone = !!completedCourseModules[mod.id];
+        completedCourseModules[mod.id] = true;
+        setJSON('sq_course_modules_done', completedCourseModules);
+
+        if (!wasDone && awardXp) {
+          const cur = parseInt(localStorage.getItem('sq_user_xp') || '0', 10) + 25;
+          try { localStorage.setItem('sq_user_xp', String(cur)); } catch (e) {}
+          const xpEl = document.getElementById('gamesArenaXpVal');
+          if (xpEl) xpEl.textContent = cur.toLocaleString();
+          if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+          if (typeof showToast === 'function') showToast(`Completed "${mod.title}" (+25 XP)!`, '🎉');
+        }
+        if (typeof window.syncProgressAnalytics === 'function') window.syncProgressAnalytics();
+      }
+
+      window.getSqCompletedCourseModulesCount = function() {
+        return Object.keys(completedCourseModules).filter(k => completedCourseModules[k]).length;
+      };
+
+      window.refreshStep3Courses = function() {
+        renderLearnHub();
+        renderCourseDetail();
+      };
+
+      function wireStep3CoursesAndVideo() {
+        renderLearnHub();
+        renderCourseDetail();
+
+        // Dock Learn Tab & Home View All & Daily Lessons
+        const openLearnHub = () => {
+          if (sounds?.playPop) sounds.playPop();
+          renderLearnHub();
+          switchScreen('learnCourses');
+        };
+        const navLearn = document.getElementById('navItemLearn');
+        if (navLearn) navLearn.onclick = openLearnHub;
+        const viewAllBtn = document.getElementById('learningViewAllBtn');
+        if (viewAllBtn) viewAllBtn.onclick = openLearnHub;
+        const cardDaily = document.getElementById('cardDailyLessons');
+        if (cardDaily) cardDaily.onclick = openLearnHub;
+
+        // Back buttons
+        const backHomeBtn = document.getElementById('learnHubBackHomeBtn');
+        if (backHomeBtn) backHomeBtn.onclick = () => { if (sounds?.playPop) sounds.playPop(); switchScreen('learn'); };
+
+        const backToCoursesBtn = document.getElementById('courseDetailBackBtn');
+        if (backToCoursesBtn) backToCoursesBtn.onclick = () => {
+          if (sounds?.playPop) sounds.playPop();
+          renderLearnHub();
+          switchScreen('learnCourses');
+        };
+
+        const backVideoBtn = document.getElementById('videoLessonBackBtn');
+        if (backVideoBtn) backVideoBtn.onclick = () => {
+          if (sounds?.playPop) sounds.playPop();
+          stopVideoDialoguePlayback();
+          renderCourseDetail();
+          switchScreen('courseDetail');
+        };
+
+        // Filter Pills on Screen 6 (Courses / Topics / My Plan)
+        document.querySelectorAll('.learn-filter-pill').forEach(pill => {
+          pill.onclick = () => {
+            document.querySelectorAll('.learn-filter-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            currentLearnFilter = pill.dataset.filter || 'courses';
+            if (sounds?.playPop) sounds.playPop();
+            renderLearnHub();
+          };
+        });
+
+        // All 4 Course Track Cards on Screen 6 open Screen 7 dynamically
+        ['trackBasicsCard', 'trackConversationsCard', 'trackGrammarCard', 'trackVocabCard'].forEach(cardId => {
+          const card = document.getElementById(cardId);
+          if (card) {
+            card.onclick = () => {
+              if (sounds?.playBubble) sounds.playBubble();
+              currentTrackId = card.dataset.track || 'conversations';
+              renderCourseDetail();
+              switchScreen('courseDetail');
+            };
+          }
+        });
+
+        // Course Bookmark Toggle on Screen 7
+        const courseBmBtn = document.getElementById('courseBookmarkBtn');
+        if (courseBmBtn) {
+          courseBmBtn.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            courseBookmarks[currentTrackId] = !courseBookmarks[currentTrackId];
+            setJSON('sq_course_bookmarks', courseBookmarks);
+            renderCourseDetail();
+            if (typeof showToast === 'function') {
+              showToast(courseBookmarks[currentTrackId] ? 'Saved to My Plan ⭐' : 'Removed from bookmarks', '🔖');
+            }
+          };
+        }
+
+        // Continue Lesson ➔ on Screen 7 opens next module in Screen 8
+        const continueBtn = document.getElementById('courseContinueLessonBtn');
+        if (continueBtn) {
+          continueBtn.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            let nextIdx = track.modules.findIndex(m => !completedCourseModules[m.id]);
+            if (nextIdx === -1) nextIdx = track.modules.length - 1;
+            currentModuleIndex = nextIdx;
+            renderVideoLesson();
+            switchScreen('videoLesson');
+          };
+        }
+
+        // Screen 8 Synchronized Dialogue Player & Speed Pills
+        const playBtn = document.getElementById('videoPlayOverlayBtn');
+        const playSeqBtn = document.getElementById('videoPlaySeqBtn');
+
+        function playDialogueFrom(idx) {
+          const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+          const mod = track.modules[currentModuleIndex] || track.modules[0];
+          const turns = getDialogueTurns(mod);
+          if (!videoDialoguePlaying || idx >= turns.length) {
+            stopVideoDialoguePlayback();
+            return;
+          }
+
+          videoActiveLineIdx = idx;
+          const transcriptEl = document.getElementById('videoTranscriptList');
+          const subtitleBar = document.getElementById('videoLiveSubtitleBar');
+          const lineCounter = document.getElementById('videoLineCounter');
+          if (transcriptEl) {
+            transcriptEl.querySelectorAll('.sq-transcript-line').forEach((row, rIdx) => {
+              row.classList.toggle('active', rIdx === idx);
+            });
+          }
+          if (subtitleBar) subtitleBar.textContent = `${turns[idx].speaker}: "${turns[idx].text}"`;
+          if (lineCounter) lineCounter.textContent = `Line ${idx + 1} / ${turns.length}`;
+
+          const wordCount = turns[idx].text.split(/\s+/).filter(Boolean).length;
+          const estMs = Math.max(1900, Math.round((wordCount * 410) / videoDialogueRate));
+          let advanced = false;
+          const advance = () => {
+            if (advanced || !videoDialoguePlaying) return;
+            advanced = true;
+            if (videoPlaybackTimer) { clearTimeout(videoPlaybackTimer); videoPlaybackTimer = null; }
+            playDialogueFrom(idx + 1);
+          };
+
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(turns[idx].text);
+            utter.lang = 'en-US';
+            utter.rate = videoDialogueRate;
+            if (!window.SpeakQuestNative) {
+              utter.onend = advance;
+            }
+            window.speechSynthesis.speak(utter);
+          }
+          videoPlaybackTimer = setTimeout(advance, window.SpeakQuestNative ? estMs : estMs + 1200);
+        }
+
+        function toggleSequentialDialogue() {
+          if (sounds?.playBubble) sounds.playBubble();
+          if (videoDialoguePlaying) {
+            stopVideoDialoguePlayback();
+          } else {
+            videoDialoguePlaying = true;
+            if (playBtn) playBtn.textContent = '⏸';
+            if (playSeqBtn) playSeqBtn.textContent = '⏸ Pause';
+            playDialogueFrom(0);
+          }
+        }
+
+        if (playBtn) playBtn.onclick = toggleSequentialDialogue;
+        if (playSeqBtn) playSeqBtn.onclick = toggleSequentialDialogue;
+
+        document.querySelectorAll('#videoSpeedPills .sq-speed-pill').forEach(pill => {
+          pill.onclick = () => {
+            document.querySelectorAll('#videoSpeedPills .sq-speed-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            videoDialogueRate = parseFloat(pill.dataset.rate || '1.0') || 1.0;
+            if (sounds?.playPop) sounds.playPop();
+          };
+        });
+
+        // Screen 8 Segmented Tabs (Lesson / Practice / Notes)
+        const takeawaysPanel = document.getElementById('videoTakeawaysPanel');
+        const notesPanel = document.getElementById('videoLessonNotesPanel');
+        const tabLesson = document.getElementById('tabLessonBtn');
+        const tabPractice = document.getElementById('tabGoPracticeBtn');
+        const tabNotes = document.getElementById('tabNotesBtn');
+
+        if (tabLesson) {
+          tabLesson.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            document.querySelectorAll('.lesson-tab-btn').forEach(b => b.classList.remove('active'));
+            tabLesson.classList.add('active');
+            if (takeawaysPanel) takeawaysPanel.style.display = 'block';
+            if (notesPanel) notesPanel.style.display = 'none';
+          };
+        }
+
+        if (tabNotes) {
+          tabNotes.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            document.querySelectorAll('.lesson-tab-btn').forEach(b => b.classList.remove('active'));
+            tabNotes.classList.add('active');
+            if (takeawaysPanel) takeawaysPanel.style.display = 'none';
+            if (notesPanel) notesPanel.style.display = 'block';
+          };
+        }
+
+        if (tabPractice) {
+          tabPractice.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            const mod = track.modules[currentModuleIndex] || track.modules[0];
+            const prompt = document.getElementById('targetSentenceDisplay');
+            if (prompt) prompt.textContent = mod.practice;
+            switchScreen('practiceSpeaking');
+          };
+        }
+
+        // Screen 8 Save Note Button
+        const saveNoteBtn = document.getElementById('videoSaveNotesBtn');
+        if (saveNoteBtn) {
+          saveNoteBtn.onclick = () => {
+            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            const mod = track.modules[currentModuleIndex];
+            const textarea = document.getElementById('videoNotesTextarea');
+            const status = document.getElementById('videoNotesSavedStatus');
+            if (mod && textarea) {
+              lessonNotesMap[mod.id] = textarea.value;
+              setJSON('sq_lesson_notes', lessonNotesMap);
+              if (sounds?.playCorrect) sounds.playCorrect();
+              if (status) status.textContent = '✓ Saved!';
+            }
+          };
+        }
+
+        // Screen 8 Complete Toggle Button
+        const compToggle = document.getElementById('videoCompleteToggleBtn');
+        if (compToggle) {
+          compToggle.onclick = () => {
+            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            const mod = track.modules[currentModuleIndex];
+            if (!mod) return;
+            const nextState = !completedCourseModules[mod.id];
+            if (nextState) {
+              markCurrentModuleComplete(true);
+              if (sounds?.playCorrect) sounds.playCorrect();
+            } else {
+              completedCourseModules[mod.id] = false;
+              setJSON('sq_course_modules_done', completedCourseModules);
+              if (sounds?.playPop) sounds.playPop();
+              if (typeof window.syncProgressAnalytics === 'function') window.syncProgressAnalytics();
+            }
+            renderVideoLesson();
+          };
+        }
+
+        // Screen 8 Next ➔ Button marks module completed & advances to Speaking Practice with lesson phrase
+        const nextBtn = document.getElementById('videoLessonNextBtn');
+        if (nextBtn) {
+          nextBtn.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            markCurrentModuleComplete(true);
+            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            const mod = track.modules[currentModuleIndex] || track.modules[0];
+            const prompt = document.getElementById('targetSentenceDisplay');
+            if (prompt) prompt.textContent = mod.practice;
+            switchScreen('practiceSpeaking');
+          };
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', wireStep3CoursesAndVideo);
+      } else {
+        setTimeout(wireStep3CoursesAndVideo, 280);
+      }
+    })();
+
+/* ==========================================================================
+       STEP 2: MULTI-LEVEL CONTENT ENGINE (SCREENS 9, 10, 11, 12 & 13 SYNC)
+       ========================================================================== */
+    (function initMultiLevelContentEngine() {
+      // 1. Persisted State Helpers
+      function getStoredJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function saveStoredJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      let activeLevel = localStorage.getItem('sq_user_level') || 'intermediate';
+      if (!['beginner', 'intermediate', 'advanced'].includes(activeLevel)) activeLevel = 'intermediate';
+
+      let vocabMastered = getStoredJSON('sq_vocab_mastered', {});
+      let vocabBookmarks = getStoredJSON('sq_vocab_bookmarks', {});
+      let grammarCompleted = getStoredJSON('sq_grammar_completed', {});
+      let convCompleted = getStoredJSON('sq_conv_completed', {});
+
+      function awardLearningXP(amount, msg) {
+        const cur = parseInt(localStorage.getItem('sq_user_xp') || '0', 10) + amount;
+        try {
+          localStorage.setItem('sq_user_xp', String(cur));
+          const today = new Date().toISOString().slice(0, 10);
+          const lastActive = localStorage.getItem('sq_last_active_date');
+          let streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
+          if (lastActive && lastActive !== today) {
+            streak += 1;
+            localStorage.setItem('sq_user_streak', String(streak));
+          }
+          localStorage.setItem('sq_last_active_date', today);
+        } catch (e) {}
+        const xpEl = document.getElementById('gamesArenaXpVal');
+        if (xpEl) xpEl.textContent = cur.toLocaleString();
+        if (typeof showToast === 'function' && msg) showToast(msg, '⭐');
+        if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+        syncProgressAnalytics();
+      }
+
+      // 2. Vocabulary Datasets (30 Words: 10 Beginner, 10 Intermediate, 10 Advanced)
+      const VOCAB_DECKS = {
+        beginner: [
+          { id: 'b1', word: 'Greeting', phonetic: '/ˈɡriːtɪŋ/', meaning: 'A polite word or sign of welcome.', example: 'A warm <strong>greeting</strong> starts every conversation well.' },
+          { id: 'b2', word: 'Polite', phonetic: '/pəˈlaɪt/', meaning: 'Showing respect and good manners toward others.', example: 'Always be <strong>polite</strong> when asking for help.' },
+          { id: 'b3', word: 'Schedule', phonetic: '/ˈʃedjuːl/', meaning: 'A plan listing times for events or tasks.', example: 'Let me check my <strong>schedule</strong> for tomorrow morning.' },
+          { id: 'b4', word: 'Neighbor', phonetic: '/ˈneɪbə/', meaning: 'Someone who lives near your home.', example: 'My friendly <strong>neighbor</strong> watered our plants.' },
+          { id: 'b5', word: 'Journey', phonetic: '/ˈdʒɜːni/', meaning: 'An act of traveling from one place to another.', example: 'We enjoyed our train <strong>journey</strong> to the hills.' },
+          { id: 'b6', word: 'Delicious', phonetic: '/dɪˈlɪʃəs/', meaning: 'Having a very pleasant taste or smell.', example: 'This homemade meal smells <strong>delicious</strong>!' },
+          { id: 'b7', word: 'Helpful', phonetic: '/ˈhelpfʊl/', meaning: 'Ready to give help; useful.', example: 'The hotel staff was very <strong>helpful</strong> to us.' },
+          { id: 'b8', word: 'Message', phonetic: '/ˈmesɪdʒ/', meaning: 'A written or spoken piece of information sent to someone.', example: 'Please send me a quick <strong>message</strong> when you arrive.' },
+          { id: 'b9', word: 'Weather', phonetic: '/ˈweðə/', meaning: 'The state of the air outside (sun, rain, wind).', example: 'The sunny <strong>weather</strong> is great for a walk.' },
+          { id: 'b10', word: 'Comfort', phonetic: '/ˈkʌmfət/', meaning: 'A state of physical ease and relaxation.', example: 'Speak slowly at your own <strong>comfort</strong> level.' }
+        ],
+        intermediate: [
+          { id: 'i1', word: 'Confident', phonetic: '/ˈkɒnfɪd(ə)nt/', meaning: 'Feeling sure about yourself and your abilities.', example: 'She was <strong>confident</strong> during the interview.' },
+          { id: 'i2', word: 'Fluency', phonetic: '/ˈfluːənsi/', meaning: 'The ability to speak or write smoothly and easily.', example: 'Daily speaking practice improves your English <strong>fluency</strong>.' },
+          { id: 'i3', word: 'Enthusiastic', phonetic: '/ɪnˌθjuːziˈæstɪk/', meaning: 'Showing intense and eager enjoyment or interest.', example: 'The students were <strong>enthusiastic</strong> to learn idioms.' },
+          { id: 'i4', word: 'Grateful', phonetic: '/ˈɡreɪtfʊl/', meaning: 'Feeling or showing appreciation for kindness.', example: 'I am deeply <strong>grateful</strong> for your helpful feedback.' },
+          { id: 'i5', word: 'Persevere', phonetic: '/ˌpɜːsɪˈvɪə/', meaning: 'Continue in a task despite difficulty or delay.', example: 'If you <strong>persevere</strong>, you will master spoken English.' },
+          { id: 'i6', word: 'Articulate', phonetic: '/ɑːˈtɪkjʊlət/', meaning: 'Expressing ideas clearly and effectively in speech.', example: 'He gave an <strong>articulate</strong> presentation to the team.' },
+          { id: 'i7', word: 'Ambitious', phonetic: '/æmˈbɪʃəs/', meaning: 'Having a strong desire to achieve success.', example: 'She has <strong>ambitious</strong> goals for her career.' },
+          { id: 'i8', word: 'Empathetic', phonetic: '/ˌempəˈθetɪk/', meaning: 'Understanding and sharing the feelings of others.', example: 'A good leader is calm and <strong>empathetic</strong>.' },
+          { id: 'i9', word: 'Versatile', phonetic: '/ˈvɜːsətaɪl/', meaning: 'Able to adapt easily to many different activities.', example: 'English is a <strong>versatile</strong> global language.' },
+          { id: 'i10', word: 'Curious', phonetic: '/ˈkjʊərɪəs/', meaning: 'Eager to know or discover something new.', example: 'Stay <strong>curious</strong> and practice new phrases daily.' }
+        ],
+        advanced: [
+          { id: 'a1', word: 'Eloquent', phonetic: '/ˈeləkwənt/', meaning: 'Fluent, graceful, and persuasive in speaking.', example: 'Her <strong>eloquent</strong> keynote inspired everyone.' },
+          { id: 'a2', word: 'Pragmatic', phonetic: '/præɡˈmætɪk/', meaning: 'Dealing with problems sensibly and realistically.', example: 'We took a <strong>pragmatic</strong> approach to the deadline.' },
+          { id: 'a3', word: 'Consensus', phonetic: '/kənˈsensəs/', meaning: 'A general agreement reached by a group.', example: 'The team reached a <strong>consensus</strong> after debating.' },
+          { id: 'a4', word: 'Substantiate', phonetic: '/səbˈstænʃieɪt/', meaning: 'Provide solid evidence to support a claim.', example: 'Please <strong>substantiate</strong> your forecast with data.' },
+          { id: 'a5', word: 'Diplomacy', phonetic: '/dɪˈpləʊməsi/', meaning: 'Skill in handling sensitive people and talks tactfully.', example: 'She resolved the dispute with calm <strong>diplomacy</strong>.' },
+          { id: 'a6', word: 'Discrepancy', phonetic: '/dɪˈskrepənsi/', meaning: 'An unexpected difference between two facts.', example: 'He spotted a slight <strong>discrepancy</strong> in the report.' },
+          { id: 'a7', word: 'Nuance', phonetic: '/ˈnjuːɑːns/', meaning: 'A subtle shade of meaning or expression.', example: 'Learning idioms adds <strong>nuance</strong> to your speech.' },
+          { id: 'a8', word: 'Resilient', phonetic: '/rɪˈzɪlɪənt/', meaning: 'Able to recover quickly from difficult situations.', example: '<strong>Resilient</strong> learners treat mistakes as stepping stones.' },
+          { id: 'a9', word: 'Cogent', phonetic: '/ˈkəʊdʒənt/', meaning: 'Clear, logical, and deeply convincing.', example: 'He presented a <strong>cogent</strong> argument to the board.' },
+          { id: 'a10', word: 'Formidable', phonetic: '/ˈfɔːmɪdəbl/', meaning: 'Inspiring respect through impressive ability.', example: 'She is a <strong>formidable</strong> debater and negotiator.' }
+        ]
+      };
+
+      // 3. Grammar Lessons Datasets (15 Lessons: 5 per level)
+      const GRAMMAR_DECKS = {
+        beginner: [
+          {
+            id: 'gb1', title: 'Present Simple Tense',
+            desc: 'Used for daily habits, routines, general truths, and permanent facts.',
+            formula: 'Subject + Base Verb (+ s/es for He/She/It)',
+            examples: ['I <strong>drink</strong> coffee every morning.', 'She <strong>speaks</strong> English clearly.', 'Trains <strong>arrive</strong> at 9 AM.'],
+            practice: 'She speaks English clearly.'
+          },
+          {
+            id: 'gb2', title: 'Present Continuous Tense',
+            desc: 'Describes actions happening right now at the moment of speaking.',
+            formula: 'Subject + am / is / are + Verb-ing',
+            examples: ['I <strong>am learning</strong> new words today.', 'They <strong>are waiting</strong> at the station.', 'He <strong>is writing</strong> a message.'],
+            practice: 'I am learning new words today.'
+          },
+          {
+            id: 'gb3', title: 'Articles: A, An & The',
+            desc: 'Use "a/an" for general singular nouns and "the" for specific known nouns.',
+            formula: 'a + consonant sound | an + vowel sound | the + specific',
+            examples: ['I need <strong>an</strong> umbrella today.', 'Please open <strong>the</strong> front window.', 'She bought <strong>a</strong> ticket.'],
+            practice: 'I need an umbrella today.'
+          },
+          {
+            id: 'gb4', title: 'Simple Past Tense',
+            desc: 'Used for completed actions that happened at a definite time in the past.',
+            formula: 'Subject + Past Verb (V2) / did + Base Verb',
+            examples: ['We <strong>visited</strong> the museum yesterday.', 'Did you <strong>call</strong> your friend?', 'He <strong>finished</strong> breakfast early.'],
+            practice: 'We visited the museum yesterday.'
+          },
+          {
+            id: 'gb5', title: 'Polite Requests with Can',
+            desc: 'Ask for help or permission politely in everyday situations.',
+            formula: 'Can + Subject + Base Verb + please?',
+            examples: ['<strong>Can you help</strong> me carry this?', '<strong>Can I sit</strong> beside the window?', '<strong>Can we meet</strong> at five?'],
+            practice: 'Can you help me carry this?'
+          }
+        ],
+        intermediate: [
+          {
+            id: 'gi1', title: 'Present Perfect Tense',
+            desc: 'Used for actions completed at an unspecified past time linked to the present.',
+            formula: 'Have / Has + V3 (past participle)',
+            examples: ['I <strong>have finished</strong> my work.', 'She <strong>has visited</strong> Delhi.', 'We <strong>have seen</strong> this movie.'],
+            practice: 'I have finished my work.'
+          },
+          {
+            id: 'gi2', title: 'Modal Verbs (Could / Should)',
+            desc: 'Express polite requests, possibilities, and helpful advice naturally.',
+            formula: 'Subject + Could / Should + Base Verb',
+            examples: ['<strong>Could you tell</strong> me the way?', 'You <strong>should practice</strong> for ten minutes.', 'We <strong>could take</strong> the metro.'],
+            practice: 'Could you tell me the way?'
+          },
+          {
+            id: 'gi3', title: 'Since vs. For',
+            desc: 'Use "since" with a starting point in time, and "for" with a duration.',
+            formula: 'for + duration (3 years) | since + start point (2022)',
+            examples: ['I have lived here <strong>for</strong> five years.', 'She has studied English <strong>since</strong> Monday.', 'We stayed <strong>for</strong> two hours.'],
+            practice: 'I have lived here for five years.'
+          },
+          {
+            id: 'gi4', title: 'Future: Will vs. Going To',
+            desc: 'Use "going to" for prior plans, and "will" for instant decisions or promises.',
+            formula: 'am/is/are going to + Verb | will + Verb',
+            examples: ['I <strong>am going to call</strong> him tonight.', 'Wait, I <strong>will open</strong> the door.', 'It <strong>is going to rain</strong> soon.'],
+            practice: 'I am going to call him tonight.'
+          },
+          {
+            id: 'gi5', title: 'First Conditional',
+            desc: 'Express real and likely future results based on a condition.',
+            formula: 'If + Present Simple, Subject + will + Verb',
+            examples: ['If you practice daily, fluency <strong>will grow</strong>.', 'If the train is late, we <strong>will take</strong> a taxi.', 'She <strong>will help</strong> if you ask.'],
+            practice: 'If you practice daily, fluency will grow.'
+          }
+        ],
+        advanced: [
+          {
+            id: 'ga1', title: 'Third Conditional',
+            desc: 'Discuss imaginary past outcomes that did not actually happen.',
+            formula: 'If + had + V3, Subject + would have + V3',
+            examples: ['If we <strong>had left</strong> earlier, we <strong>would have caught</strong> it.', 'She <strong>would have agreed</strong> had you explained clearly.', 'Had I known, I <strong>would have called</strong>.'],
+            practice: 'If we had left earlier, we would have caught the flight.'
+          },
+          {
+            id: 'ga2', title: 'Negative Inversion',
+            desc: 'Place negative adverbs at the start for dramatic executive emphasis.',
+            formula: 'Not only / Scarcely + Auxiliary + Subject + Verb',
+            examples: ['<strong>Not only was</strong> he fluent, he was persuasive.', '<strong>Rarely have we</strong> seen such steady progress.', '<strong>Never have I</strong> missed a session.'],
+            practice: 'Not only was he fluent, he was persuasive.'
+          },
+          {
+            id: 'ga3', title: 'Passive Reporting Structures',
+            desc: 'Present formal information and consensus objectively in business contexts.',
+            formula: 'It is believed / expected that + Clause',
+            examples: ['It <strong>is widely accepted</strong> that practice builds confidence.', 'The proposal <strong>is expected to be</strong> approved.', 'Results <strong>are projected to</strong> double.'],
+            practice: 'It is widely accepted that practice builds confidence.'
+          },
+          {
+            id: 'ga4', title: 'Cleft Sentences for Focus',
+            desc: 'Emphasize a specific part of a sentence to make your argument stand out.',
+            formula: 'What + Subject + Verb + is / was + Focus',
+            examples: ['<strong>What matters most</strong> is consistent daily speaking.', '<strong>It was her confidence</strong> that won the pitch.', '<strong>What we need</strong> is consensus.'],
+            practice: 'What matters most is consistent daily speaking.'
+          },
+          {
+            id: 'ga5', title: 'Subjunctive Mood',
+            desc: 'Express formal recommendations, urgency, or hypothetical demands.',
+            formula: 'recommend / insist that + Subject + Base Verb',
+            examples: ['I recommend that she <strong>lead</strong> the briefing.', 'It is essential that everyone <strong>be</strong> present.', 'The board insisted that he <strong>clarify</strong>.'],
+            practice: 'I recommend that she lead the briefing.'
+          }
+        ]
+      };
+
+      // 4. Real-Life Conversations (4 Categories × 3 Levels = 12 Scenarios)
+      const CONV_SCENARIOS = {
+        beginner: {
+          travel: {
+            id: 'cb_travel', img: 'assets/speakquest/conv_airport_clean.png',
+            title: 'At the Bus Stop',
+            sub: 'Simple phrases to ask about routes, tickets, and stops.',
+            dialogue: 'Excuse me, does this bus go to Central Park? Yes, please step right on. How much is one ticket?',
+            phrases: ['Does this bus go to Central Park?', 'How much is a one-way ticket?', 'Please tell me when we arrive.']
+          },
+          shopping: {
+            id: 'cb_shopping', img: 'assets/speakquest/course_cafe_clean.png',
+            title: 'At the Grocery Store',
+            sub: 'Friendly everyday words for buying food and paying at the counter.',
+            dialogue: 'Hello! Where can I find fresh apples? They are right over in aisle two. Can I pay by card?',
+            phrases: ['Where can I find fresh fruit?', 'How much does this bag cost?', 'Can I pay by card, please?']
+          },
+          work: {
+            id: 'cb_work', img: 'assets/speakquest/lesson_video_clean.png',
+            title: 'First Day at Office',
+            sub: 'Warm introductions and polite greetings with coworkers.',
+            dialogue: 'Hi, I am Alex! Welcome to our office team. Nice to meet you, where is my desk?',
+            phrases: ['Hi, nice to meet you!', 'I just joined the team today.', 'Could you show me where the break room is?']
+          },
+          daily: {
+            id: 'cb_daily', img: 'assets/speakquest/course_cafe_clean.png',
+            title: 'Ordering at a Café',
+            sub: 'Order your favorite coffee and snacks with confidence.',
+            dialogue: 'Good morning! I would like a hot coffee and a muffin, please. Would you like milk with that?',
+            phrases: ['I would like a hot coffee, please.', 'Can I get a glass of water too?', 'Thank you, keep the change!']
+          }
+        },
+        intermediate: {
+          travel: {
+            id: 'ci_travel', img: 'assets/speakquest/conv_airport_clean.png',
+            title: 'At the Airport',
+            sub: 'Learn useful English phrases for check-in, security and boarding.',
+            dialogue: 'Good morning! Where is the check-in counter? Counter B4 is right here. Can I have my boarding pass please?',
+            phrases: ['Where is the check-in counter?', 'Can I have my boarding pass?', 'What time does the flight board?']
+          },
+          shopping: {
+            id: 'ci_shopping', img: 'assets/speakquest/course_cafe_clean.png',
+            title: 'Exchanging a Jacket',
+            sub: 'Polite phrases for sizes, fitting rooms, and receipts.',
+            dialogue: 'Excuse me, could I exchange this jacket for a medium size? Certainly, do you have your receipt with you?',
+            phrases: ['Do you have this in a medium size?', 'Where are the fitting rooms located?', 'Could I exchange this item with my receipt?']
+          },
+          work: {
+            id: 'ci_work', img: 'assets/speakquest/track_conv_clean.png',
+            title: 'Team Sync Meeting',
+            sub: 'Share progress updates and schedule follow-up calls clearly.',
+            dialogue: 'Good afternoon team. Let us review our weekly targets first. Shall we schedule a follow-up call tomorrow?',
+            phrases: ['Let us review our targets for this week.', 'Could you share the presentation slides?', 'Shall we schedule a follow-up call tomorrow?']
+          },
+          daily: {
+            id: 'ci_daily', img: 'assets/speakquest/lesson_video_clean.png',
+            title: 'Asking Street Directions',
+            sub: 'Navigate any new neighborhood naturally and politely.',
+            dialogue: 'Excuse me, can you tell me the way to the metro station? Walk two blocks straight and turn left at the signal.',
+            phrases: ['Can you tell me the way to the metro station?', 'Is it within walking distance from here?', 'Thank you so much for guiding me!']
+          }
+        },
+        advanced: {
+          travel: {
+            id: 'ca_travel', img: 'assets/speakquest/conv_airport_clean.png',
+            title: 'Flight Rebooking Lounge',
+            sub: 'Handle unexpected travel delays calmly and professionally.',
+            dialogue: 'My connecting flight was delayed due to weather. Could you rebook me on the earliest alternative departure?',
+            phrases: ['Could you accommodate me on an earlier departure?', 'Are lounge vouchers provided during this layover?', 'Would my luggage transfer automatically to Gate twelve?']
+          },
+          shopping: {
+            id: 'ca_shopping', img: 'assets/speakquest/course_cafe_clean.png',
+            title: 'Warranty & Refund Claim',
+            sub: 'Assert your consumer rights politely and persuasively.',
+            dialogue: 'This laptop developed a hardware fault within thirty days. Under your warranty policy, I would appreciate a replacement.',
+            phrases: ['This device is still covered under warranty.', 'I would prefer a full refund or direct replacement.', 'Could I speak briefly with the store supervisor?']
+          },
+          work: {
+            id: 'ca_work', img: 'assets/speakquest/track_conv_clean.png',
+            title: 'Client Contract Pitch',
+            sub: 'Negotiate deliverables and reach consensus with stakeholders.',
+            dialogue: 'Thank you for reviewing our proposal. If we finalize the timeline today, we can launch phase one immediately.',
+            phrases: ['We need to reach consensus on the timeline.', 'What additional data would substantiate this projection?', 'Let us outline the key deliverables before signing.']
+          },
+          daily: {
+            id: 'ca_daily', img: 'assets/speakquest/lesson_video_clean.png',
+            title: 'Doctor Consultation',
+            sub: 'Explain detailed symptoms and understand prescriptions accurately.',
+            dialogue: 'Good morning Doctor. I have had mild fatigue for three days. How often should I take these prescribed vitamins?',
+            phrases: ['I have noticed mild symptoms over the past three days.', 'Are there any dietary precautions I should follow?', 'How soon should I schedule a follow-up checkup?']
+          }
+        }
+      };
+
+      let vocabIdx = 0;
+      let grammarIdx = 0;
+      let convCategory = 'travel';
+      let isPlayingConvAudio = false;
+
+      // Sync all `.sq-level-pills`, Games Arena pills, & Profile level label
+      function applyGlobalLevel(level, shouldRefresh) {
+        if (!['beginner', 'intermediate', 'advanced'].includes(level)) return;
+        activeLevel = level;
+        try { localStorage.setItem('sq_user_level', level); } catch (e) {}
+
+        document.querySelectorAll('.sq-level-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.level === level);
+        });
+        document.querySelectorAll('.games-level-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.level === level);
+        });
+
+        const labelMap = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+        document.querySelectorAll('.level-text-val').forEach(el => {
+          el.textContent = labelMap[level];
+        });
+
+        if (shouldRefresh) {
+          vocabIdx = 0;
+          grammarIdx = 0;
+          renderVocabCard(0);
+          renderGrammarLesson(0);
+          renderConversationScenario(convCategory);
+        }
+      }
+
+      // Render Screen 10: Vocabulary Builder
+      function renderVocabCard(idx) {
+        const deck = VOCAB_DECKS[activeLevel] || VOCAB_DECKS.intermediate;
+        if (idx < 0) idx = deck.length - 1;
+        if (idx >= deck.length) idx = 0;
+        vocabIdx = idx;
+
+        const item = deck[vocabIdx];
+        const masteredCount = deck.filter(w => vocabMastered[w.id]).length;
+        const isMastered = !!vocabMastered[item.id];
+        const isBookmarked = !!vocabBookmarks[item.id];
+        const levelTitles = { beginner: 'Beginner Deck 🌱', intermediate: 'Intermediate Deck 🚀', advanced: 'Advanced Deck 👑' };
+
+        const wordEl = document.getElementById('vocabMainWord');
+        const phonEl = document.getElementById('vocabPhonetic');
+        const meanEl = document.getElementById('vocabMeaningText');
+        const exEl = document.getElementById('vocabExampleText');
+        const counterEl = document.getElementById('vocabCounterBadge');
+        const deckLabel = document.getElementById('vocabDeckLabel');
+        const fillEl = document.getElementById('vocabProgressBarFill');
+        const masterBtn = document.getElementById('vocabMasterToggleBtn');
+        const bmBtn = document.getElementById('vocabBookmarkBtn');
+
+        if (wordEl) wordEl.textContent = item.word;
+        if (phonEl) phonEl.textContent = item.phonetic;
+        if (meanEl) meanEl.textContent = item.meaning;
+        if (exEl) exEl.innerHTML = item.example;
+        if (deckLabel) deckLabel.textContent = levelTitles[activeLevel];
+        if (counterEl) counterEl.textContent = `${vocabIdx + 1} / ${deck.length} • ${masteredCount} Mastered`;
+        if (fillEl) fillEl.style.width = `${((vocabIdx + 1) / deck.length) * 100}%`;
+
+        if (masterBtn) {
+          masterBtn.classList.toggle('completed', isMastered);
+          masterBtn.textContent = isMastered ? '✓ Mastered!' : '✓ Mark Mastered';
+        }
+        if (bmBtn) {
+          bmBtn.textContent = isBookmarked ? '⭐' : '🔖';
+        }
+      }
+
+      // Render Screen 11: Grammar Made Easy
+      function renderGrammarLesson(idx) {
+        const deck = GRAMMAR_DECKS[activeLevel] || GRAMMAR_DECKS.intermediate;
+        if (idx < 0) idx = deck.length - 1;
+        if (idx >= deck.length) idx = 0;
+        grammarIdx = idx;
+
+        const lesson = deck[grammarIdx];
+        const doneCount = deck.filter(g => grammarCompleted[g.id]).length;
+        const isDone = !!grammarCompleted[lesson.id];
+        const levelBadges = { beginner: 'Beginner 🌱', intermediate: 'Intermediate 🚀', advanced: 'Advanced 👑' };
+
+        const counterEl = document.getElementById('grammarLessonCounter');
+        const masteredEl = document.getElementById('grammarMasteredCounter');
+        const fillEl = document.getElementById('grammarProgressBarFill');
+        const topicEl = document.getElementById('grammarTopicBadge');
+        const titleEl = document.getElementById('grammarLessonTitle');
+        const descEl = document.getElementById('grammarLessonDesc');
+        const formulaEl = document.getElementById('grammarFormulaBox');
+        const listEl = document.getElementById('grammarExamplesList');
+        const compBtn = document.getElementById('grammarCompleteToggleBtn');
+
+        if (counterEl) counterEl.textContent = `Lesson ${grammarIdx + 1} of ${deck.length}`;
+        if (masteredEl) masteredEl.textContent = `${doneCount} / ${deck.length} Completed`;
+        if (fillEl) fillEl.style.width = `${((grammarIdx + 1) / deck.length) * 100}%`;
+        if (topicEl) topicEl.textContent = levelBadges[activeLevel];
+        if (titleEl) titleEl.textContent = lesson.title;
+        if (descEl) descEl.textContent = lesson.desc;
+        if (formulaEl) formulaEl.textContent = lesson.formula;
+
+        if (listEl) {
+          listEl.innerHTML = lesson.examples.map(ex => `
+            <div class="grammar-example-item">
+              <span class="grammar-example-bullet"></span>
+              <span>${ex}</span>
+            </div>
+          `).join('');
+        }
+
+        if (compBtn) {
+          compBtn.classList.toggle('completed', isDone);
+          compBtn.textContent = isDone ? '✓ Completed!' : '✓ Mark Completed';
+        }
+      }
+
+      // Render Screen 12: Real-Life Conversations
+      function renderConversationScenario(cat) {
+        if (!cat) cat = convCategory;
+        convCategory = cat;
+
+        const levelGroup = CONV_SCENARIOS[activeLevel] || CONV_SCENARIOS.intermediate;
+        const sc = levelGroup[convCategory] || levelGroup.travel;
+        const isDone = !!convCompleted[sc.id];
+
+        document.querySelectorAll('.scenario-filter-pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.cat === convCategory);
+        });
+
+        const imgEl = document.getElementById('scenarioHeroImg');
+        const titleEl = document.getElementById('scenarioTitleText');
+        const subEl = document.getElementById('scenarioSubText');
+        const phrasesEl = document.getElementById('scenarioPhrasesContainer');
+        const compBtn = document.getElementById('convCompleteToggleBtn');
+
+        if (imgEl && sc.img) imgEl.src = sc.img;
+        if (titleEl) titleEl.textContent = sc.title;
+        if (subEl) subEl.textContent = sc.sub;
+
+        if (phrasesEl) {
+          phrasesEl.innerHTML = sc.phrases.map(p => `
+            <div class="phrase-row-item" data-phrase="${p.replace(/"/g, '&quot;')}">
+              <span class="phrase-audio-btn">🔊</span>
+              <span class="phrase-text">${p}</span>
+            </div>
+          `).join('');
+
+          phrasesEl.querySelectorAll('.phrase-row-item').forEach(row => {
+            row.onclick = () => {
+              if (sounds && sounds.playPop) sounds.playPop();
+              const txt = row.dataset.phrase;
+              if (txt && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(txt);
+                utter.lang = 'en-US';
+                window.speechSynthesis.speak(utter);
+              }
+            };
+          });
+        }
+
+        if (compBtn) {
+          compBtn.classList.toggle('completed', isDone);
+          compBtn.textContent = isDone ? '✓ Completed!' : '✓ Mark Done';
+        }
+      }
+
+      // Sync Screen 13: My Progress Analytics & Screen 14 Challenge Checklist
+      function syncProgressAnalytics() {
+        const masteredWordsCount = Object.keys(vocabMastered).filter(k => vocabMastered[k]).length;
+        const completedGrammarCount = Object.keys(grammarCompleted).filter(k => grammarCompleted[k]).length;
+        const completedConvCount = Object.keys(convCompleted).filter(k => convCompleted[k]).length;
+        const courseModulesCount = typeof window.getSqCompletedCourseModulesCount === 'function' ? window.getSqCompletedCourseModulesCount() : 0;
+
+        const totalLessons = completedGrammarCount + completedConvCount + courseModulesCount;
+        const totalWords = masteredWordsCount;
+
+        const speakingPct = Math.min(100, (completedConvCount + courseModulesCount) * 12);
+        const listeningPct = Math.min(100, (completedConvCount + courseModulesCount) * 12);
+        const vocabPct = Math.min(100, masteredWordsCount * 10);
+        const grammarPct = Math.min(100, completedGrammarCount * 15);
+        const overallPct = Math.min(100, Math.round((speakingPct + listeningPct + vocabPct + grammarPct) / 4));
+
+        // Circumference ~415 for r=66 (2 * pi * 66 = 414.69) -> match SVG baseline dasharray 440
+        const dashOffset = Math.max(0, Math.round(440 - (overallPct / 100) * 415));
+
+        const dialCircle = document.getElementById('progressDialCircle');
+        const dialPctEl = document.getElementById('progressDialPercent');
+        const lessonsEl = document.getElementById('progressLessonsCount');
+        const wordsEl = document.getElementById('progressWordsCount');
+
+        if (dialCircle) dialCircle.style.strokeDashoffset = String(dashOffset);
+        if (dialPctEl) dialPctEl.textContent = `${overallPct}%`;
+        if (lessonsEl) lessonsEl.textContent = String(totalLessons);
+        if (wordsEl) wordsEl.textContent = String(totalWords);
+
+        const setSkill = (pctId, fillId, val) => {
+          const p = document.getElementById(pctId);
+          const f = document.getElementById(fillId);
+          if (p) p.textContent = `${val}%`;
+          if (f) f.style.width = `${val}%`;
+        };
+        setSkill('skillSpeakingPct', 'skillSpeakingFill', speakingPct);
+        setSkill('skillListeningPct', 'skillListeningFill', listeningPct);
+        setSkill('skillVocabPct', 'skillVocabFill', vocabPct);
+        setSkill('skillGrammarPct', 'skillGrammarFill', grammarPct);
+
+        // Auto-tick Challenge task if user mastered >= 5 words
+        if (masteredWordsCount >= 5) {
+          const checkWords = document.getElementById('taskCheckWords');
+          if (checkWords) {
+            checkWords.className = 'task-check-circle checked';
+            checkWords.textContent = '✓';
+          }
+        }
+        if (completedGrammarCount >= 1) {
+          const checkQuiz = document.getElementById('taskCheckQuiz');
+          if (checkQuiz) {
+            checkQuiz.className = 'task-check-circle checked';
+            checkQuiz.textContent = '✓';
+          }
+        }
+      }
+      window.syncProgressAnalytics = syncProgressAnalytics;
+      window.refreshMultiLevelLessons = function() {
+        const storedLvl = localStorage.getItem('sq_user_level') || activeLevel;
+        applyGlobalLevel(storedLvl, storedLvl !== activeLevel);
+        syncProgressAnalytics();
+      };
+
+      function wireMultiLevelScreens() {
+        // Sync initial global level
+        applyGlobalLevel(activeLevel, true);
+        syncProgressAnalytics();
+
+        // Bind all shared `.sq-level-btn` switches across Screens 10, 11, 12
+        document.querySelectorAll('.sq-level-pills .sq-level-btn').forEach(btn => {
+          btn.onclick = () => {
+            if (sounds && sounds.playPop) sounds.playPop();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            applyGlobalLevel(btn.dataset.level, true);
+          };
+        });
+
+        // Navigation Triggers from Home & Dock
+        const navPractice = document.getElementById('navItemPractice');
+        if (navPractice) navPractice.onclick = () => { if (sounds?.playPop) sounds.playPop(); switchScreen('practiceSpeaking'); };
+
+        const cardPractice = document.getElementById('cardPracticeSpeaking');
+        if (cardPractice) cardPractice.onclick = () => { if (sounds?.playPop) sounds.playPop(); switchScreen('practiceSpeaking'); };
+
+        const cardVocab = document.getElementById('cardBuildVocab');
+        if (cardVocab) cardVocab.onclick = () => { if (sounds?.playPop) sounds.playPop(); switchScreen('vocabBuilder'); };
+
+        const cardGrammar = document.getElementById('cardGrammarEasy');
+        if (cardGrammar) cardGrammar.onclick = () => { if (sounds?.playPop) sounds.playPop(); switchScreen('grammarEasy'); };
+
+        const cardConv = document.getElementById('cardRealConversations');
+        if (cardConv) cardConv.onclick = () => { if (sounds?.playPop) sounds.playPop(); switchScreen('realConversations'); };
+
+        // Back Buttons
+        const bindBack = (id) => {
+          const btn = document.getElementById(id);
+          if (btn) btn.onclick = () => { if (sounds?.playPop) sounds.playPop(); switchScreen('learn'); };
+        };
+        bindBack('practiceSpeakingBackBtn');
+        bindBack('vocabBuilderBackBtn');
+        bindBack('grammarBackBtn');
+        bindBack('realConversationsBackBtn');
+
+        // Screen 9: Speaking Controls
+        const listenBtn = document.getElementById('speakingListenBtn');
+        if (listenBtn) {
+          listenBtn.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            const txt = document.getElementById('targetSentenceDisplay')?.textContent || 'Can you tell me the way to the metro station?';
+            if ('speechSynthesis' in window) {
+              const utter = new SpeechSynthesisUtterance(txt);
+              utter.rate = 0.92;
+              speechSynthesis.speak(utter);
+            }
+          };
+        }
+
+        // Global Native Android TTS + Web Speech Shim
+        if (!window._sqNativeTtsPatched && window.SpeakQuestNative) {
+          window._sqNativeTtsPatched = true;
+          const nativePost = (obj) => {
+            try { window.SpeakQuestNative.postMessage(JSON.stringify(obj)); } catch (e) {}
+          };
+          const origSynth = window.speechSynthesis;
+          const origSpeak = origSynth && origSynth.speak ? origSynth.speak.bind(origSynth) : null;
+          const origCancel = origSynth && origSynth.cancel ? origSynth.cancel.bind(origSynth) : null;
+
+          window.onNativeTtsUnavailable = function() {
+            // Browser speech fallback if Android OS TTS is uninitialized
+          };
+
+          const speakNativeOrWeb = function(utter) {
+            if (!utter || !utter.text) return;
+            if (window.appState && appState.soundEnabled === false) return;
+            const prefLang = localStorage.getItem('sq_voice_accent') || (window.appState && appState.ttsVoiceAccent) || utter.lang || 'en-US';
+            const prefRate = parseFloat(localStorage.getItem('sq_speech_speed') || (window.appState && appState.speechSpeed) || '1.0') || 1.0;
+            nativePost({
+              action: 'ttsSpeak',
+              text: String(utter.text),
+              lang: prefLang,
+              rate: typeof utter.rate === 'number' && utter.rate !== 1.0 ? utter.rate : prefRate
+            });
+          };
+
+          if (origSynth) {
+            origSynth.speak = function(utter) {
+              speakNativeOrWeb(utter);
+            };
+            origSynth.cancel = function() {
+              nativePost({ action: 'ttsStop' });
+              if (origCancel) try { origCancel(); } catch (e) {}
+            };
+          } else {
+            window.SpeechSynthesisUtterance = window.SpeechSynthesisUtterance || function(t) {
+              this.text = t || ''; this.lang = 'en-US'; this.rate = 1.0;
+            };
+            window.speechSynthesis = {
+              speak: speakNativeOrWeb,
+              cancel: () => nativePost({ action: 'ttsStop' }),
+              getVoices: () => [{ name: 'Android Native English', lang: 'en-US' }]
+            };
+          }
+        } else if (!window._sqWebTtsPatched && !window.SpeakQuestNative && 'speechSynthesis' in window) {
+          window._sqWebTtsPatched = true;
+          const origWebSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+          window.speechSynthesis.speak = function(utter) {
+            if (window.appState && appState.soundEnabled === false) return;
+            if (utter) {
+              const prefLang = localStorage.getItem('sq_voice_accent') || (window.appState && appState.ttsVoiceAccent) || '';
+              const prefRate = parseFloat(localStorage.getItem('sq_speech_speed') || '1.0') || 1.0;
+              if (prefLang) utter.lang = prefLang;
+              if (typeof utter.rate !== 'number' || utter.rate === 1.0) utter.rate = prefRate;
+            }
+            return origWebSpeak(utter);
+          };
+        }
+
+        // Screen 9: Live Speech Recognition & Word-by-Word Pronunciation Scorer
+        if (!window.SpeakQuestSpeechEngine) {
+          window.SpeakQuestSpeechEngine = {
+            normalize(txt) {
+              return String(txt || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
+            },
+            evaluateWords(targetText, spokenText) {
+              const targetRawWords = String(targetText || '').trim().split(/\s+/).filter(Boolean);
+              const spokenSet = new Set(this.normalize(spokenText).split(/\s+/).filter(Boolean));
+              let matched = 0;
+              const htmlTokens = targetRawWords.map(origWord => {
+                const clean = this.normalize(origWord);
+                const hit = clean && spokenSet.has(clean);
+                if (hit) matched++;
+                return hit
+                  ? `<span style="color:#047857; font-weight:800;">${origWord}</span>`
+                  : `<span style="color:#B45309; text-decoration:underline wavy;">${origWord}</span>`;
+              });
+              const pct = targetRawWords.length ? Math.round((matched / targetRawWords.length) * 100) : 0;
+              return { pct, matched, total: targetRawWords.length, highlightedHtml: htmlTokens.join(' '), spokenText };
+            },
+            activeRec: null,
+            activeFallbackTimer: null,
+            activeNativeSafetyTimer: null,
+            stop() {
+              if (this.activeFallbackTimer) { clearTimeout(this.activeFallbackTimer); this.activeFallbackTimer = null; }
+              if (this.activeNativeSafetyTimer) { clearTimeout(this.activeNativeSafetyTimer); this.activeNativeSafetyTimer = null; }
+              window.onNativeSpeechEvent = null;
+              if (window.SpeakQuestNative) {
+                try { window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'sttStop' })); } catch (e) {}
+              }
+              if (this.activeRec) {
+                try { this.activeRec.abort(); } catch (e) {}
+                this.activeRec = null;
+              }
+            },
+            capture(targetSentence, { onInterim, onResult, onFallback }) {
+              this.stop();
+
+              // 1. Prefer Native Android SpeechRecognizer bridge inside APK
+              if (window.SpeakQuestNative) {
+                let settled = false;
+                let bestText = '';
+                const finishNative = (useFallback, msg) => {
+                  if (settled) return;
+                  settled = true;
+                  if (this.activeNativeSafetyTimer) {
+                    clearTimeout(this.activeNativeSafetyTimer);
+                    this.activeNativeSafetyTimer = null;
+                  }
+                  window.onNativeSpeechEvent = null;
+                  if (useFallback && !bestText.trim()) {
+                    onFallback && onFallback(msg || 'Guided pronunciation drill completed!');
+                  } else {
+                    onResult && onResult(this.evaluateWords(targetSentence, bestText));
+                  }
+                };
+
+                window.onNativeSpeechEvent = (ev) => {
+                  if (!ev || settled) return;
+                  if (ev.type === 'interim' && ev.text) {
+                    bestText = ev.text;
+                    onInterim && onInterim(bestText);
+                  } else if (ev.type === 'final') {
+                    bestText = ev.text || bestText;
+                    if (bestText.trim()) finishNative(false);
+                    else finishNative(true, 'No speech heard — guided pronunciation drill completed!');
+                  } else if (ev.type === 'error' || ev.type === 'unavailable') {
+                    if (bestText.trim()) finishNative(false);
+                    else finishNative(true, 'Mic speech unavailable — guided pronunciation drill completed!');
+                  }
+                };
+
+                this.activeNativeSafetyTimer = setTimeout(() => {
+                  try { window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'sttStop' })); } catch (e) {}
+                  if (bestText.trim()) finishNative(false);
+                  else finishNative(true, 'Guided pronunciation drill completed!');
+                }, 6500);
+
+                try {
+                  const accentLang = localStorage.getItem('sq_voice_accent') || 'en-US';
+                  window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'sttStart', lang: accentLang }));
+                  return;
+                } catch (e) {}
+              }
+
+              // 2. Standard Web Speech API (Desktop / Mobile Chrome)
+              const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+              if (!SpeechRec) {
+                this.activeFallbackTimer = setTimeout(() => {
+                  this.activeFallbackTimer = null;
+                  onFallback && onFallback('Speech API unavailable — guided pronunciation drill completed!');
+                }, 2200);
+                return;
+              }
+
+              let settled = false;
+              let bestTranscript = '';
+              try {
+                const rec = new SpeechRec();
+                this.activeRec = rec;
+                rec.lang = 'en-US';
+                rec.interimResults = true;
+                rec.maxAlternatives = 1;
+
+                // Safety timeout if hardware mic stalls silently
+                const safetyTimer = setTimeout(() => {
+                  if (!settled) {
+                    settled = true;
+                    try { rec.stop(); } catch (e) {}
+                    if (bestTranscript.trim()) {
+                      onResult && onResult(this.evaluateWords(targetSentence, bestTranscript));
+                    } else {
+                      onFallback && onFallback('No audio detected — guided pronunciation drill completed!');
+                    }
+                  }
+                }, 5500);
+
+                rec.onresult = (event) => {
+                  let combined = '';
+                  for (let i = 0; i < event.results.length; i++) {
+                    combined += event.results[i][0].transcript + ' ';
+                  }
+                  bestTranscript = combined.trim();
+                  if (bestTranscript && onInterim) onInterim(bestTranscript);
+                  const last = event.results[event.results.length - 1];
+                  if (last && last.isFinal && !settled) {
+                    settled = true;
+                    clearTimeout(safetyTimer);
+                    this.activeRec = null;
+                    onResult && onResult(this.evaluateWords(targetSentence, bestTranscript));
+                  }
+                };
+
+                rec.onerror = () => {
+                  if (!settled) {
+                    settled = true;
+                    clearTimeout(safetyTimer);
+                    this.activeRec = null;
+                    this.activeFallbackTimer = setTimeout(() => {
+                      this.activeFallbackTimer = null;
+                      onFallback && onFallback('Mic check unavailable — guided pronunciation drill completed!');
+                    }, 900);
+                  }
+                };
+
+                rec.onend = () => {
+                  if (!settled) {
+                    settled = true;
+                    clearTimeout(safetyTimer);
+                    this.activeRec = null;
+                    if (bestTranscript.trim()) {
+                      onResult && onResult(this.evaluateWords(targetSentence, bestTranscript));
+                    } else {
+                      onFallback && onFallback('Guided pronunciation drill completed!');
+                    }
+                  }
+                };
+
+                rec.start();
+              } catch (err) {
+                this.activeFallbackTimer = setTimeout(() => {
+                  this.activeFallbackTimer = null;
+                  onFallback && onFallback('Guided pronunciation drill completed!');
+                }, 2200);
+              }
+            }
+          };
+        }
+
+        // Screen 9 Multi-Prompt Speaking Deck & Mic Permission Recovery
+        const SPEAKING_PROMPTS = {
+          beginner: [
+            'Good morning! How are you doing today?',
+            'Could you help me find the nearest station?',
+            'I would like a cup of hot tea, please.',
+            'My favorite hobby is reading and listening to music.'
+          ],
+          intermediate: [
+            'Can you tell me the way to the metro station?',
+            'I usually take the train, but today I am working from home.',
+            'Could we reschedule tomorrow’s meeting for eleven?',
+            'Staying calm and curious makes every presentation memorable.'
+          ],
+          advanced: [
+            'Could you accommodate me on the earliest alternative departure?',
+            'We need to reach a practical consensus before finalizing the contract.',
+            'What additional data would best substantiate this quarterly projection?',
+            'She handled the complex negotiation with remarkable diplomacy.'
+          ]
+        };
+        let speakingPromptIdx = 0;
+
+        const updateSpeakingPrompt = () => {
+          const deck = SPEAKING_PROMPTS[activeLevel] || SPEAKING_PROMPTS.intermediate;
+          const display = document.getElementById('targetSentenceDisplay');
+          if (display) display.textContent = deck[speakingPromptIdx % deck.length];
+          document.querySelectorAll('#speakingLevelPills .sq-level-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.level === activeLevel);
+          });
+        };
+        document.querySelectorAll('#speakingLevelPills .sq-level-btn').forEach(btn => {
+          btn.onclick = () => {
+            speakingPromptIdx = 0;
+            applyGlobalLevel(btn.dataset.level, true);
+            updateSpeakingPrompt();
+            if (sounds?.playPop) sounds.playPop();
+          };
+        });
+        const nextPromptBtn = document.getElementById('speakingNextPromptBtn');
+        if (nextPromptBtn) {
+          nextPromptBtn.onclick = () => {
+            speakingPromptIdx++;
+            updateSpeakingPrompt();
+            if (sounds?.playBubble) sounds.playBubble();
+            const fb = document.getElementById('speechFeedbackBanner');
+            if (fb) fb.style.display = 'none';
+          };
+        }
+
+        const micRecoveryBtn = document.getElementById('speakingMicRecoveryBtn');
+        if (micRecoveryBtn) {
+          micRecoveryBtn.onclick = () => {
+            if (window.SpeakQuestNative) {
+              try { window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'openAppSettings' })); } catch (e) {}
+            } else if (typeof showToast === 'function') {
+              showToast('Enable Microphone access in your browser site settings', '🎤');
+            }
+          };
+        }
+        window.onNativePermissionStatus = function(ev) {
+          if (!ev) return;
+          if (ev.type === 'mic_denied' && micRecoveryBtn) {
+            micRecoveryBtn.style.display = 'inline-block';
+            const fb = document.getElementById('speechFeedbackBanner');
+            const fbt = document.getElementById('speechFeedbackText');
+            if (fb && fbt) {
+              fb.className = 'speech-feedback-banner listening';
+              fbt.textContent = 'Microphone permission denied. Tap below to enable mic access in Settings.';
+            }
+          }
+        };
+
+        const micBtn = document.getElementById('speakingTapMicBtn');
+        const waveform = document.getElementById('speakingWaveformContainer');
+        const feedback = document.getElementById('speechFeedbackBanner');
+        const feedbackText = document.getElementById('speechFeedbackText');
+        let isRecording = false;
+        if (micBtn && waveform && feedback) {
+          micBtn.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            isRecording = !isRecording;
+            if (isRecording) {
+              const targetText = document.getElementById('targetSentenceDisplay')?.textContent || 'Can you tell me the way to the metro station?';
+              waveform.classList.add('recording');
+              feedback.className = 'speech-feedback-banner listening';
+              feedbackText.textContent = 'Listening... Speak clearly into your mic!';
+
+              window.SpeakQuestSpeechEngine.capture(targetText, {
+                onInterim: (heard) => {
+                  feedbackText.textContent = `Heard: "${heard}"`;
+                },
+                onResult: (evalRes) => {
+                  waveform.classList.remove('recording');
+                  isRecording = false;
+                  feedback.className = 'speech-feedback-banner success';
+                  feedbackText.innerHTML = `✨ <strong>${evalRes.pct}% Match</strong> (${evalRes.matched}/${evalRes.total} words) • +10 XP<br><small style="display:inline-block;margin-top:4px;">${evalRes.highlightedHtml}</small>`;
+                  awardLearningXP(10);
+                  if (sounds?.playLevelUp) sounds.playLevelUp();
+                },
+                onFallback: (reason) => {
+                  waveform.classList.remove('recording');
+                  isRecording = false;
+                  feedback.className = 'speech-feedback-banner success';
+                  feedbackText.innerHTML = `✨ Great Practice! ${reason} (+10 XP)`;
+                  awardLearningXP(10);
+                  if (sounds?.playLevelUp) sounds.playLevelUp();
+                }
+              });
+            } else {
+              window.SpeakQuestSpeechEngine.stop();
+              waveform.classList.remove('recording');
+              feedback.style.display = 'none';
+            }
+          };
+        }
+
+        const hintBtn = document.getElementById('speakingHintBtn');
+        if (hintBtn) {
+          hintBtn.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            if (feedback && feedbackText) {
+              feedback.className = 'speech-feedback-banner listening';
+              feedbackText.textContent = '💡 Speak slowly, clearly, and stress the key noun or verb.';
+            }
+          };
+        }
+
+        // Screen 10: Vocab Controls
+        const vocabAudioBtn = document.getElementById('vocabPronounceBtn');
+        if (vocabAudioBtn) {
+          vocabAudioBtn.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            const item = (VOCAB_DECKS[activeLevel] || VOCAB_DECKS.intermediate)[vocabIdx];
+            if (item && 'speechSynthesis' in window) {
+              const u = new SpeechSynthesisUtterance(item.word);
+              speechSynthesis.speak(u);
+            }
+          };
+        }
+
+        const vocabBookmarkBtn = document.getElementById('vocabBookmarkBtn');
+        if (vocabBookmarkBtn) {
+          vocabBookmarkBtn.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            const item = (VOCAB_DECKS[activeLevel] || VOCAB_DECKS.intermediate)[vocabIdx];
+            vocabBookmarks[item.id] = !vocabBookmarks[item.id];
+            saveStoredJSON('sq_vocab_bookmarks', vocabBookmarks);
+            renderVocabCard(vocabIdx);
+          };
+        }
+
+        const vocabMasterBtn = document.getElementById('vocabMasterToggleBtn');
+        if (vocabMasterBtn) {
+          vocabMasterBtn.onclick = () => {
+            const item = (VOCAB_DECKS[activeLevel] || VOCAB_DECKS.intermediate)[vocabIdx];
+            const nextState = !vocabMastered[item.id];
+            vocabMastered[item.id] = nextState;
+            saveStoredJSON('sq_vocab_mastered', vocabMastered);
+            if (nextState) {
+              if (sounds?.playCorrect) sounds.playCorrect();
+              awardLearningXP(10, `Mastered "${item.word}" (+10 XP)!`);
+            } else if (sounds?.playPop) {
+              sounds.playPop();
+              syncProgressAnalytics();
+            }
+            renderVocabCard(vocabIdx);
+          };
+        }
+
+        const prevArrow = document.getElementById('vocabPrevArrowBtn');
+        if (prevArrow) prevArrow.onclick = () => { if (sounds?.playPop) sounds.playPop(); renderVocabCard(vocabIdx - 1); };
+        const nextArrow = document.getElementById('vocabNextArrowBtn');
+        if (nextArrow) nextArrow.onclick = () => { if (sounds?.playPop) sounds.playPop(); renderVocabCard(vocabIdx + 1); };
+
+        const vocabPracticeBtn = document.getElementById('vocabPracticeNowBtn');
+        if (vocabPracticeBtn) {
+          vocabPracticeBtn.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            const item = (VOCAB_DECKS[activeLevel] || VOCAB_DECKS.intermediate)[vocabIdx];
+            const prompt = document.getElementById('targetSentenceDisplay');
+            if (prompt) prompt.textContent = item.example.replace(/<[^>]+>/g, '');
+            switchScreen('practiceSpeaking');
+          };
+        }
+
+        // Screen 11: Grammar Controls
+        const gPrev = document.getElementById('grammarPrevLessonBtn');
+        if (gPrev) gPrev.onclick = () => { if (sounds?.playPop) sounds.playPop(); renderGrammarLesson(grammarIdx - 1); };
+        const gNext = document.getElementById('grammarNextLessonBtn');
+        if (gNext) gNext.onclick = () => { if (sounds?.playPop) sounds.playPop(); renderGrammarLesson(grammarIdx + 1); };
+
+        const gCompleteBtn = document.getElementById('grammarCompleteToggleBtn');
+        if (gCompleteBtn) {
+          gCompleteBtn.onclick = () => {
+            const lesson = (GRAMMAR_DECKS[activeLevel] || GRAMMAR_DECKS.intermediate)[grammarIdx];
+            const nextState = !grammarCompleted[lesson.id];
+            grammarCompleted[lesson.id] = nextState;
+            saveStoredJSON('sq_grammar_completed', grammarCompleted);
+            if (nextState) {
+              if (sounds?.playCorrect) sounds.playCorrect();
+              awardLearningXP(15, `Completed "${lesson.title}" (+15 XP)!`);
+            } else if (sounds?.playPop) {
+              sounds.playPop();
+              syncProgressAnalytics();
+            }
+            renderGrammarLesson(grammarIdx);
+          };
+        }
+
+        const grammarPracticeBtn = document.getElementById('grammarPracticeBtn');
+        if (grammarPracticeBtn) {
+          grammarPracticeBtn.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            const lesson = (GRAMMAR_DECKS[activeLevel] || GRAMMAR_DECKS.intermediate)[grammarIdx];
+            const target = document.getElementById('targetSentenceDisplay');
+            if (target) target.textContent = lesson.practice;
+            switchScreen('practiceSpeaking');
+          };
+        }
+
+        // Screen 12: Real-Life Conversations Controls
+        document.querySelectorAll('.scenario-filter-pill').forEach(pill => {
+          pill.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            renderConversationScenario(pill.dataset.cat);
+          };
+        });
+
+        const convPlayBtn = document.getElementById('scenarioPlayAudioBtn');
+        if (convPlayBtn) {
+          convPlayBtn.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            const sc = (CONV_SCENARIOS[activeLevel] || CONV_SCENARIOS.intermediate)[convCategory];
+            isPlayingConvAudio = !isPlayingConvAudio;
+            convPlayBtn.textContent = isPlayingConvAudio ? '⏸' : '▶';
+            if (isPlayingConvAudio && 'speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+              const utter = new SpeechSynthesisUtterance(sc.dialogue);
+              utter.rate = 0.94;
+              utter.onend = () => { isPlayingConvAudio = false; convPlayBtn.textContent = '▶'; };
+              speechSynthesis.speak(utter);
+            } else if ('speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+            }
+          };
+        }
+
+        const convCompBtn = document.getElementById('convCompleteToggleBtn');
+        if (convCompBtn) {
+          convCompBtn.onclick = () => {
+            const sc = (CONV_SCENARIOS[activeLevel] || CONV_SCENARIOS.intermediate)[convCategory];
+            const nextState = !convCompleted[sc.id];
+            convCompleted[sc.id] = nextState;
+            saveStoredJSON('sq_conv_completed', convCompleted);
+            if (nextState) {
+              if (sounds?.playCorrect) sounds.playCorrect();
+              awardLearningXP(20, `Completed "${sc.title}" (+20 XP)!`);
+            } else if (sounds?.playPop) {
+              sounds.playPop();
+              syncProgressAnalytics();
+            }
+            renderConversationScenario(convCategory);
+          };
+        }
+
+        const practiceConvBtn = document.getElementById('practiceConversationBtn');
+        if (practiceConvBtn) {
+          practiceConvBtn.onclick = () => {
+            if (sounds?.playBubble) sounds.playBubble();
+            const sc = (CONV_SCENARIOS[activeLevel] || CONV_SCENARIOS.intermediate)[convCategory];
+            const target = document.getElementById('targetSentenceDisplay');
+            if (target && sc.phrases[0]) target.textContent = sc.phrases[0];
+            switchScreen('practiceSpeaking');
+          };
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', wireMultiLevelScreens);
+      } else {
+        setTimeout(wireMultiLevelScreens, 300);
+      }
+    })();
+
+/* ==========================================================================
+       SCREENS 13, 14 & 15 JAVASCRIPT LOGIC & NAVIGATION BRIDGE
+       ========================================================================== */
+    (function initScreens13_14_15Bridge() {
+      function wireScreens13_14_15() {
+        // Dock Tab 4 (Progress) opens Screen 13
+        const navProgress = document.getElementById('navItemProgress');
+        if (navProgress) {
+          navProgress.onclick = function() {
+            if (sounds && sounds.playPop) sounds.playPop();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            switchScreen('myProgress');
+          };
+        }
+
+        // Dock Tab 5 (More) opens Screen 15 (My Profile)
+        const navMore = document.getElementById('navItemMore');
+        if (navMore) {
+          navMore.onclick = function() {
+            if (sounds && sounds.playPop) sounds.playPop();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            switchScreen('myProfile');
+          };
+        }
+
+        // Home Fluency Challenge Card -> opens Screen 14
+        const challengeCard = document.getElementById('fluencyChallengeCard');
+        if (challengeCard) {
+          challengeCard.onclick = function() {
+            if (sounds && sounds.playBubble) sounds.playBubble();
+            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+            switchScreen('fluencyChallenge');
+          };
+        }
+
+        const joinChallengeBtn = document.getElementById('joinChallengeBtn');
+        if (joinChallengeBtn) {
+          joinChallengeBtn.onclick = function(e) {
+            e.stopPropagation();
+            if (sounds && sounds.playBubble) sounds.playBubble();
+            if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
+            switchScreen('fluencyChallenge');
+          };
+        }
+
+        // Top Header Profile Avatar on Home opens Screen 15
+        const headerAvatar = document.getElementById('headerProfileAvatarBtn');
+        if (headerAvatar) {
+          headerAvatar.onclick = function() {
+            if (sounds && sounds.playPop) sounds.playPop();
+            switchScreen('myProfile');
+          };
+        }
+
+        // Back buttons
+        const backProgress = document.getElementById('progressBackBtn');
+        if (backProgress) {
+          backProgress.onclick = function() {
+            if (sounds && sounds.playPop) sounds.playPop();
+            switchScreen('learn');
+          };
+        }
+
+        const backChallenge = document.getElementById('challengeBackBtn');
+        if (backChallenge) {
+          backChallenge.onclick = function() {
+            if (sounds && sounds.playPop) sounds.playPop();
+            switchScreen('learn');
+          };
+        }
+
+        const backProfile = document.getElementById('profileBackBtn');
+        if (backProfile) {
+          backProfile.onclick = function() {
+            if (sounds && sounds.playPop) sounds.playPop();
+            switchScreen('learn');
+          };
+        }
+
+        // Screen 14: Toggle Task Checkboxes
+        const taskWords = document.getElementById('taskRowWords');
+        const checkWords = document.getElementById('taskCheckWords');
+        if (taskWords && checkWords) {
+          taskWords.onclick = function() {
+            if (sounds && sounds.playPop) sounds.playPop();
+            const isChecked = checkWords.classList.contains('checked');
+            if (isChecked) {
+              checkWords.className = 'task-check-circle unchecked';
+              checkWords.textContent = '';
+            } else {
+              checkWords.className = 'task-check-circle checked';
+              checkWords.textContent = '✓';
+              if (sounds && sounds.playLevelUp) sounds.playLevelUp();
+            }
+          };
+        }
+
+        const taskQuiz = document.getElementById('taskRowQuiz');
+        const checkQuiz = document.getElementById('taskCheckQuiz');
+        if (taskQuiz && checkQuiz) {
+          taskQuiz.onclick = function() {
+            if (sounds && sounds.playPop) sounds.playPop();
+            const isChecked = checkQuiz.classList.contains('checked');
+            if (isChecked) {
+              checkQuiz.className = 'task-check-circle unchecked';
+              checkQuiz.textContent = '';
+            } else {
+              checkQuiz.className = 'task-check-circle checked';
+              checkQuiz.textContent = '✓';
+              if (sounds && sounds.playLevelUp) sounds.playLevelUp();
+            }
+          };
+        }
+
+        // Screen 14: Claim Reward Button
+        const claimBtn = document.getElementById('claimChallengeRewardBtn');
+        if (claimBtn) {
+          claimBtn.onclick = function() {
+            if (sounds && sounds.playLevelUp) sounds.playLevelUp();
+            if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
+            claimBtn.innerHTML = '<span>🎉 Reward Claimed (+100 XP, +20 Gems)!</span>';
+            claimBtn.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
+          };
+        }
+
+        // Screen 15: Load & Sync Profile Info (Name, Avatar, Level)
+        const AVATAR_OPTIONS = [
+          'assets/speakquest/avatar_navdeep_clean.png',
+          'assets/speakquest/welcome_girl_art.png',
+          'assets/speakquest/character_master.png',
+          'assets/speakquest/header_avatar_exact.png'
+        ];
+        function syncProfileIdentityUI() {
+          const savedName = localStorage.getItem('sq_user_name') || 'SpeakQuest Learner';
+          const savedAvatar = localStorage.getItem('sq_user_avatar') || AVATAR_OPTIONS[0];
+          const savedLvl = localStorage.getItem('sq_user_level') || 'beginner';
+          const lvlNames = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+
+          const nameEl = document.getElementById('profileUserNameDisplay');
+          const heroImg = document.getElementById('profileHeroAvatarImg');
+          const headerImg = document.querySelector('#headerProfileAvatarBtn img');
+          const levelValEl = document.getElementById('profileLevelTextVal');
+
+          if (nameEl) nameEl.textContent = savedName;
+          if (heroImg) heroImg.src = savedAvatar;
+          if (headerImg) headerImg.src = savedAvatar;
+          if (levelValEl) levelValEl.textContent = lvlNames[savedLvl] || 'Beginner';
+        }
+        window.syncProfileIdentityUI = syncProfileIdentityUI;
+        syncProfileIdentityUI();
+
+        function syncHomeGoalAndStreak() {
+          const goalKey = localStorage.getItem('sq_user_goal') || (window.appState && appState.learningGoal) || 'speak';
+          const goalTitles = {
+            speak: 'Speak English confidently',
+            vocab: 'Build daily vocabulary',
+            grammar: 'Master grammar cleanly',
+            studies: 'Ace academic speaking',
+            work: 'Advance career fluency'
+          };
+          const xp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
+          const streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
+          const pct = Math.min(100, Math.max(8, Math.round((xp % 500) / 5) || (xp > 0 ? 15 : 8)));
+
+          const goalTitleEl = document.getElementById('homeGoalTitleText');
+          const goalFillEl = document.getElementById('homeGoalProgressFill');
+          const goalMetaEl = document.getElementById('homeGoalMetaText');
+          const streakEl = document.getElementById('homeGoalStreakCount');
+
+          if (goalTitleEl) goalTitleEl.textContent = goalTitles[goalKey] || 'Speak English confidently';
+          if (goalFillEl) goalFillEl.style.width = `${pct}%`;
+          if (goalMetaEl) goalMetaEl.textContent = `Day ${streak} • ${xp.toLocaleString()} XP`;
+          if (streakEl) streakEl.textContent = String(streak);
+        }
+        window.syncHomeGoalAndStreak = syncHomeGoalAndStreak;
+        syncHomeGoalAndStreak();
+
+        function applySpeakQuestTheme(theme) {
+          const mode = theme === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', mode);
+          try { localStorage.setItem('sq_theme', mode); } catch (e) {}
+          if (window.SpeakQuestNative) {
+            try { window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'setTheme', theme: mode })); } catch (e) {}
+          }
+        }
+        applySpeakQuestTheme(localStorage.getItem('sq_theme') || 'light');
+
+        // Wire Streak Modal Quest 2 Claim Button cleanly
+        const claimQ2Btn = document.getElementById('claimQuest2Btn');
+        if (claimQ2Btn) {
+          if (localStorage.getItem('sq_quest2_claimed') === 'true') {
+            claimQ2Btn.innerHTML = '<span>✓ Claimed</span>';
+            claimQ2Btn.disabled = true;
+          }
+          claimQ2Btn.onclick = () => {
+            if (localStorage.getItem('sq_quest2_claimed') === 'true') return;
+            try {
+              localStorage.setItem('sq_quest2_claimed', 'true');
+              const curXp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10) + 15;
+              const curGems = parseInt(localStorage.getItem('sq_user_gems') || '10', 10) + 10;
+              localStorage.setItem('sq_user_xp', String(curXp));
+              localStorage.setItem('sq_user_gems', String(curGems));
+            } catch (e) {}
+            claimQ2Btn.innerHTML = '<span>✓ Claimed</span>';
+            claimQ2Btn.disabled = true;
+            syncHomeGoalAndStreak();
+            if (sounds?.playLevelUp) sounds.playLevelUp();
+            if (typeof showToast === 'function') showToast('Quest Reward Claimed (+10 Gems, +15 XP)!', '💎');
+          };
+        }
+
+        // Bottom Sheet Modal Helpers
+        const sheetOverlay = document.getElementById('sqSheetOverlay');
+        const sheetTitle = document.getElementById('sqSheetTitle');
+        const sheetBody = document.getElementById('sqSheetBody');
+        const sheetCloseBtn = document.getElementById('sqSheetCloseBtn');
+
+        function closeSqSheet() {
+          if (sheetOverlay) sheetOverlay.classList.remove('active');
+          if (sounds && sounds.playPop) sounds.playPop();
+        }
+        function openSqSheet(titleText, htmlContent) {
+          if (sheetTitle) sheetTitle.textContent = titleText;
+          if (sheetBody) sheetBody.innerHTML = htmlContent;
+          if (sheetOverlay) sheetOverlay.classList.add('active');
+          if (sounds && sounds.playBubble) sounds.playBubble();
+        }
+        if (sheetCloseBtn) sheetCloseBtn.onclick = closeSqSheet;
+        if (sheetOverlay) {
+          sheetOverlay.onclick = (e) => {
+            if (e.target === sheetOverlay) closeSqSheet();
+          };
+        }
+
+        // 1. Edit Profile Sheet (Name, Avatar, Fluency Level)
+        function openEditProfileSheet() {
+          const curName = localStorage.getItem('sq_user_name') || 'Navdeep Kr.';
+          const curAvatar = localStorage.getItem('sq_user_avatar') || AVATAR_OPTIONS[0];
+          const curLvl = localStorage.getItem('sq_user_level') || 'intermediate';
+
+          openSqSheet('Edit Profile ✏️', `
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 6px;">Display Name</label>
+              <input type="text" class="sq-input-field" id="editProfileNameInput" value="${curName.replace(/"/g, '&quot;')}" maxlength="28" placeholder="Enter your name">
+            </div>
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 6px;">Choose Avatar</label>
+              <div class="sq-avatar-picker-grid">
+                ${AVATAR_OPTIONS.map((src, idx) => `
+                  <div class="sq-avatar-choice ${curAvatar === src ? 'selected' : ''}" data-avatar-src="${src}">
+                    <img src="${src}" alt="Avatar ${idx + 1}">
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 6px;">Fluency Level</label>
+              <div class="sq-level-pills" style="margin-bottom: 4px;">
+                <button class="sq-level-btn ${curLvl === 'beginner' ? 'active' : ''}" data-edit-lvl="beginner">🌱 Beginner</button>
+                <button class="sq-level-btn ${curLvl === 'intermediate' ? 'active' : ''}" data-edit-lvl="intermediate">🚀 Intermediate</button>
+                <button class="sq-level-btn ${curLvl === 'advanced' ? 'active' : ''}" data-edit-lvl="advanced">👑 Advanced</button>
+              </div>
+            </div>
+            <button class="reward-action-btn" id="saveProfileChangesBtn" style="margin-top: 4px; margin-bottom: 0;">Save Changes ✓</button>
+          `);
+
+          let pickedAvatar = curAvatar;
+          let pickedLvl = curLvl;
+
+          sheetBody.querySelectorAll('.sq-avatar-choice').forEach(el => {
+            el.onclick = () => {
+              sheetBody.querySelectorAll('.sq-avatar-choice').forEach(a => a.classList.remove('selected'));
+              el.classList.add('selected');
+              pickedAvatar = el.dataset.avatarSrc;
+              if (sounds?.playPop) sounds.playPop();
+            };
+          });
+
+          sheetBody.querySelectorAll('[data-edit-lvl]').forEach(btn => {
+            btn.onclick = () => {
+              sheetBody.querySelectorAll('[data-edit-lvl]').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              pickedLvl = btn.dataset.editLvl;
+              if (sounds?.playPop) sounds.playPop();
+            };
+          });
+
+          const saveBtn = document.getElementById('saveProfileChangesBtn');
+          if (saveBtn) {
+            saveBtn.onclick = () => {
+              const nameVal = (document.getElementById('editProfileNameInput')?.value || '').trim() || 'SpeakQuest Learner';
+              try {
+                localStorage.setItem('sq_user_name', nameVal);
+                localStorage.setItem('sq_user_avatar', pickedAvatar);
+                localStorage.setItem('sq_user_level', pickedLvl);
+              } catch (e) {}
+              syncProfileIdentityUI();
+              if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
+              if (typeof window.refreshStep3Courses === 'function') window.refreshStep3Courses();
+              if (sounds?.playCorrect) sounds.playCorrect();
+              if (typeof showToast === 'function') showToast('Profile updated!', '✨');
+              closeSqSheet();
+            };
+          }
+        }
+
+        const profileFrameBtn = document.getElementById('profileAvatarFrameBtn');
+        const profileEditBadge = document.getElementById('profileEditTriggerBtn');
+        const profileLevelCard = document.getElementById('profileLevelCardTrigger');
+        if (profileFrameBtn) profileFrameBtn.onclick = openEditProfileSheet;
+        if (profileEditBadge) profileEditBadge.onclick = (e) => { e.stopPropagation(); openEditProfileSheet(); };
+        if (profileLevelCard) profileLevelCard.onclick = openEditProfileSheet;
+
+        // 2. Notification Bell Sheet (Home Top Header)
+        const headerBell = document.getElementById('headerNotifyBtn');
+        if (headerBell) {
+          headerBell.onclick = () => {
+            const xp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
+            const streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
+            const name = localStorage.getItem('sq_user_name') || 'SpeakQuest Learner';
+            openSqSheet('Notifications & Streak 🔔', `
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🔥 ${streak}-Day Streak Active!</p>
+                  <p class="sq-sheet-row-sub">Keep going, ${name}! Complete 1 quick lesson today.</p>
+                </div>
+                <span style="font-weight: 900; color: #EA580C; font-size: 0.85rem;">LIVE</span>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">⭐ Total XP Milestone</p>
+                  <p class="sq-sheet-row-sub">You currently have ${xp.toLocaleString()} XP across games & courses.</p>
+                </div>
+                <span style="font-weight: 900; color: #7C3AED;">${xp} XP</span>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🎮 4 Mini-Games Ready</p>
+                  <p class="sq-sheet-row-sub">Word Blitz, Scramble, Voice Echo & Grammar Rush unlocked.</p>
+                </div>
+                <button class="sq-master-toggle-btn completed" id="notifyPlayGamesBtn">Play</button>
+              </div>
+            `);
+            const playBtn = document.getElementById('notifyPlayGamesBtn');
+            if (playBtn) {
+              playBtn.onclick = () => {
+                closeSqSheet();
+                switchScreen('gamesArena');
+              };
+            }
+          };
+        }
+
+        // 3. Menu Row 1: My Plan -> Opens Screen 6 directly on My Plan filter
+        const rowPlan = document.getElementById('menuRowPlan');
+        if (rowPlan) {
+          rowPlan.onclick = function() {
+            switchScreen('learnCourses');
+            setTimeout(() => {
+              document.querySelector('.learn-filter-pill[data-filter="plan"]')?.click();
+            }, 50);
+          };
+        }
+
+        // 4. Menu Row 2: Bookmarks -> Populated from sq_vocab_bookmarks & sq_course_bookmarks
+        const VOCAB_WORD_MAP = {
+          b1: 'Greeting', b2: 'Polite', b3: 'Schedule', b4: 'Neighbor', b5: 'Journey', b6: 'Delicious', b7: 'Helpful', b8: 'Message', b9: 'Weather', b10: 'Comfort',
+          i1: 'Confident', i2: 'Fluency', i3: 'Enthusiastic', i4: 'Grateful', i5: 'Persevere', i6: 'Articulate', i7: 'Ambitious', i8: 'Empathetic', i9: 'Versatile', i10: 'Curious',
+          a1: 'Eloquent', a2: 'Pragmatic', a3: 'Consensus', a4: 'Substantiate', a5: 'Diplomacy', a6: 'Discrepancy', a7: 'Nuance', a8: 'Resilient', a9: 'Cogent', a10: 'Formidable'
+        };
+        const COURSE_NAME_MAP = {
+          basics: 'English Basics',
+          conversations: 'Everyday Conversations',
+          grammar: 'Grammar Essentials',
+          vocab: 'Vocabulary Builder'
+        };
+
+        const rowBookmarks = document.getElementById('menuRowBookmarks');
+        if (rowBookmarks) {
+          rowBookmarks.onclick = function() {
+            let vBm = {}, cBm = {};
+            try { vBm = JSON.parse(localStorage.getItem('sq_vocab_bookmarks') || '{}'); } catch (e) {}
+            try { cBm = JSON.parse(localStorage.getItem('sq_course_bookmarks') || '{}'); } catch (e) {}
+
+            const savedWords = Object.keys(vBm).filter(k => vBm[k]).map(id => ({ id, label: VOCAB_WORD_MAP[id] || id }));
+            const savedCourses = Object.keys(cBm).filter(k => cBm[k]).map(id => ({ id, label: COURSE_NAME_MAP[id] || id }));
+
+            let html = '';
+            if (savedCourses.length === 0 && savedWords.length === 0) {
+              html = `
+                <div style="text-align: center; padding: 24px 12px;">
+                  <div style="font-size: 2.5rem; margin-bottom: 8px;">🔖</div>
+                  <p class="sq-sheet-row-title">No Bookmarks Yet</p>
+                  <p class="sq-sheet-row-sub" style="margin-bottom: 14px;">Tap 🔖 inside Vocabulary Builder or any Course to save items here for fast review.</p>
+                  <button class="reward-action-btn" id="bmExploreVocabBtn">Browse Vocabulary ➔</button>
+                </div>
+              `;
+            } else {
+              savedCourses.forEach(c => {
+                html += `
+                  <div class="sq-sheet-row" style="cursor: pointer;" data-jump-course="${c.id}">
+                    <div>
+                      <p class="sq-sheet-row-title">📖 ${c.label}</p>
+                      <p class="sq-sheet-row-sub">Bookmarked Course Track</p>
+                    </div>
+                    <span class="menu-chevron-arrow">›</span>
+                  </div>
+                `;
+              });
+              savedWords.forEach(w => {
+                html += `
+                  <div class="sq-sheet-row" style="cursor: pointer;" data-jump-vocab="${w.id}">
+                    <div>
+                      <p class="sq-sheet-row-title">⭐ ${w.label}</p>
+                      <p class="sq-sheet-row-sub">Saved Vocabulary Word</p>
+                    </div>
+                    <span class="menu-chevron-arrow">›</span>
+                  </div>
+                `;
+              });
+            }
+
+            openSqSheet(`My Bookmarks (${savedCourses.length + savedWords.length}) 🔖`, html);
+
+            const exploreBtn = document.getElementById('bmExploreVocabBtn');
+            if (exploreBtn) exploreBtn.onclick = () => { closeSqSheet(); switchScreen('vocabBuilder'); };
+
+            sheetBody.querySelectorAll('[data-jump-course]').forEach(row => {
+              row.onclick = () => {
+                closeSqSheet();
+                switchScreen('learnCourses');
+              };
+            });
+            sheetBody.querySelectorAll('[data-jump-vocab]').forEach(row => {
+              row.onclick = () => {
+                closeSqSheet();
+                switchScreen('vocabBuilder');
+              };
+            });
+          };
+        }
+
+        // 5. Menu Row 3: Download Lessons -> Offline Pack Manager
+        const rowDownloads = document.getElementById('menuRowDownloads');
+        if (rowDownloads) {
+          rowDownloads.onclick = () => {
+            let offlinePacks = {};
+            try { offlinePacks = JSON.parse(localStorage.getItem('sq_offline_packs') || '{"conversations":true}'); } catch (e) {}
+
+            const tracksMeta = [
+              { id: 'basics', title: 'English Basics', size: '4.2 MB' },
+              { id: 'conversations', title: 'Everyday Conversations', size: '6.8 MB' },
+              { id: 'grammar', title: 'Grammar Essentials', size: '5.1 MB' },
+              { id: 'vocab', title: 'Vocabulary Builder (30 Words)', size: '3.4 MB' }
+            ];
+
+            function renderDownloadsSheet() {
+              const html = `
+                <p class="sq-sheet-row-sub" style="margin-bottom: 4px;">Download audio scripts and modules for offline practice anywhere.</p>
+                ${tracksMeta.map(t => {
+                  const isSaved = !!offlinePacks[t.id];
+                  return `
+                    <div class="sq-sheet-row">
+                      <div>
+                        <p class="sq-sheet-row-title">${t.title}</p>
+                        <p class="sq-sheet-row-sub">${t.size} • ${isSaved ? 'Available Offline ✓' : 'Cloud Ready'}</p>
+                      </div>
+                      <button class="sq-master-toggle-btn ${isSaved ? 'completed' : ''}" data-dl-id="${t.id}">
+                        ${isSaved ? '✓ Saved' : '⬇ Save'}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              `;
+              openSqSheet('Offline Downloads 📥', html);
+
+              sheetBody.querySelectorAll('[data-dl-id]').forEach(btn => {
+                btn.onclick = () => {
+                  const id = btn.dataset.dlId;
+                  offlinePacks[id] = !offlinePacks[id];
+                  try { localStorage.setItem('sq_offline_packs', JSON.stringify(offlinePacks)); } catch (e) {}
+                  if (offlinePacks[id]) {
+                    if (sounds?.playCorrect) sounds.playCorrect();
+                    if (typeof showToast === 'function') showToast('Saved offline cleanly!', '📥');
+                  } else if (sounds?.playPop) {
+                    sounds.playPop();
+                  }
+                  renderDownloadsSheet();
+                };
+              });
+            }
+            renderDownloadsSheet();
+          };
+        }
+
+        // 6. Menu Row 4: Settings -> Sound, Theme, Voice Accent, Speed, Reminders, Privacy, Backup, Reset
+        const rowSettings = document.getElementById('menuRowSettings');
+        if (rowSettings) {
+          rowSettings.onclick = () => {
+            const soundOn = window.appState ? appState.soundEnabled !== false : true;
+            const darkOn = document.documentElement.getAttribute('data-theme') === 'dark';
+            const notifyOn = localStorage.getItem('sq_daily_reminders') !== 'false';
+            const notifyTime = localStorage.getItem('sq_reminder_time') || '20:00';
+            const curAccent = localStorage.getItem('sq_voice_accent') || 'en-US';
+            const curSpeed = localStorage.getItem('sq_speech_speed') || '1.0';
+
+            openSqSheet('App Settings ⚙️', `
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🔊 Sound Effects</p>
+                  <p class="sq-sheet-row-sub">Interactive clicks, game chimes & celebration tones</p>
+                </div>
+                <button class="sq-toggle-switch ${soundOn ? 'on' : ''}" id="settSoundToggle"></button>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🌙 Dark Mode</p>
+                  <p class="sq-sheet-row-sub">Comfortable low-light palette across all screens</p>
+                </div>
+                <button class="sq-toggle-switch ${darkOn ? 'on' : ''}" id="settDarkModeToggle"></button>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🗣️ Voice Accent & Speed</p>
+                  <p class="sq-sheet-row-sub">Tune pronunciation accent and pacing</p>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+                  <select id="settAccentSelect" class="sq-select-pill">
+                    <option value="en-US" ${curAccent === 'en-US' ? 'selected' : ''}>US English</option>
+                    <option value="en-GB" ${curAccent === 'en-GB' ? 'selected' : ''}>UK English</option>
+                    <option value="en-IN" ${curAccent === 'en-IN' ? 'selected' : ''}>Indian English</option>
+                  </select>
+                  <div class="sq-speed-pills" id="settSpeedPills">
+                    <button class="sq-speed-pill ${curSpeed === '0.8' ? 'active' : ''}" data-speed="0.8">0.8x</button>
+                    <button class="sq-speed-pill ${curSpeed === '1.0' ? 'active' : ''}" data-speed="1.0">1.0x</button>
+                    <button class="sq-speed-pill ${curSpeed === '1.2' ? 'active' : ''}" data-speed="1.2">1.2x</button>
+                  </div>
+                </div>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🔔 Daily Practice Reminders</p>
+                  <p class="sq-sheet-row-sub">Keep your daily fluency streak protected</p>
+                </div>
+                <button class="sq-toggle-switch ${notifyOn ? 'on' : ''}" id="settNotifyToggle"></button>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">⏰ Reminder Time</p>
+                  <p class="sq-sheet-row-sub">Daily local phone alert time</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <input type="time" id="settReminderTimeInput" value="${notifyTime}" style="border:1.5px solid #DDD6FE; border-radius:10px; padding:5px 8px; font-weight:800; color:#1E1B4B; font-size:0.82rem;">
+                  <button class="sq-master-toggle-btn completed" id="settTestNotifyBtn" style="padding:6px 10px;">Test</button>
+                </div>
+              </div>
+              <div class="sq-sheet-row" style="cursor: pointer;" id="settReplayWalkthroughRow">
+                <div>
+                  <p class="sq-sheet-row-title">✨ Replay Welcome Onboarding</p>
+                  <p class="sq-sheet-row-sub">Review goal selection & starting assessment</p>
+                </div>
+                <span class="menu-chevron-arrow">›</span>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">💾 Backup Progress</p>
+                  <p class="sq-sheet-row-sub">Save XP, streak, bookmarks & notes before updating APK</p>
+                </div>
+                <button class="sq-master-toggle-btn completed" id="settExportBackupBtn">Export</button>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">📥 Restore Progress</p>
+                  <p class="sq-sheet-row-sub">Import a previously saved SpeakQuest JSON backup</p>
+                </div>
+                <button class="sq-master-toggle-btn" id="settImportBackupBtn">Import</button>
+                <input type="file" id="settImportBackupFile" accept=".json,application/json" style="display:none;">
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🗑️ Reset All Progress</p>
+                  <p class="sq-sheet-row-sub">Clear local XP, streaks, bookmarks & notes cleanly</p>
+                </div>
+                <button class="sq-master-toggle-btn" id="settResetDataBtn" style="border-color:#FCA5A5; color:#DC2626;">Reset</button>
+              </div>
+            `);
+
+            const dBtn = document.getElementById('settDarkModeToggle');
+            if (dBtn) {
+              dBtn.onclick = () => {
+                dBtn.classList.toggle('on');
+                const nextTheme = dBtn.classList.contains('on') ? 'dark' : 'light';
+                applySpeakQuestTheme(nextTheme);
+                if (sounds?.playPop) sounds.playPop();
+              };
+            }
+
+            const accSel = document.getElementById('settAccentSelect');
+            if (accSel) {
+              accSel.onchange = () => {
+                try { localStorage.setItem('sq_voice_accent', accSel.value); } catch (e) {}
+                if (window.appState) {
+                  appState.ttsVoiceAccent = accSel.value;
+                  if (typeof saveState === 'function') saveState(appState);
+                }
+                if (typeof showToast === 'function') showToast(`Accent updated to ${accSel.value}`, '🗣️');
+              };
+            }
+
+            document.querySelectorAll('#settSpeedPills .sq-speed-pill').forEach(p => {
+              p.onclick = () => {
+                document.querySelectorAll('#settSpeedPills .sq-speed-pill').forEach(x => x.classList.remove('active'));
+                p.classList.add('active');
+                const sp = parseFloat(p.dataset.speed || '1.0') || 1.0;
+                try { localStorage.setItem('sq_speech_speed', String(sp)); } catch (e) {}
+                if (window.appState) {
+                  appState.speechSpeed = sp;
+                  if (typeof saveState === 'function') saveState(appState);
+                }
+                if (sounds?.playPop) sounds.playPop();
+              };
+            });
+
+            const syncAndroidReminder = (enabled, timeStr) => {
+              const parts = String(timeStr || '20:00').split(':');
+              const hour = parseInt(parts[0] || '20', 10);
+              const minute = parseInt(parts[1] || '0', 10);
+              if (window.SpeakQuestNative) {
+                try {
+                  window.SpeakQuestNative.postMessage(JSON.stringify(
+                    enabled ? { action: 'scheduleReminder', hour, minute } : { action: 'cancelReminder' }
+                  ));
+                } catch (e) {}
+              }
+            };
+
+            const sBtn = document.getElementById('settSoundToggle');
+            if (sBtn) {
+              sBtn.onclick = () => {
+                sBtn.classList.toggle('on');
+                const isNowOn = sBtn.classList.contains('on');
+                if (window.appState) {
+                  appState.soundEnabled = isNowOn;
+                  if (typeof saveState === 'function') saveState(appState);
+                }
+                if (isNowOn && sounds?.playBubble) sounds.playBubble();
+              };
+            }
+
+            const nBtn = document.getElementById('settNotifyToggle');
+            const timeInp = document.getElementById('settReminderTimeInput');
+            if (nBtn) {
+              nBtn.onclick = () => {
+                nBtn.classList.toggle('on');
+                const isOn = nBtn.classList.contains('on');
+                try { localStorage.setItem('sq_daily_reminders', isOn ? 'true' : 'false'); } catch (e) {}
+                syncAndroidReminder(isOn, timeInp ? timeInp.value : '20:00');
+                if (sounds?.playPop) sounds.playPop();
+                if (typeof showToast === 'function') {
+                  showToast(isOn ? `Daily reminder set for ${timeInp ? timeInp.value : '20:00'} 🔔` : 'Daily reminders paused');
+                }
+              };
+            }
+
+            if (timeInp) {
+              timeInp.onchange = () => {
+                const val = timeInp.value || '20:00';
+                try {
+                  localStorage.setItem('sq_reminder_time', val);
+                  localStorage.setItem('sq_daily_reminders', 'true');
+                } catch (e) {}
+                if (nBtn) nBtn.classList.add('on');
+                syncAndroidReminder(true, val);
+                if (typeof showToast === 'function') showToast(`Reminder scheduled for ${val} ⏰`);
+              };
+            }
+
+            const testNotifBtn = document.getElementById('settTestNotifyBtn');
+            if (testNotifBtn) {
+              testNotifBtn.onclick = () => {
+                if (sounds?.playBubble) sounds.playBubble();
+                if (window.SpeakQuestNative) {
+                  try { window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'testReminder' })); } catch (e) {}
+                } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                  new Notification('🔥 SpeakQuest Daily Practice', { body: 'Spend 5 quick minutes speaking English today!' });
+                } else if (typeof Notification !== 'undefined' && Notification.requestPermission) {
+                  Notification.requestPermission();
+                }
+                if (typeof showToast === 'function') showToast('Test practice reminder triggered! 🔔');
+              };
+            }
+
+            const replayRow = document.getElementById('settReplayWalkthroughRow');
+            if (replayRow) {
+              replayRow.onclick = () => {
+                closeSqSheet();
+                const overlay = document.getElementById('onboardingOverlay');
+                if (overlay) {
+                  overlay.classList.add('active');
+                  document.getElementById('obStepWelcome')?.classList.add('active');
+                  document.getElementById('obStepGoal')?.classList.remove('active');
+                  document.getElementById('obStepLevel')?.classList.remove('active');
+                }
+              };
+            }
+
+            const exportBtn = document.getElementById('settExportBackupBtn');
+            if (exportBtn) {
+              exportBtn.onclick = () => {
+                const sqKeys = ['sq_user_name', 'sq_user_avatar', 'sq_user_level', 'sq_vocab_bookmarks', 'sq_course_bookmarks', 'sq_vocab_done', 'sq_grammar_done', 'sq_conv_done', 'sq_lesson_done', 'sq_video_notes', 'sq_offline_packs', 'sq_daily_reminders'];
+                const extra = {};
+                sqKeys.forEach(k => {
+                  const v = localStorage.getItem(k);
+                  if (v !== null) extra[k] = v;
+                });
+                const payload = {
+                  appName: 'SpeakQuest',
+                  version: '1.0',
+                  exportedAt: new Date().toISOString(),
+                  state: window.appState || {},
+                  sqData: extra
+                };
+                const jsonStr = JSON.stringify(payload, null, 2);
+                try {
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(jsonStr).catch(() => {});
+                  }
+                  const blob = new Blob([jsonStr], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `speakquest-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                } catch (e) {}
+                if (sounds?.playSuccessChime) sounds.playSuccessChime();
+                if (typeof showToast === 'function') showToast('Progress backup exported & copied! 💾');
+              };
+            }
+
+            const importBtn = document.getElementById('settImportBackupBtn');
+            const importFile = document.getElementById('settImportBackupFile');
+            if (importBtn && importFile) {
+              importBtn.onclick = () => importFile.click();
+              importFile.onchange = (evt) => {
+                const file = evt.target.files && evt.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  try {
+                    const data = JSON.parse(String(reader.result || '{}'));
+                    if (!data || (!data.state && !data.sqData)) throw new Error('Invalid backup');
+                    if (data.state && typeof saveState === 'function') {
+                      window.appState = { ...(window.appState || {}), ...data.state };
+                      saveState(window.appState);
+                    }
+                    if (data.sqData && typeof data.sqData === 'object') {
+                      Object.entries(data.sqData).forEach(([k, v]) => {
+                        if (k.startsWith('sq_') && typeof v === 'string') {
+                          localStorage.setItem(k, v);
+                        }
+                      });
+                    }
+                    syncProfileIdentityUI();
+                    if (typeof window.syncProgressAnalytics === 'function') window.syncProgressAnalytics();
+                    if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
+                    if (typeof window.refreshStep3Courses === 'function') window.refreshStep3Courses();
+                    if (typeof updateStatsUI === 'function') updateStatsUI();
+                    closeSqSheet();
+                    if (sounds?.playSuccessChime) sounds.playSuccessChime();
+                    if (typeof showToast === 'function') showToast('Progress restored cleanly! ✨');
+                  } catch (err) {
+                    if (typeof showToast === 'function') showToast('Could not read backup JSON file', '⚠️');
+                  }
+                };
+                reader.readAsText(file);
+              };
+            }
+
+            const resetBtn = document.getElementById('settResetDataBtn');
+            if (resetBtn) {
+              let armed = false;
+              resetBtn.onclick = () => {
+                if (!armed) {
+                  armed = true;
+                  resetBtn.textContent = 'Confirm?';
+                  resetBtn.style.background = '#FEE2E2';
+                  setTimeout(() => {
+                    armed = false;
+                    if (resetBtn) { resetBtn.textContent = 'Reset'; resetBtn.style.background = ''; }
+                  }, 3500);
+                  return;
+                }
+                try {
+                  Object.keys(localStorage).forEach(k => {
+                    if (k.startsWith('sq_') || k.startsWith('funlingo_')) {
+                      localStorage.removeItem(k);
+                    }
+                  });
+                } catch (e) {}
+                closeSqSheet();
+                if (typeof showToast === 'function') showToast('All progress reset cleanly. Reloading...', '🔄');
+                setTimeout(() => window.location.reload(), 450);
+              };
+            }
+          };
+        }
+
+        // 8. Menu Row 6: Privacy & Data Policy
+        const rowPrivacy = document.getElementById('menuRowPrivacy');
+        if (rowPrivacy) {
+          rowPrivacy.onclick = () => {
+            openSqSheet('Privacy & Data Policy 🛡️', `
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🎤 Microphone & Voice Scoring</p>
+                  <p class="sq-sheet-row-sub">Mic audio is used strictly when you tap Speak to score pronunciation on your device. SpeakQuest never records or uploads voice audio to third-party servers.</p>
+                </div>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">💾 Local Offline Storage</p>
+                  <p class="sq-sheet-row-sub">Your name, XP, streak, bookmarks, and notes stay locally on your phone. Zero ads and zero tracking SDKs.</p>
+                </div>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🔔 On-Device Reminders</p>
+                  <p class="sq-sheet-row-sub">Daily practice alerts run locally on Android without external push trackers.</p>
+                </div>
+              </div>
+            `);
+          };
+        }
+
+        // 7. Menu Row 5: Help & Support -> FAQs & Audio Diagnostic
+        const rowHelp = document.getElementById('menuRowHelp');
+        if (rowHelp) {
+          rowHelp.onclick = () => {
+            openSqSheet('Help & Support ❓', `
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🎤 How does Voice Practice work?</p>
+                  <p class="sq-sheet-row-sub">Tap "Listen" to hear native pacing, then tap "Tap to Speak" and read aloud naturally.</p>
+                </div>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">📊 Switching Beginner / Intermediate / Advanced</p>
+                  <p class="sq-sheet-row-sub">Use the level bar on any Vocabulary, Grammar, Conversation, or Game screen—or tap your Level Card on Profile.</p>
+                </div>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🔊 Voice Audio Check</p>
+                  <p class="sq-sheet-row-sub">Verify your device speaker & speech synthesis are active.</p>
+                </div>
+                <button class="sq-master-toggle-btn completed" id="helpAudioTestBtn">Test Audio</button>
+              </div>
+            `);
+            const testBtn = document.getElementById('helpAudioTestBtn');
+            if (testBtn) {
+              testBtn.onclick = () => {
+                if ('speechSynthesis' in window) {
+                  window.speechSynthesis.cancel();
+                  const u = new SpeechSynthesisUtterance('SpeakQuest voice audio is crystal clear and ready!');
+                  u.lang = 'en-US';
+                  window.speechSynthesis.speak(u);
+                }
+                if (typeof showToast === 'function') showToast('Playing test phrase 🔊');
+              };
+            }
+          };
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', wireScreens13_14_15);
+      } else {
+        setTimeout(wireScreens13_14_15, 400);
+      }
+    })();
+
+// Fix View All & Challenge Banner Click Wiring
+    document.addEventListener('DOMContentLoaded', () => {
+      const viewAll = document.getElementById('learningViewAllBtn');
+      if (viewAll) {
+        viewAll.onclick = function() {
+          if (sounds && sounds.playPop) sounds.playPop();
+          switchScreen('learnCourses');
+        };
+      }
+
+      const challengeBanner = document.getElementById('fluencyChallengeBanner');
+      if (challengeBanner) {
+        challengeBanner.onclick = function() {
+          if (sounds && sounds.playBubble) sounds.playBubble();
+          switchScreen('fluencyChallenge');
+        };
+      }
+
+      const challengeJoin = document.getElementById('challengeJoinBtn');
+      if (challengeJoin) {
+        challengeJoin.onclick = function(e) {
+          e.stopPropagation();
+          if (sounds && sounds.playBubble) sounds.playBubble();
+          switchScreen('fluencyChallenge');
+        };
+      }
+    });
+
+    /* ==========================================================================
+       GAMES ARENA ENGINE: WORD BLITZ, SENTENCE SCRAMBLE & VOICE ECHO
+       ========================================================================== */
+    (function initGamesArenaModule() {
+      // Game Datasets by Fluency Level
+      const GAMES_DATA = {
+        beginner: {
+          label: "Beginner 🌱",
+          wordPairs: [
+            { en: "Hello", match: "Greeting", id: 1 },
+            { en: "Water", match: "Drink liquid", id: 2 },
+            { en: "Book", match: "Reading material", id: 3 },
+            { en: "Happy", match: "Feeling joyful", id: 4 },
+            { en: "Friend", match: "Companion", id: 5 },
+            { en: "House", match: "Place to live", id: 6 },
+            { en: "Morning", match: "Early daytime", id: 7 },
+            { en: "Food", match: "Things to eat", id: 8 }
+          ],
+          scrambleSentences: [
+            { prompt: "Ask about someone's day politely", answer: ["How", "are", "you", "doing", "today", "?"] },
+            { prompt: "Ask for the train station location", answer: ["Where", "is", "the", "train", "station", "?"] },
+            { prompt: "Express a drink preference", answer: ["I", "would", "like", "a", "cup", "of", "tea", "."] },
+            { prompt: "Talk about daily habits", answer: ["She", "reads", "books", "every", "evening", "."] }
+          ],
+          voicePhrases: [
+            "Hello! Good morning, how are you?",
+            "Where is the nearest bus stop?",
+            "Thank you very much for your kind help!"
+          ],
+          grammarQuestions: [
+            { q: "She ___ to school every morning.", options: ["walk", "walks", "walking"], correct: 1 },
+            { q: "___ is the nearest railway station?", options: ["Where", "Who", "Which"], correct: 0 },
+            { q: "I ___ a cup of hot tea, please.", options: ["wants", "would like", "liking"], correct: 1 },
+            { q: "They ___ playing cricket right now.", options: ["is", "are", "am"], correct: 1 },
+            { q: "Good morning! How ___ you today?", options: ["is", "are", "be"], correct: 1 }
+          ]
+        },
+        intermediate: {
+          label: "Intermediate 🚀",
+          wordPairs: [
+            { en: "Confident", match: "Self-assured", id: 1 },
+            { en: "Departure", match: "Leaving on trip", id: 2 },
+            { en: "Fluency", match: "Smooth speaking", id: 3 },
+            { en: "Luggage", match: "Travel suitcases", id: 4 },
+            { en: "Colleague", match: "Work coworker", id: 5 },
+            { en: "Appointment", match: "Scheduled meeting", id: 6 },
+            { en: "Opportunity", match: "Favorable chance", id: 7 },
+            { en: "Boarding", match: "Entering aircraft", id: 8 }
+          ],
+          scrambleSentences: [
+            { prompt: "Ask for directions to the metro station", answer: ["Can", "you", "tell", "me", "the", "way", "to", "the", "metro", "station", "?"] },
+            { prompt: "Politely request your airline boarding pass", answer: ["Could", "I", "have", "my", "flight", "boarding", "pass", "please", "?"] },
+            { prompt: "Describe your language learning streak", answer: ["I", "have", "been", "practicing", "English", "for", "three", "months", "."] },
+            { prompt: "Make a polite lunch invitation", answer: ["Would", "you", "like", "to", "join", "us", "for", "lunch", "today", "?"] }
+          ],
+          voicePhrases: [
+            "Can you tell me the way to the metro station?",
+            "Could I have my flight boarding pass please?",
+            "I have finished all my important tasks for today."
+          ],
+          grammarQuestions: [
+            { q: "She ___ visited Delhi twice this year.", options: ["has", "have", "having"], correct: 0 },
+            { q: "We have been living here ___ five years.", options: ["since", "for", "from"], correct: 1 },
+            { q: "___ you tell me the way to the metro?", options: ["Could", "May", "Have"], correct: 0 },
+            { q: "If it rains tomorrow, we ___ stay indoors.", options: ["will", "would have", "were"], correct: 0 },
+            { q: "I look forward to ___ from you soon.", options: ["hear", "hearing", "heard"], correct: 1 }
+          ]
+        },
+        advanced: {
+          label: "Advanced 👑",
+          wordPairs: [
+            { en: "Eloquent", match: "Expressive & fluent", id: 1 },
+            { en: "Pragmatic", match: "Sensible & practical", id: 2 },
+            { en: "Consensus", match: "General agreement", id: 3 },
+            { en: "Negotiate", match: "Confer to agree", id: 4 },
+            { en: "Perceptive", match: "Having keen insight", id: 5 },
+            { en: "Discrepancy", match: "Unexpected difference", id: 6 },
+            { en: "Substantiate", match: "Provide evidence for", id: 7 },
+            { en: "Formidable", match: "Inspiring great respect", id: 8 }
+          ],
+          scrambleSentences: [
+            { prompt: "Express need for agreement before continuing", answer: ["We", "need", "to", "reach", "a", "consensus", "before", "moving", "forward", "."] },
+            { prompt: "Describe an impressive speech", answer: ["His", "presentation", "was", "both", "articulate", "and", "persuasive", "."] },
+            { prompt: "Describe strategic problem-solving", answer: ["The", "team", "is", "seeking", "pragmatic", "solutions", "to", "the", "challenge", "."] }
+          ],
+          voicePhrases: [
+            "We need to reach a consensus before moving forward.",
+            "His presentation was both articulate and remarkably persuasive.",
+            "She handled the negotiation with extraordinary diplomacy."
+          ],
+          grammarQuestions: [
+            { q: "Had we known earlier, we ___ acted swiftly.", options: ["would have", "will have", "had"], correct: 0 },
+            { q: "Scarcely had the meeting begun ___ the lights flickered.", options: ["when", "than", "then"], correct: 0 },
+            { q: "The committee reached a unanimous ___ after hours of debate.", options: ["consensus", "contention", "conjecture"], correct: 0 },
+            { q: "Not only ___ articulate, but he was also persuasive.", options: ["he was", "was he", "did he"], correct: 1 },
+            { q: "Her remarks were ___ to the board's strategy.", options: ["pivotal", "trivial", "ambiguous"], correct: 0 }
+          ]
+        }
+      };
+
+      // State
+      let currentLevel = localStorage.getItem('sq_user_level') || 'intermediate';
+      if (!GAMES_DATA[currentLevel]) currentLevel = 'intermediate';
+      let currentMode = 'blitz';
+      let userXP = parseInt(localStorage.getItem('sq_user_xp') || '0');
+      let userGems = parseInt(localStorage.getItem('sq_user_gems') || '10');
+
+      // Grammar Rush State
+      let grammarQIndex = 0;
+      let grammarScore = 0;
+      let grammarStreak = 0;
+      let grammarLocked = false;
+
+      // Blitz State
+      let blitzTimerInterval = null;
+      let blitzTimeRemaining = 45;
+      let blitzScore = 0;
+      let blitzCombo = 1;
+      let blitzSelectedCard = null;
+      let blitzMatchedPairs = 0;
+
+      // Scramble State
+      let scrambleCurrentSentenceIndex = 0;
+      let scramblePlacedWords = [];
+      let scrambleOriginalSentence = [];
+
+      // Voice Echo State
+      let voiceCurrentPhraseIndex = 0;
+      let voiceIsListening = false;
+
+      // XP & Gem Reward Helper
+      function addRewards(xpGained, gemsGained, title, subtitle) {
+        userXP += xpGained;
+        userGems += gemsGained;
+        try {
+          localStorage.setItem('sq_user_xp', userXP.toString());
+          localStorage.setItem('sq_user_gems', userGems.toString());
+        } catch(e) {}
+
+        const xpEl = document.getElementById('gamesArenaXpVal');
+        if (xpEl) xpEl.textContent = userXP.toLocaleString();
+        if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+
+        const titleEl = document.getElementById('rewardModalTitle');
+        const descEl = document.getElementById('rewardModalDesc');
+        const xpRewardEl = document.getElementById('rewardEarnedXp');
+        const gemsRewardEl = document.getElementById('rewardEarnedGems');
+        const modal = document.getElementById('gameRewardModal');
+
+        if (titleEl) titleEl.textContent = title || "Round Complete!";
+        if (descEl) descEl.textContent = subtitle || "You mastered this challenge!";
+        if (xpRewardEl) xpRewardEl.textContent = `+${xpGained} XP`;
+        if (gemsRewardEl) gemsRewardEl.textContent = `+${gemsGained} Gems`;
+
+        if (typeof triggerConfetti === 'function') triggerConfetti();
+        if (window.sounds && sounds.playSuccessChime) sounds.playSuccessChime();
+
+        if (modal) modal.classList.add('active');
+      }
+
+      // -------------------------------------------------------------
+      // 1. WORD MATCH BLITZ
+      // -------------------------------------------------------------
+      function initWordBlitz() {
+        const grid = document.getElementById('blitzCardsGrid');
+        if (!grid) return;
+
+        clearInterval(blitzTimerInterval);
+        blitzTimeRemaining = 45;
+        blitzScore = 0;
+        blitzCombo = 1;
+        blitzSelectedCard = null;
+        blitzMatchedPairs = 0;
+
+        const timerEl = document.getElementById('blitzTimer');
+        const scoreEl = document.getElementById('blitzScore');
+        const comboEl = document.getElementById('blitzCombo');
+
+        if (timerEl) timerEl.textContent = `${blitzTimeRemaining}s`;
+        if (scoreEl) scoreEl.textContent = blitzScore;
+        if (comboEl) comboEl.textContent = `x${blitzCombo}`;
+
+        const dataset = GAMES_DATA[currentLevel].wordPairs;
+        // Pick 4 random pairs (8 cards)
+        const shuffledPairs = [...dataset].sort(() => Math.random() - 0.5).slice(0, 4);
+
+        const cardItems = [];
+        shuffledPairs.forEach(pair => {
+          cardItems.push({ text: pair.en, pairId: pair.id, type: 'word' });
+          cardItems.push({ text: pair.match, pairId: pair.id, type: 'match' });
+        });
+        cardItems.sort(() => Math.random() - 0.5);
+
+        grid.innerHTML = '';
+        cardItems.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'blitz-card';
+          card.textContent = item.text;
+          card.dataset.pairId = item.pairId;
+          card.dataset.type = item.type;
+
+          card.onclick = () => onBlitzCardClick(card);
+          grid.appendChild(card);
+        });
+
+        // Start Timer
+        blitzTimerInterval = setInterval(() => {
+          blitzTimeRemaining--;
+          if (timerEl) timerEl.textContent = `${blitzTimeRemaining}s`;
+          if (blitzTimeRemaining <= 0) {
+            clearInterval(blitzTimerInterval);
+            addRewards(blitzScore, 2, "Time's Up!", `You scored ${blitzScore} pts in Word Blitz!`);
+          }
+        }, 1000);
+      }
+
+      function onBlitzCardClick(card) {
+        if (card.classList.contains('matched') || card.classList.contains('selected')) return;
+
+        if (window.sounds && sounds.playBubble) sounds.playBubble();
+
+        if (!blitzSelectedCard) {
+          // First card selected
+          blitzSelectedCard = card;
+          card.classList.add('selected');
+        } else {
+          // Second card selected
+          const card1 = blitzSelectedCard;
+          const card2 = card;
+          card2.classList.add('selected');
+
+          const isMatch = (card1.dataset.pairId === card2.dataset.pairId) && (card1.dataset.type !== card2.dataset.type);
+
+          if (isMatch) {
+            // Match success!
+            setTimeout(() => {
+              card1.classList.remove('selected');
+              card2.classList.remove('selected');
+              card1.classList.add('matched');
+              card2.classList.add('matched');
+
+              blitzMatchedPairs++;
+              blitzScore += 25 * blitzCombo;
+              blitzCombo = Math.min(blitzCombo + 1, 4);
+
+              const scoreEl = document.getElementById('blitzScore');
+              const comboEl = document.getElementById('blitzCombo');
+              if (scoreEl) scoreEl.textContent = blitzScore;
+              if (comboEl) comboEl.textContent = `x${blitzCombo} Combo`;
+
+              if (window.sounds && sounds.playCorrect) sounds.playCorrect();
+
+              // Pronounce the word aloud
+              const wordText = card1.dataset.type === 'word' ? card1.textContent : card2.textContent;
+              if (window.speechSynthesis) {
+                const utter = new SpeechSynthesisUtterance(wordText);
+                utter.lang = 'en-US';
+                window.speechSynthesis.speak(utter);
+              }
+
+              blitzSelectedCard = null;
+
+              // Check round win
+              if (blitzMatchedPairs === 4) {
+                clearInterval(blitzTimerInterval);
+                const timeBonus = blitzTimeRemaining * 2;
+                blitzScore += timeBonus;
+                if (scoreEl) scoreEl.textContent = blitzScore;
+
+                setTimeout(() => {
+                  addRewards(blitzScore, 5, "Blitz Grid Cleared! ⚡", `Flawless matching! +${timeBonus} time bonus!`);
+                }, 400);
+              }
+            }, 180);
+          } else {
+            // Wrong match
+            setTimeout(() => {
+              card1.classList.add('wrong');
+              card2.classList.add('wrong');
+              if (window.sounds && sounds.playPop) sounds.playPop();
+
+              setTimeout(() => {
+                card1.classList.remove('selected', 'wrong');
+                card2.classList.remove('selected', 'wrong');
+                blitzCombo = 1;
+                const comboEl = document.getElementById('blitzCombo');
+                if (comboEl) comboEl.textContent = `x1`;
+                blitzSelectedCard = null;
+              }, 400);
+            }, 180);
+          }
+        }
+      }
+
+      // -------------------------------------------------------------
+      // 2. SENTENCE SCRAMBLE
+      // -------------------------------------------------------------
+      function initSentenceScramble() {
+        const sentenceList = GAMES_DATA[currentLevel].scrambleSentences;
+        const currentData = sentenceList[scrambleCurrentSentenceIndex % sentenceList.length];
+
+        const hintEl = document.getElementById('scrambleHintText');
+        const levelTag = document.getElementById('scrambleLevelTag');
+        const dropZone = document.getElementById('scrambleAnswerZone');
+        const wordBank = document.getElementById('scrambleWordBank');
+
+        if (hintEl) hintEl.textContent = currentData.prompt;
+        if (levelTag) levelTag.textContent = `• ${GAMES_DATA[currentLevel].label}`;
+
+        scrambleOriginalSentence = currentData.answer;
+        scramblePlacedWords = [];
+
+        if (dropZone) {
+          dropZone.classList.remove('correct');
+          dropZone.innerHTML = '<span style="color: #94A3B8; font-size: 0.85rem; width: 100%; text-align: center;">Tap words below to form the sentence</span>';
+        }
+
+        if (wordBank) {
+          wordBank.innerHTML = '';
+          // Shuffle words
+          const bankWords = [...currentData.answer].sort(() => Math.random() - 0.5);
+          bankWords.forEach((word, idx) => {
+            const chip = document.createElement('button');
+            chip.className = 'scramble-chip';
+            chip.textContent = word;
+            chip.onclick = () => onBankChipClick(chip, word);
+            wordBank.appendChild(chip);
+          });
+        }
+      }
+
+      function onBankChipClick(chip, word) {
+        if (chip.classList.contains('used')) return;
+
+        if (window.sounds && sounds.playBubble) sounds.playBubble();
+
+        chip.classList.add('used');
+        scramblePlacedWords.push({ word, chipRef: chip });
+        renderPlacedWords();
+      }
+
+      function onPlacedChipClick(index) {
+        if (window.sounds && sounds.playPop) sounds.playPop();
+
+        const item = scramblePlacedWords[index];
+        if (item && item.chipRef) {
+          item.chipRef.classList.remove('used');
+        }
+        scramblePlacedWords.splice(index, 1);
+        renderPlacedWords();
+      }
+
+      function renderPlacedWords() {
+        const dropZone = document.getElementById('scrambleAnswerZone');
+        if (!dropZone) return;
+
+        dropZone.classList.remove('correct');
+        dropZone.innerHTML = '';
+
+        if (scramblePlacedWords.length === 0) {
+          dropZone.innerHTML = '<span style="color: #94A3B8; font-size: 0.85rem; width: 100%; text-align: center;">Tap words below to form the sentence</span>';
+          return;
+        }
+
+        scramblePlacedWords.forEach((item, idx) => {
+          const pill = document.createElement('button');
+          pill.className = 'scramble-chip in-answer';
+          pill.textContent = item.word;
+          pill.title = 'Tap to remove';
+          pill.onclick = () => onPlacedChipClick(idx);
+          dropZone.appendChild(pill);
+        });
+
+        // Auto-check if all words are placed
+        if (scramblePlacedWords.length === scrambleOriginalSentence.length) {
+          checkSentenceAnswer();
+        }
+      }
+
+      function checkSentenceAnswer() {
+        const dropZone = document.getElementById('scrambleAnswerZone');
+        const formedSentence = scramblePlacedWords.map(i => i.word).join(' ');
+        const correctSentence = scrambleOriginalSentence.join(' ');
+
+        if (formedSentence === correctSentence) {
+          // Correct!
+          if (dropZone) dropZone.classList.add('correct');
+          const pills = dropZone.querySelectorAll('.scramble-chip.in-answer');
+          pills.forEach(p => p.classList.add('correct'));
+
+          if (window.sounds && sounds.playCorrect) sounds.playCorrect();
+
+          // Speak full sentence aloud in native natural English!
+          if (window.speechSynthesis) {
+            const utter = new SpeechSynthesisUtterance(formedSentence);
+            utter.lang = 'en-US';
+            utter.rate = 0.95;
+            window.speechSynthesis.speak(utter);
+          }
+
+          setTimeout(() => {
+            scrambleCurrentSentenceIndex++;
+            addRewards(40, 4, "Sentence Solved! 🧩", `"${correctSentence}"`);
+          }, 800);
+        } else {
+          // Incorrect
+          if (window.sounds && sounds.playPop) sounds.playPop();
+          if (dropZone) {
+            dropZone.style.borderColor = '#EF4444';
+            setTimeout(() => {
+              dropZone.style.borderColor = '';
+            }, 600);
+          }
+        }
+      }
+
+      // -------------------------------------------------------------
+      // 3. VOICE ECHO ARENA
+      // -------------------------------------------------------------
+      function initVoiceEcho() {
+        const phraseList = GAMES_DATA[currentLevel].voicePhrases;
+        const targetPhrase = phraseList[voiceCurrentPhraseIndex % phraseList.length];
+
+        const phraseEl = document.getElementById('voiceEchoTargetText');
+        const scoreMeter = document.getElementById('voiceScoreMeter');
+        const micBtn = document.getElementById('voiceEchoMicBtn');
+
+        if (phraseEl) phraseEl.textContent = `"${targetPhrase}"`;
+        if (scoreMeter) scoreMeter.style.display = 'none';
+        if (micBtn) micBtn.classList.remove('listening');
+        voiceIsListening = false;
+      }
+
+      function playVoiceTargetAudio() {
+        const phraseList = GAMES_DATA[currentLevel].voicePhrases;
+        const targetPhrase = phraseList[voiceCurrentPhraseIndex % phraseList.length];
+        if (window.speechSynthesis) {
+          const utter = new SpeechSynthesisUtterance(targetPhrase);
+          utter.lang = 'en-US';
+          utter.rate = 0.92;
+          window.speechSynthesis.speak(utter);
+        }
+      }
+
+      function toggleVoiceRecognition() {
+        const micBtn = document.getElementById('voiceEchoMicBtn');
+        const scoreMeter = document.getElementById('voiceScoreMeter');
+        const scoreVal = document.getElementById('voiceScoreVal');
+        const scoreFeedback = document.getElementById('voiceScoreFeedback');
+        const phraseList = GAMES_DATA[currentLevel].voicePhrases;
+        const targetPhrase = phraseList[voiceCurrentPhraseIndex % phraseList.length];
+
+        if (!voiceIsListening) {
+          voiceIsListening = true;
+          if (micBtn) micBtn.classList.add('listening');
+          if (scoreMeter) scoreMeter.style.display = 'block';
+          if (scoreVal) scoreVal.textContent = 'Listening... 🎙️';
+          if (scoreFeedback) scoreFeedback.textContent = 'Speak aloud cleanly now.';
+          if (window.sounds && sounds.playBubble) sounds.playBubble();
+
+          if (window.SpeakQuestSpeechEngine) {
+            window.SpeakQuestSpeechEngine.capture(targetPhrase, {
+              onInterim: (heard) => {
+                if (scoreFeedback) scoreFeedback.textContent = `Heard: "${heard}"`;
+              },
+              onResult: (evalRes) => {
+                voiceIsListening = false;
+                if (micBtn) micBtn.classList.remove('listening');
+                const stars = evalRes.pct >= 85 ? '⭐⭐⭐' : (evalRes.pct >= 60 ? '⭐⭐' : '⭐');
+                if (scoreVal) scoreVal.textContent = `${evalRes.pct}% Match! ${stars}`;
+                if (scoreFeedback) scoreFeedback.innerHTML = evalRes.highlightedHtml;
+                addRewards(45, 5, 'Voice Echo Complete! 🎙️', `Matched ${evalRes.matched} of ${evalRes.total} words (${evalRes.pct}%)!`);
+              },
+              onFallback: (reason) => {
+                voiceIsListening = false;
+                if (micBtn) micBtn.classList.remove('listening');
+                if (scoreVal) scoreVal.textContent = 'Guided Practice Complete! ⭐';
+                if (scoreFeedback) scoreFeedback.textContent = reason;
+                addRewards(35, 3, 'Voice Echo Practice 🎙️', reason);
+              }
+            });
+          }
+        } else {
+          voiceIsListening = false;
+          if (micBtn) micBtn.classList.remove('listening');
+          if (window.SpeakQuestSpeechEngine) window.SpeakQuestSpeechEngine.stop();
+        }
+      }
+
+      // -------------------------------------------------------------
+      // 4. GRAMMAR RUSH QUIZ
+      // -------------------------------------------------------------
+      function initGrammarRush() {
+        grammarQIndex = 0;
+        grammarScore = 0;
+        grammarStreak = 0;
+        grammarLocked = false;
+        renderGrammarRushQuestion();
+      }
+
+      function renderGrammarRushQuestion() {
+        const qList = GAMES_DATA[currentLevel].grammarQuestions;
+        const qData = qList[grammarQIndex % qList.length];
+
+        const qNumEl = document.getElementById('grammarRushQNum');
+        const streakEl = document.getElementById('grammarRushStreak');
+        const scoreEl = document.getElementById('grammarRushScore');
+        const levelTag = document.getElementById('grammarRushLevelTag');
+        const qTextEl = document.getElementById('grammarRushQuestionText');
+        const optsWrap = document.getElementById('grammarRushOptions');
+
+        if (qNumEl) qNumEl.textContent = `${grammarQIndex + 1} / ${qList.length}`;
+        if (streakEl) streakEl.textContent = `Streak: ${grammarStreak}`;
+        if (scoreEl) scoreEl.textContent = `${grammarScore} pts`;
+        if (levelTag) levelTag.textContent = `• ${GAMES_DATA[currentLevel].label}`;
+        if (qTextEl) qTextEl.textContent = qData.q;
+
+        if (optsWrap) {
+          optsWrap.innerHTML = '';
+          qData.options.forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'grammar-option-btn';
+            btn.innerHTML = `<span>${String.fromCharCode(65 + idx)}. ${optText}</span>`;
+            btn.onclick = () => onGrammarOptionClick(btn, idx, qData.correct);
+            optsWrap.appendChild(btn);
+          });
+        }
+      }
+
+      function onGrammarOptionClick(btn, selectedIdx, correctIdx) {
+        if (grammarLocked) return;
+        grammarLocked = true;
+
+        const allBtns = document.querySelectorAll('#grammarRushOptions .grammar-option-btn');
+        if (selectedIdx === correctIdx) {
+          btn.classList.add('correct');
+          btn.innerHTML += ' <span>✓</span>';
+          grammarStreak++;
+          grammarScore += 20 * Math.min(grammarStreak, 3);
+          if (window.sounds && sounds.playCorrect) sounds.playCorrect();
+        } else {
+          btn.classList.add('wrong');
+          btn.innerHTML += ' <span>✕</span>';
+          if (allBtns[correctIdx]) {
+            allBtns[correctIdx].classList.add('correct');
+            allBtns[correctIdx].innerHTML += ' <span>✓</span>';
+          }
+          grammarStreak = 0;
+          if (window.sounds && sounds.playPop) sounds.playPop();
+        }
+
+        const qList = GAMES_DATA[currentLevel].grammarQuestions;
+        setTimeout(() => {
+          grammarLocked = false;
+          grammarQIndex++;
+          if (grammarQIndex >= qList.length) {
+            addRewards(grammarScore + 20, 5, "Grammar Rush Complete! 🔥", `Finished ${qList.length} challenges at ${GAMES_DATA[currentLevel].label} level!`);
+          } else {
+            renderGrammarRushQuestion();
+          }
+        }, 700);
+      }
+
+      // Sync XP and Fluency Level globally
+      function syncLevelAndXpDisplay() {
+        const xpEl = document.getElementById('gamesArenaXpVal');
+        if (xpEl) xpEl.textContent = userXP.toLocaleString();
+        if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+
+        const levelDisplayMap = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+        document.querySelectorAll('.level-text-val').forEach(el => {
+          el.textContent = levelDisplayMap[currentLevel] || 'Intermediate';
+        });
+
+        document.querySelectorAll('.games-level-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.level === currentLevel);
+        });
+      }
+
+      // Global lifecycle hooks for switchScreen
+      window.pauseGamesArenaTimers = function() {
+        clearInterval(blitzTimerInterval);
+      };
+
+      window.openGamesArenaMode = function() {
+        clearInterval(blitzTimerInterval);
+        const storedLvl = localStorage.getItem('sq_user_level');
+        if (storedLvl && GAMES_DATA[storedLvl]) currentLevel = storedLvl;
+        userXP = parseInt(localStorage.getItem('sq_user_xp') || userXP, 10);
+        syncLevelAndXpDisplay();
+        if (currentMode === 'blitz') initWordBlitz();
+        if (currentMode === 'scramble') initSentenceScramble();
+        if (currentMode === 'echo') initVoiceEcho();
+        if (currentMode === 'grammar') initGrammarRush();
+      };
+
+      // -------------------------------------------------------------
+      // EVENT BINDINGS & SCREEN ROUTING
+      // -------------------------------------------------------------
+      function wireGamesArena() {
+        syncLevelAndXpDisplay();
+
+        // Home Banner Click ➔ Opens Games Arena
+        const banner = document.getElementById('gamesArenaBanner');
+        const playBtn = document.getElementById('gamesBannerPlayBtn');
+        const openArena = () => {
+          if (window.sounds && sounds.playBubble) sounds.playBubble();
+          switchScreen('gamesArena');
+        };
+        if (banner) banner.onclick = openArena;
+        if (playBtn) playBtn.onclick = (e) => { e.stopPropagation(); openArena(); };
+
+        // Back button ➔ Return to Home
+        const backBtn = document.getElementById('gamesArenaBackBtn');
+        if (backBtn) {
+          backBtn.onclick = () => {
+            clearInterval(blitzTimerInterval);
+            if (window.sounds && sounds.playPop) sounds.playPop();
+            switchScreen('learn');
+          };
+        }
+
+        // Level Selector Buttons
+        const levelBtns = document.querySelectorAll('.games-level-btn');
+        levelBtns.forEach(btn => {
+          btn.onclick = () => {
+            currentLevel = btn.dataset.level;
+            try { localStorage.setItem('sq_user_level', currentLevel); } catch(e) {}
+            syncLevelAndXpDisplay();
+            if (window.sounds && sounds.playPop) sounds.playPop();
+
+            // Refresh current game with new level content
+            clearInterval(blitzTimerInterval);
+            if (currentMode === 'blitz') initWordBlitz();
+            if (currentMode === 'scramble') initSentenceScramble();
+            if (currentMode === 'echo') initVoiceEcho();
+            if (currentMode === 'grammar') initGrammarRush();
+          };
+        });
+
+        // Mode Navigation Tabs
+        const modeTabs = document.querySelectorAll('.games-mode-tab');
+        const viewBlitz = document.getElementById('viewWordBlitz');
+        const viewScramble = document.getElementById('viewSentenceScramble');
+        const viewEcho = document.getElementById('viewVoiceEcho');
+        const viewGrammar = document.getElementById('viewGrammarRush');
+
+        modeTabs.forEach(tab => {
+          tab.onclick = () => {
+            modeTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentMode = tab.dataset.mode;
+            if (window.sounds && sounds.playPop) sounds.playPop();
+
+            clearInterval(blitzTimerInterval);
+            if (viewBlitz) viewBlitz.style.display = currentMode === 'blitz' ? 'block' : 'none';
+            if (viewScramble) viewScramble.style.display = currentMode === 'scramble' ? 'block' : 'none';
+            if (viewEcho) viewEcho.style.display = currentMode === 'echo' ? 'block' : 'none';
+            if (viewGrammar) viewGrammar.style.display = currentMode === 'grammar' ? 'block' : 'none';
+
+            if (currentMode === 'blitz') initWordBlitz();
+            if (currentMode === 'scramble') initSentenceScramble();
+            if (currentMode === 'echo') initVoiceEcho();
+            if (currentMode === 'grammar') initGrammarRush();
+          };
+        });
+
+        // Blitz Controls
+        const blitzRestart = document.getElementById('blitzRestartBtn');
+        const blitzNext = document.getElementById('blitzNextRoundBtn');
+        if (blitzRestart) blitzRestart.onclick = initWordBlitz;
+        if (blitzNext) blitzNext.onclick = initWordBlitz;
+
+        // Scramble Controls
+        const scrambleReset = document.getElementById('scrambleResetBtn');
+        const scrambleCheck = document.getElementById('scrambleCheckBtn');
+        if (scrambleReset) scrambleReset.onclick = initSentenceScramble;
+        if (scrambleCheck) scrambleCheck.onclick = checkSentenceAnswer;
+
+        // Voice Echo Controls
+        const voiceListen = document.getElementById('voiceEchoListenBtn');
+        const voiceMic = document.getElementById('voiceEchoMicBtn');
+        const voiceNext = document.getElementById('voiceEchoNextBtn');
+        const voiceSkip = document.getElementById('voiceEchoSkipBtn');
+
+        if (voiceListen) voiceListen.onclick = playVoiceTargetAudio;
+        if (voiceMic) voiceMic.onclick = toggleVoiceRecognition;
+        if (voiceNext) voiceNext.onclick = () => { voiceCurrentPhraseIndex++; initVoiceEcho(); };
+        if (voiceSkip) voiceSkip.onclick = () => { voiceCurrentPhraseIndex++; initVoiceEcho(); };
+
+        // Reward Modal Buttons
+        const rewardContinue = document.getElementById('rewardContinueBtn');
+        const rewardDash = document.getElementById('rewardDashboardBtn');
+        const modal = document.getElementById('gameRewardModal');
+
+        if (rewardContinue) {
+          rewardContinue.onclick = () => {
+            if (modal) modal.classList.remove('active');
+            if (currentMode === 'blitz') initWordBlitz();
+            if (currentMode === 'scramble') initSentenceScramble();
+            if (currentMode === 'echo') { voiceCurrentPhraseIndex++; initVoiceEcho(); }
+            if (currentMode === 'grammar') initGrammarRush();
+          };
+        }
+
+        if (rewardDash) {
+          rewardDash.onclick = () => {
+            if (modal) modal.classList.remove('active');
+            clearInterval(blitzTimerInterval);
+            switchScreen('learn');
+          };
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', wireGamesArena);
+      } else {
+        setTimeout(wireGamesArena, 200);
+      }
+    })();

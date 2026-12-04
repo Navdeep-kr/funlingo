@@ -1,0 +1,83 @@
+// SpeakQuest Network-First PWA Service Worker v33
+const CACHE_NAME = 'speakquest-pwa-v33';
+const ASSETS = [
+  './',
+  './index.html',
+  './privacy.html',
+  './styles/speakquest.css',
+  './scripts/sq-core.js',
+  './scripts/sq-engines.js',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-192.svg',
+  './icon-512.svg',
+  './screenshot-1.png',
+  './screenshot-2.png',
+  './assets/speakquest/hero_banner_exact.png',
+  './assets/speakquest/goal_streak_exact.png',
+  './assets/speakquest/card1_daily_lessons.png',
+  './assets/speakquest/card2_listen_learn.png',
+  './assets/speakquest/card3_practice_speaking.png',
+  './assets/speakquest/card4_build_vocab.png',
+  './assets/speakquest/card5_grammar_easy.png',
+  './assets/speakquest/card6_real_conversations.png',
+  './assets/speakquest/fluency_challenge_exact.png',
+  './assets/speakquest/header_brand_exact.png',
+  './assets/speakquest/speakquest_logo.png',
+  './assets/speakquest/header_bell_exact.png',
+  './assets/speakquest/header_avatar_exact.png'
+];
+
+self.addEventListener('install', (evt) => {
+  self.skipWaiting();
+  evt.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS);
+    })
+  );
+});
+
+self.addEventListener('activate', (evt) => {
+  evt.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.map((k) => {
+          if (k !== CACHE_NAME) {
+            console.log('[SW] Deleting old cache:', k);
+            return caches.delete(k);
+          }
+        })
+      );
+    }).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (evt) => {
+  if (evt.request.method !== 'GET') return;
+
+  // For HTML navigation: Network-First bypassing HTTP cache (always fresh, offline fallback)
+  if (evt.request.mode === 'navigate' || evt.request.destination === 'document') {
+    evt.respondWith(
+      fetch(evt.request, { cache: 'no-cache' }).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(evt.request, clone));
+        }
+        return res;
+      }).catch(() => caches.match(evt.request) || caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // For assets: Network-First with cache fallback
+  evt.respondWith(
+    fetch(evt.request).then((res) => {
+      if (res && res.status === 200) {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(evt.request, clone));
+      }
+      return res;
+    }).catch(() => caches.match(evt.request))
+  );
+});
