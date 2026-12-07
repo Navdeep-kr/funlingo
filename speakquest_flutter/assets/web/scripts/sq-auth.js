@@ -405,6 +405,11 @@
       const nativeLang = localStorage.getItem('sq_native_lang') || acct?.nativeLang || 'Hindi';
       const targetFocus = localStorage.getItem('sq_target_focus') || acct?.targetFocus || 'Spoken English';
 
+      const guestGate = document.getElementById('profileGuestOnlyGate');
+      const memberContent = document.getElementById('profileMemberContent');
+      if (guestGate) guestGate.style.display = acct ? 'none' : 'block';
+      if (memberContent) memberContent.style.display = acct ? 'block' : 'none';
+
       if (acct) {
         if (badge) { badge.textContent = '✓ Verified Member'; badge.classList.add('verified'); }
         if (handleEl) handleEl.textContent = `@${acct.handle} • ${formatMemberSince(acct.createdAt)}`;
@@ -811,6 +816,8 @@
     document.getElementById('obOpenLoginBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('login'));
     document.getElementById('profileOpenSignupBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('signup'));
     document.getElementById('profileOpenLoginBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('login'));
+    document.getElementById('profileGateSignUpBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('signup'));
+    document.getElementById('profileGateLoginBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('login'));
     document.getElementById('menuRowSwitchAccount')?.addEventListener('click', () => AuthEngine.openSwitchAccountSheet());
     document.getElementById('menuRowSecurity')?.addEventListener('click', () => AuthEngine.openSecuritySheet());
     document.getElementById('menuRowLogout')?.addEventListener('click', () => {

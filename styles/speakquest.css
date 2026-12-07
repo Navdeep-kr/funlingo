@@ -17763,3 +17763,76 @@
       color: #E0E7FF !important;
       border-color: rgba(167, 139, 250, 0.35) !important;
     }
+
+    /* Guest-Only Profile Tab Gate */
+    .sq-profile-guest-gate {
+      background: #FFFFFF;
+      border: 2px solid rgba(124, 58, 237, 0.14);
+      border-radius: 24px;
+      padding: 24px 18px 20px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(124, 58, 237, 0.08);
+      margin-top: 8px;
+    }
+
+    .sq-guest-lock-emblem {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #F4EFFE 0%, #EDE9FE 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .sq-guest-gate-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #1E1B4B;
+      margin: 0 0 8px;
+    }
+
+    .sq-guest-gate-sub {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #64748B;
+      line-height: 1.45;
+      margin: 0 0 14px;
+    }
+
+    .sq-guest-gate-benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #FAF8FF;
+      border: 1.5px solid #EDE9FE;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #4C1D95;
+    }
+
+    [data-theme="dark"] .sq-profile-guest-gate {
+      background: #1E293B !important;
+      border-color: rgba(167, 139, 250, 0.28) !important;
+    }
+
+    [data-theme="dark"] .sq-guest-gate-title {
+      color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .sq-guest-gate-sub {
+      color: #CBD5E1 !important;
+    }
+
+    [data-theme="dark"] .sq-guest-gate-benefits,
+    [data-theme="dark"] .sq-guest-lock-emblem {
+      background: #312E81 !important;
+      border-color: rgba(167, 139, 250, 0.35) !important;
+      color: #E0E7FF !important;
+    }

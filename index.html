@@ -1022,6 +1022,22 @@
         <div style="width: 40px;"></div>
       </div>
 
+      <!-- Guest-Only Gate (Full Profile Hidden Until Sign Up / Log In) -->
+      <div id="profileGuestOnlyGate" class="sq-profile-guest-gate">
+        <div class="sq-guest-lock-emblem">🔐</div>
+        <h3 class="sq-guest-gate-title">Sign Up or Log In for Your Profile</h3>
+        <p class="sq-guest-gate-sub">As a Guest, you can try <strong>Beginner &amp; 2 free levels</strong> across Lessons and Games. Create a free account or log in to unlock your full Profile, save real XP &amp; streak history, and track progress across devices.</p>
+        <div class="sq-guest-gate-benefits">
+          <span>✓ Personal @handle, Bio &amp; Fluency Level</span>
+          <span>✓ Real XP, Streak Calendar, Badges &amp; League</span>
+          <span>✓ Guest XP &amp; words carried over automatically</span>
+        </div>
+        <button type="button" class="btn-3d btn-primary" id="profileGateSignUpBtn" style="width:100%; padding:13px; border-radius:999px; font-weight:900;">✨ Create Free Account ➔</button>
+        <button type="button" class="sq-ob-auth-btn" id="profileGateLoginBtn" style="width:100%; padding:12px; border-radius:999px; margin-top:8px;">🔑 Log In to Existing Account</button>
+      </div>
+
+      <!-- Signed-In Member Profile (Shown ONLY After Sign Up / Log In) -->
+      <div id="profileMemberContent" style="display: none;">
       <!-- User Avatar & Info Section -->
       <div class="profile-hero-section sq-profile-hero-rich">
         <div class="profile-avatar-frame" id="profileAvatarFrameBtn" style="cursor: pointer;" title="Edit Profile">
@@ -1160,6 +1176,7 @@
           <div class="sq-profile-brand-title">SpeakQuest</div>
           <div class="sq-profile-brand-sub">Spoken English Mastery • v1.0</div>
         </div>
+      </div>
       </div>
     </section>
 
