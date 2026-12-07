@@ -38,6 +38,10 @@
     if (window.SpeakQuestProgressEngine) {
       window.SpeakQuestProgressEngine.recordSession(pts, 'AI Roleplay & Smart Review', 'coach');
     }
+    if (window.SpeakQuestAuthEngine) {
+      window.SpeakQuestAuthEngine.persistActiveVault();
+      window.SpeakQuestAuthEngine.refreshProfileUI();
+    }
     if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
   }
 

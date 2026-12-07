@@ -116,6 +116,10 @@
       setJson(LOG_KEY, cleanLog.slice(0, 25));
 
       this.sync();
+      if (window.SpeakQuestAuthEngine) {
+        window.SpeakQuestAuthEngine.persistActiveVault();
+        window.SpeakQuestAuthEngine.refreshProfileUI();
+      }
     },
 
     renderHero(stats) {

@@ -17352,3 +17352,364 @@
     [data-theme="dark"] .skill-icon-pill {
       background: #0F172A !important;
     }
+
+    /* ==========================================================================
+       ACCOUNT SIGN UP / LOGIN GATE & ENRICHED PROFILE HERO STYLES
+       ========================================================================== */
+    .sq-ob-auth-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .sq-ob-auth-btn {
+      flex: 1;
+      border: 1.5px solid #DDD6FE;
+      background: #FAF8FF;
+      color: #4C1D95;
+      font-weight: 850;
+      font-size: 0.82rem;
+      padding: 10px 8px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .sq-ob-auth-btn.primary {
+      background: #EDE9FE;
+      border-color: #C4B5FD;
+      color: #5B21B6;
+    }
+
+    .sq-profile-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .sq-acct-status-pill {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .sq-acct-status-pill.verified {
+      background: #D1FAE5;
+      color: #047857;
+    }
+
+    .sq-profile-handle-line {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #7C3AED;
+      margin: 4px 0 4px;
+    }
+
+    .sq-profile-bio-text {
+      font-size: 0.82rem;
+      font-weight: 650;
+      color: #475569;
+      margin: 0 0 8px;
+      max-width: 300px;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .sq-profile-lang-pill {
+      font-size: 0.74rem;
+      font-weight: 850;
+      background: #F4EFFE;
+      color: #5B21B6;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .sq-guest-cta-banner {
+      background: linear-gradient(135deg, #F5F0FF 0%, #EDE9FE 100%);
+      border: 1.5px solid #C4B5FD;
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sq-guest-cta-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #1E1B4B;
+      margin: 0;
+    }
+
+    .sq-guest-cta-sub {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #5B21B6;
+      margin: 2px 0 0;
+    }
+
+    .sq-guest-cta-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sq-guest-cta-btns button {
+      flex: 1;
+      padding: 9px 10px;
+    }
+
+    .sq-profile-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .sq-pstat-cell {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(124, 58, 237, 0.12);
+      border-radius: 16px;
+      padding: 10px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.05);
+    }
+
+    .sq-pstat-cell strong {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #1E1B4B;
+    }
+
+    .sq-pstat-cell span {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #64748B;
+    }
+
+    /* Full Account Sign Up / Login Overlay Modal */
+    .sq-auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 12000;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .sq-auth-overlay.active {
+      display: flex;
+    }
+
+    .sq-auth-card {
+      width: 100%;
+      max-width: 410px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 22px 50px rgba(30, 27, 75, 0.35);
+      border: 2px solid rgba(124, 58, 237, 0.16);
+    }
+
+    .sq-auth-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sq-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #F4EFFE;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .sq-auth-tab {
+      border: none;
+      background: transparent;
+      color: #5B21B6;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 9px 8px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .sq-auth-tab.active {
+      background: #7C3AED;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
+    }
+
+    .sq-auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sq-auth-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 850;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .sq-auth-field .sq-input-field {
+      margin: 0;
+    }
+
+    .sq-pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .sq-pass-wrap .sq-input-field {
+      padding-right: 42px;
+    }
+
+    .sq-pass-eye {
+      position: absolute;
+      right: 10px;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .sq-pass-meter {
+      height: 5px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .sq-pass-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: #EF4444;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .sq-pass-hint {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 750;
+      color: #64748B;
+      margin-top: 3px;
+    }
+
+    .sq-auth-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 750;
+      color: #4C1D95;
+      background: #F4EFFE;
+      padding: 8px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .sq-auth-error {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #DC2626;
+      background: #FEE2E2;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .sq-link-btn {
+      border: none;
+      background: transparent;
+      color: #7C3AED;
+      font-weight: 850;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .sq-guest-skip-footer {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-top: 12px;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    [data-theme="dark"] .sq-auth-card,
+    [data-theme="dark"] .sq-pstat-cell {
+      background: #1E293B !important;
+      border-color: rgba(167, 139, 250, 0.28) !important;
+      color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .sq-pstat-cell strong,
+    [data-theme="dark"] .sq-guest-cta-title {
+      color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .sq-pstat-cell span,
+    [data-theme="dark"] .sq-profile-bio-text,
+    [data-theme="dark"] .sq-auth-field label,
+    [data-theme="dark"] .sq-pass-hint,
+    [data-theme="dark"] .sq-guest-skip-footer {
+      color: #CBD5E1 !important;
+    }
+
+    [data-theme="dark"] .sq-guest-cta-banner,
+    [data-theme="dark"] .sq-profile-lang-pill,
+    [data-theme="dark"] .sq-auth-tabs,
+    [data-theme="dark"] .sq-auth-check-row,
+    [data-theme="dark"] .sq-ob-auth-btn {
+      background: #312E81 !important;
+      color: #E0E7FF !important;
+      border-color: rgba(167, 139, 250, 0.35) !important;
+    }
+
+    [data-theme="dark"] .sq-guest-cta-sub,
+    [data-theme="dark"] .sq-profile-handle-line {
+      color: #C4B5FD !important;
+    }
+
+    [data-theme="dark"] .profile-menu-row,
+    [data-theme="dark"] .profile-menu-row .menu-left-wrap span {
+      color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .profile-menu-row {
+      border-bottom-color: rgba(148, 163, 184, 0.16) !important;
+    }
+
+    [data-theme="dark"] .menu-icon-pill {
+      background: #0F172A !important;
+    }

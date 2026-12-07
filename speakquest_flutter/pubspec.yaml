@@ -31,6 +31,7 @@ flutter:
     - assets/web/scripts/sq-engines.js
     - assets/web/scripts/sq-ai-coach.js
     - assets/web/scripts/sq-progress.js
+    - assets/web/scripts/sq-auth.js
     - assets/web/icon-192.png
     - assets/web/icon-512.png
     - assets/web/icon-192.svg

@@ -1023,13 +1023,19 @@
       </div>
 
       <!-- User Avatar & Info Section -->
-      <div class="profile-hero-section">
+      <div class="profile-hero-section sq-profile-hero-rich">
         <div class="profile-avatar-frame" id="profileAvatarFrameBtn" style="cursor: pointer;" title="Edit Profile">
           <img src="assets/speakquest/avatar_navdeep_clean.png" alt="Learner Profile" id="profileHeroAvatarImg">
           <span class="profile-edit-badge" id="profileEditTriggerBtn" title="Edit Name & Avatar">✏️</span>
         </div>
 
-        <h1 class="profile-user-name" id="profileUserNameDisplay">SpeakQuest Learner</h1>
+        <div class="sq-profile-name-row">
+          <h1 class="profile-user-name" id="profileUserNameDisplay" style="margin:0;">SpeakQuest Learner</h1>
+          <span class="sq-acct-status-pill" id="profileAccountBadge">Guest</span>
+        </div>
+        <p class="sq-profile-handle-line" id="profileHandleDisplay">@guest • Member today</p>
+        <p class="sq-profile-bio-text" id="profileBioDisplay">Practicing spoken English every day on SpeakQuest.</p>
+        <div class="sq-profile-lang-pill" id="profileLangPairDisplay">🌐 Hindi ➔ Spoken English</div>
 
         <!-- Level Card -->
         <div class="profile-level-card" id="profileLevelCardTrigger" style="cursor: pointer;" title="Change Fluency Level">
@@ -1041,8 +1047,56 @@
         </div>
       </div>
 
+      <!-- Guest Sign Up / Sign In Prompt Banner -->
+      <div class="sq-guest-cta-banner" id="profileGuestBanner">
+        <div>
+          <p class="sq-guest-cta-title">🔐 Save Your Real Progress</p>
+          <p class="sq-guest-cta-sub">Create an account or log in to track XP, streaks &amp; history on your profile.</p>
+        </div>
+        <div class="sq-guest-cta-btns">
+          <button type="button" class="sq-master-toggle-btn completed" id="profileOpenSignupBtn">Sign Up</button>
+          <button type="button" class="sq-master-toggle-btn" id="profileOpenLoginBtn">Log In</button>
+        </div>
+      </div>
+
+      <!-- Profile Stats Strip -->
+      <div class="sq-profile-stats-strip" id="profileStatsStrip">
+        <div class="sq-pstat-cell">
+          <strong id="profileStatXp">0</strong>
+          <span>Total XP</span>
+        </div>
+        <div class="sq-pstat-cell">
+          <strong id="profileStatStreak">1d</strong>
+          <span>Streak</span>
+        </div>
+        <div class="sq-pstat-cell">
+          <strong id="profileStatWords">0</strong>
+          <span>Words</span>
+        </div>
+        <div class="sq-pstat-cell">
+          <strong id="profileStatBadges">0/6</strong>
+          <span>Badges</span>
+        </div>
+      </div>
+
       <!-- Menu Items List -->
       <div class="profile-menu-card">
+        <div class="profile-menu-row" id="menuRowSwitchAccount">
+          <div class="menu-left-wrap">
+            <span class="menu-icon-pill">👥</span>
+            <span id="menuRowSwitchAcctLabel">Accounts &amp; Switch Profile</span>
+          </div>
+          <span class="menu-chevron-arrow">›</span>
+        </div>
+
+        <div class="profile-menu-row" id="menuRowSecurity">
+          <div class="menu-left-wrap">
+            <span class="menu-icon-pill">🔐</span>
+            <span>Password &amp; Account Security</span>
+          </div>
+          <span class="menu-chevron-arrow">›</span>
+        </div>
+
         <div class="profile-menu-row" id="menuRowPlan">
           <div class="menu-left-wrap">
             <span class="menu-icon-pill">💜</span>
@@ -1087,6 +1141,14 @@
           <div class="menu-left-wrap">
             <span class="menu-icon-pill">🛡️</span>
             <span>Privacy & Data Policy</span>
+          </div>
+          <span class="menu-chevron-arrow">›</span>
+        </div>
+
+        <div class="profile-menu-row" id="menuRowLogout">
+          <div class="menu-left-wrap">
+            <span class="menu-icon-pill">🚪</span>
+            <span id="menuRowLogoutLabel">Sign In / Sign Out</span>
           </div>
           <span class="menu-chevron-arrow">›</span>
         </div>
@@ -1803,8 +1865,13 @@
         </div>
 
         <button class="btn-3d btn-primary onboarding-nav-btn" id="obWelcomeGetStartedBtn">
-          <span>Get Started ➔</span>
+          <span>Continue as Guest ➔</span>
         </button>
+
+        <div class="sq-ob-auth-row">
+          <button type="button" class="sq-ob-auth-btn primary" id="obOpenSignUpBtn">✨ Create Account</button>
+          <button type="button" class="sq-ob-auth-btn" id="obOpenLoginBtn">🔑 Log In</button>
+        </div>
       </div>
 
       <!-- SCREEN 3: WHAT'S YOUR GOAL? -->
@@ -3679,9 +3746,116 @@
 
 
 
+<div class="sq-auth-overlay" id="sqAuthModal" role="dialog" aria-modal="true" aria-label="SpeakQuest Account">
+  <div class="sq-auth-card">
+    <div class="sq-auth-header">
+      <div class="sq-brand-lockup">
+        <img class="sq-brand-emblem" src="assets/speakquest/speakquest_logo.png" alt="SpeakQuest" style="width:32px; height:32px;">
+        <span class="sq-brand-wordmark" style="font-size:1.1rem;">Speak<span>Quest</span></span>
+      </div>
+      <button type="button" class="sq-sheet-close" id="sqAuthCloseBtn" title="Continue as Guest">✕</button>
+    </div>
+
+    <div class="sq-auth-tabs" id="sqAuthTabs">
+      <button type="button" class="sq-auth-tab active" data-auth-tab="signup">Create Account</button>
+      <button type="button" class="sq-auth-tab" data-auth-tab="login">Log In</button>
+    </div>
+
+    <!-- SIGN UP PANEL -->
+    <form id="sqSignUpForm" class="sq-auth-form">
+      <div class="sq-auth-field">
+        <label for="authSignUpName">Full Name</label>
+        <input type="text" id="authSignUpName" class="sq-input-field" maxlength="28" placeholder="e.g. Aarav Sharma" required>
+      </div>
+      <div class="sq-auth-field">
+        <label for="authSignUpHandle">Username (@handle)</label>
+        <input type="text" id="authSignUpHandle" class="sq-input-field" maxlength="20" placeholder="e.g. aarav_speaks" required>
+      </div>
+      <div class="sq-auth-field">
+        <label for="authSignUpEmail">Email Address</label>
+        <input type="email" id="authSignUpEmail" class="sq-input-field" maxlength="64" placeholder="you@example.com" required>
+      </div>
+      <div class="sq-auth-field">
+        <label for="authSignUpPassword">Password</label>
+        <div class="sq-pass-wrap">
+          <input type="password" id="authSignUpPassword" class="sq-input-field" minlength="6" maxlength="48" placeholder="Min. 6 characters" required>
+          <button type="button" class="sq-pass-eye" data-toggle-pass="authSignUpPassword" aria-label="Show password">👁️</button>
+        </div>
+        <div class="sq-pass-meter"><div id="authSignUpStrengthBar" class="sq-pass-meter-fill"></div></div>
+        <span id="authSignUpStrengthLabel" class="sq-pass-hint">Use 6+ chars with numbers or symbols</span>
+      </div>
+      <div class="sq-auth-field">
+        <label for="authSignUpSecQ">Recovery Question (for offline password reset)</label>
+        <select id="authSignUpSecQ" class="sq-select-pill" style="width:100%; padding:10px 12px;">
+          <option value="school">What is the name of your first school?</option>
+          <option value="city">Which city were you born in?</option>
+          <option value="pet">What was your favorite childhood nickname/pet?</option>
+        </select>
+        <input type="text" id="authSignUpSecA" class="sq-input-field" maxlength="40" placeholder="Your secret recovery answer" style="margin-top:6px;" required>
+      </div>
+      <label class="sq-auth-check-row" id="authMigrateGuestWrap">
+        <input type="checkbox" id="authMigrateGuestChk" checked>
+        <span>Carry over my current Guest XP, streak &amp; lessons</span>
+      </label>
+      <p class="sq-auth-error" id="authSignUpError" style="display:none;"></p>
+      <button type="submit" class="btn-3d btn-primary" style="width:100%; padding:13px; border-radius:999px; font-weight:900;">Create Free Account ➔</button>
+    </form>
+
+    <!-- LOG IN PANEL -->
+    <form id="sqLoginForm" class="sq-auth-form" style="display:none;">
+      <div class="sq-auth-field">
+        <label for="authLoginIdent">Email or @username</label>
+        <input type="text" id="authLoginIdent" class="sq-input-field" maxlength="64" placeholder="you@example.com or @handle" required>
+      </div>
+      <div class="sq-auth-field">
+        <label for="authLoginPassword">Password</label>
+        <div class="sq-pass-wrap">
+          <input type="password" id="authLoginPassword" class="sq-input-field" maxlength="48" placeholder="Enter your password" required>
+          <button type="button" class="sq-pass-eye" data-toggle-pass="authLoginPassword" aria-label="Show password">👁️</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-top:-4px; margin-bottom:6px;">
+        <button type="button" class="sq-link-btn" id="authGoForgotBtn">Forgot Password?</button>
+      </div>
+      <p class="sq-auth-error" id="authLoginError" style="display:none;"></p>
+      <button type="submit" class="btn-3d btn-primary" style="width:100%; padding:13px; border-radius:999px; font-weight:900;">Log In &amp; Load Progress ➔</button>
+    </form>
+
+    <!-- FORGOT / RESET PASSWORD PANEL -->
+    <form id="sqForgotForm" class="sq-auth-form" style="display:none;">
+      <p class="sq-addon-sub" style="margin:0 0 8px;">Enter your email or @username to answer your recovery question and set a new password.</p>
+      <div class="sq-auth-field">
+        <label for="authForgotIdent">Email or @username</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="authForgotIdent" class="sq-input-field" placeholder="you@example.com or @handle" style="flex:1; margin:0;" required>
+          <button type="button" class="sq-master-toggle-btn completed" id="authForgotLookupBtn">Find</button>
+        </div>
+      </div>
+      <div id="authForgotStep2" style="display:none;">
+        <div class="sq-auth-field">
+          <label id="authForgotQLabel">Security Question</label>
+          <input type="text" id="authForgotAnswer" class="sq-input-field" placeholder="Your recovery answer">
+        </div>
+        <div class="sq-auth-field">
+          <label for="authForgotNewPass">New Password (min 6 chars)</label>
+          <input type="password" id="authForgotNewPass" class="sq-input-field" placeholder="Enter new password">
+        </div>
+      </div>
+      <p class="sq-auth-error" id="authForgotError" style="display:none;"></p>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="sq-master-toggle-btn" id="authBackToLoginBtn">← Back</button>
+        <button type="submit" class="btn-3d btn-primary" style="flex:1; padding:12px; border-radius:999px; font-weight:900;">Reset Password</button>
+      </div>
+    </form>
+
+    <button type="button" class="sq-guest-skip-footer" id="sqAuthGuestBtn">Continue as Guest (No Account Needed) ➔</button>
+  </div>
+</div>
+
 <script src="scripts/sq-engines.js"></script>
 <script src="scripts/sq-ai-coach.js"></script>
 <script src="scripts/sq-progress.js"></script>
+<script src="scripts/sq-auth.js"></script>
 </body>
 
 </html>

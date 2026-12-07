@@ -1724,6 +1724,10 @@
             convCount: completedConvCount
           });
         }
+        if (window.SpeakQuestAuthEngine) {
+          window.SpeakQuestAuthEngine.persistActiveVault();
+          window.SpeakQuestAuthEngine.refreshProfileUI();
+        }
       }
       window.syncProgressAnalytics = syncProgressAnalytics;
       window.refreshMultiLevelLessons = function() {
@@ -2544,9 +2548,13 @@
           };
         }
 
-        // 1. Edit Profile Sheet (Name, Avatar, Fluency Level)
+        // 1. Edit Profile Sheet (Name, @handle, Bio, Languages, Avatar, Fluency Level)
         function openEditProfileSheet() {
-          const curName = localStorage.getItem('sq_user_name') || 'Navdeep Kr.';
+          const curName = localStorage.getItem('sq_user_name') || 'SpeakQuest Learner';
+          const curHandle = localStorage.getItem('sq_user_handle') || (window.SpeakQuestAuthEngine?.getCurrentAccount()?.handle) || '';
+          const curBio = localStorage.getItem('sq_user_bio') || 'Practicing spoken English every day on SpeakQuest.';
+          const curNative = localStorage.getItem('sq_native_lang') || 'Hindi';
+          const curFocus = localStorage.getItem('sq_target_focus') || 'Spoken English';
           const curAvatar = localStorage.getItem('sq_user_avatar') || AVATAR_OPTIONS[0];
           const curLvl = localStorage.getItem('sq_user_level') || 'intermediate';
 
@@ -2554,6 +2562,28 @@
             <div>
               <label style="font-size: 0.78rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 6px;">Display Name</label>
               <input type="text" class="sq-input-field" id="editProfileNameInput" value="${curName.replace(/"/g, '&quot;')}" maxlength="28" placeholder="Enter your name">
+            </div>
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 6px;">Username (@handle)</label>
+              <input type="text" class="sq-input-field" id="editProfileHandleInput" value="${curHandle.replace(/"/g, '&quot;')}" maxlength="20" placeholder="your_handle">
+            </div>
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 6px;">Bio / Learning Motto</label>
+              <input type="text" class="sq-input-field" id="editProfileBioInput" value="${curBio.replace(/"/g, '&quot;')}" maxlength="80" placeholder="Why are you learning English?">
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label style="font-size: 0.74rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 4px;">Native Language</label>
+                <select id="editProfileNativeLang" class="sq-select-pill" style="width:100%;">
+                  ${['Hindi', 'English', 'Spanish', 'French', 'German', 'Arabic', 'Other'].map(l => `<option value="${l}" ${curNative === l ? 'selected' : ''}>${l}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.74rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 4px;">Learning Focus</label>
+                <select id="editProfileTargetFocus" class="sq-select-pill" style="width:100%;">
+                  ${['Spoken English', 'Business English', 'Travel & Daily', 'Exam / IELTS Prep'].map(f => `<option value="${f}" ${curFocus === f ? 'selected' : ''}>${f}</option>`).join('')}
+                </select>
+              </div>
             </div>
             <div>
               <label style="font-size: 0.78rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 6px;">Choose Avatar</label>
@@ -2601,12 +2631,24 @@
           if (saveBtn) {
             saveBtn.onclick = () => {
               const nameVal = (document.getElementById('editProfileNameInput')?.value || '').trim() || 'SpeakQuest Learner';
+              const handleRaw = (document.getElementById('editProfileHandleInput')?.value || '').trim().replace(/^@+/, '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
+              const bioVal = (document.getElementById('editProfileBioInput')?.value || '').trim() || 'Practicing spoken English every day on SpeakQuest.';
+              const nativeVal = document.getElementById('editProfileNativeLang')?.value || 'Hindi';
+              const focusVal = document.getElementById('editProfileTargetFocus')?.value || 'Spoken English';
               try {
                 localStorage.setItem('sq_user_name', nameVal);
+                if (handleRaw) localStorage.setItem('sq_user_handle', handleRaw);
+                localStorage.setItem('sq_user_bio', bioVal);
+                localStorage.setItem('sq_native_lang', nativeVal);
+                localStorage.setItem('sq_target_focus', focusVal);
                 localStorage.setItem('sq_user_avatar', pickedAvatar);
                 localStorage.setItem('sq_user_level', pickedLvl);
               } catch (e) {}
               syncProfileIdentityUI();
+              if (window.SpeakQuestAuthEngine) {
+                window.SpeakQuestAuthEngine.persistActiveVault();
+                window.SpeakQuestAuthEngine.refreshProfileUI();
+              }
               if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
               if (typeof window.refreshStep3Courses === 'function') window.refreshStep3Courses();
               if (sounds?.playCorrect) sounds.playCorrect();

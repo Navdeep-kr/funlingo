@@ -3469,6 +3469,11 @@ const DAILY_MOTIVATIONS = [
     // Native Android Back Button / Gesture Handler
     window.handleNativeBack = function() {
       try {
+        const authModal = document.getElementById('sqAuthModal');
+        if (authModal && authModal.classList.contains('active')) {
+          authModal.classList.remove('active');
+          return 'handled';
+        }
         const rpModal = document.getElementById('sqRoleplayModal');
         if (rpModal && rpModal.classList.contains('active')) {
           rpModal.classList.remove('active');
