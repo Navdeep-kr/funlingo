@@ -3750,7 +3750,7 @@
         <img class="sq-brand-emblem" src="assets/speakquest/speakquest_logo.png" alt="SpeakQuest" style="width:32px; height:32px;">
         <span class="sq-brand-wordmark" style="font-size:1.1rem;">Speak<span>Quest</span></span>
       </div>
-      <button type="button" class="sq-sheet-close" id="sqAuthCloseBtn" title="Continue as Guest">✕</button>
+      <button type="button" class="sq-sheet-close-btn" id="sqAuthCloseBtn" title="Continue as Guest">✕</button>
     </div>
 
     <div class="sq-auth-trial-note" id="authTrialBanner">
@@ -3764,13 +3764,15 @@
 
     <!-- SIGN UP PANEL -->
     <form id="sqSignUpForm" class="sq-auth-form">
-      <div class="sq-auth-field">
-        <label for="authSignUpName">Full Name</label>
-        <input type="text" id="authSignUpName" class="sq-input-field" maxlength="28" placeholder="e.g. Aarav Sharma" required>
-      </div>
-      <div class="sq-auth-field">
-        <label for="authSignUpHandle">Username (@handle)</label>
-        <input type="text" id="authSignUpHandle" class="sq-input-field" maxlength="20" placeholder="e.g. aarav_speaks" required>
+      <div class="sq-auth-row-2">
+        <div class="sq-auth-field">
+          <label for="authSignUpName">Full Name</label>
+          <input type="text" id="authSignUpName" class="sq-input-field" maxlength="28" placeholder="Aarav Sharma" required>
+        </div>
+        <div class="sq-auth-field">
+          <label for="authSignUpHandle">Username (@handle)</label>
+          <input type="text" id="authSignUpHandle" class="sq-input-field" maxlength="20" placeholder="aarav_speaks" required>
+        </div>
       </div>
       <div class="sq-auth-field">
         <label for="authSignUpEmail">Email Address</label>
