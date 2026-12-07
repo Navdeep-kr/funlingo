@@ -223,19 +223,7 @@
           });
         }
 
-        const navProgress = document.getElementById('navItemProgress');
-        if (navProgress) {
-          navProgress.addEventListener('click', () => {
-            if (typeof openStreakModal === 'function') openStreakModal();
-          });
-        }
-
-        const navMore = document.getElementById('navItemMore');
-        if (navMore) {
-          navMore.addEventListener('click', () => {
-            if (typeof openShop === 'function') openShop('pro');
-          });
-        }
+        // Dock navProgress & navMore are wired cleanly by wireScreens13_14_15() below
       }
 
       // 3. Pro Tab Handler in Shop
@@ -1245,6 +1233,9 @@
         } catch (e) {}
         const xpEl = document.getElementById('gamesArenaXpVal');
         if (xpEl) xpEl.textContent = cur.toLocaleString();
+        if (window.SpeakQuestProgressEngine) {
+          window.SpeakQuestProgressEngine.recordSession(amount, msg || 'English Practice', 'practice');
+        }
         if (typeof showToast === 'function' && msg) showToast(msg, '⭐');
         if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
         syncProgressAnalytics();
@@ -1724,6 +1715,14 @@
         }
         if (window.SpeakQuestReviewAndLeague) {
           window.SpeakQuestReviewAndLeague.refreshUI();
+        }
+        if (window.SpeakQuestProgressEngine) {
+          window.SpeakQuestProgressEngine.sync({
+            overallPct, speakingPct, listeningPct, vocabPct, grammarPct,
+            totalLessons, totalWords,
+            grammarCount: completedGrammarCount,
+            convCount: completedConvCount
+          });
         }
       }
       window.syncProgressAnalytics = syncProgressAnalytics;
@@ -3467,6 +3466,9 @@
 
         const xpEl = document.getElementById('gamesArenaXpVal');
         if (xpEl) xpEl.textContent = userXP.toLocaleString();
+        if (window.SpeakQuestProgressEngine) {
+          window.SpeakQuestProgressEngine.recordSession(xpGained, title || 'Games Arena Challenge', 'game');
+        }
         if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
 
         const titleEl = document.getElementById('rewardModalTitle');

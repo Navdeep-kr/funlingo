@@ -750,133 +750,204 @@
       <div class="engine-header-bar">
         <button class="icon-back-btn" id="progressBackBtn" title="Back">‹</button>
         <h2 class="engine-header-title">My Progress</h2>
-        <div style="width: 40px;"></div>
+        <button type="button" class="sq-next-prompt-chip" id="progressShareBtn" title="Share Progress Card">📤 Share</button>
       </div>
 
-      <!-- Circular Dial Card -->
-      <div class="progress-dial-card">
-        <div class="progress-trophy-top">🏆</div>
+      <!-- Compact Streak Calendar + Ring Hero Card -->
+      <div class="sq-progress-hero-compact">
+        <div class="sq-hero-top-split">
+          <div class="dial-svg-wrap sq-dial-compact">
+            <svg viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FBBF24" />
+                  <stop offset="50%" stop-color="#A855F7" />
+                  <stop offset="100%" stop-color="#7C3AED" />
+                </linearGradient>
+              </defs>
+              <circle class="dial-meter-bg" cx="80" cy="80" r="66" />
+              <circle class="dial-meter-fill" id="progressDialCircle" cx="80" cy="80" r="66" />
+            </svg>
+            <div class="dial-center-text">
+              <span class="dial-percentage sq-dial-pct-sm" id="progressDialPercent">0%</span>
+              <span class="dial-caption" style="font-size:0.65rem;">Fluency</span>
+            </div>
+          </div>
 
-        <div class="dial-svg-wrap">
-          <svg viewBox="0 0 160 160">
-            <defs>
-              <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FBBF24" />
-                <stop offset="50%" stop-color="#A855F7" />
-                <stop offset="100%" stop-color="#7C3AED" />
-              </linearGradient>
-            </defs>
-            <circle class="dial-meter-bg" cx="80" cy="80" r="66" />
-            <circle class="dial-meter-fill" id="progressDialCircle" cx="80" cy="80" r="66" />
-          </svg>
-
-          <div class="dial-center-text">
-            <span class="dial-percentage" id="progressDialPercent">72%</span>
-            <span class="dial-caption">Overall Progress</span>
+          <div class="sq-hero-right-info">
+            <div class="sq-hero-rank-row">
+              <span class="sq-hero-rank-pill" id="progressRankPill">🌱 Starter Rank</span>
+              <button type="button" class="sq-goal-edit-chip" id="progressEditGoalBtn" title="Change Daily XP Goal">Goal: <span id="progressDailyGoalVal">50</span> XP ✎</button>
+            </div>
+            <div class="sq-hero-streak-headline">
+              <span>🔥 <strong id="progressStreakCount">1</strong> Day Streak</span>
+              <span class="sq-hero-today-xp" id="progressTodayXpPill">Today: 0 XP</span>
+            </div>
+            <div class="sq-hero-goal-track">
+              <div class="sq-hero-goal-fill" id="progressDailyGoalFill" style="width: 8%;"></div>
+            </div>
+            <button type="button" class="sq-weakest-cta-btn" id="progressWeakestSkillBtn">🎯 Practice Weakest Skill ➔</button>
           </div>
         </div>
+
+        <!-- Mon-Sun Streak Calendar Strip -->
+        <div class="sq-week-cal-row" id="progressWeekCalendar"></div>
       </div>
 
-      <!-- Stat Badges Trio -->
-      <div class="stat-cards-trio">
+      <!-- Compact Stat Trio -->
+      <div class="stat-cards-trio sq-stat-trio-compact">
         <div class="stat-mini-card">
           <span class="stat-mini-icon">🏅</span>
-          <span class="stat-mini-num" id="progressLessonsCount">24</span>
-          <span class="stat-mini-label">Lessons<br>Completed</span>
+          <span class="stat-mini-num" id="progressLessonsCount">0</span>
+          <span class="stat-mini-label">Lessons<br>Done</span>
         </div>
         <div class="stat-mini-card">
           <span class="stat-mini-icon">🌿</span>
-          <span class="stat-mini-num" id="progressWordsCount">180</span>
-          <span class="stat-mini-label">New Words<br>Learned</span>
+          <span class="stat-mini-num" id="progressWordsCount">0</span>
+          <span class="stat-mini-label">Words<br>Mastered</span>
         </div>
         <div class="stat-mini-card">
-          <span class="stat-mini-icon">🔥</span>
-          <span class="stat-mini-num" id="progressStreakCount">14</span>
-          <span class="stat-mini-label">Day<br>Streak</span>
+          <span class="stat-mini-icon">⭐</span>
+          <span class="stat-mini-num" id="progressTotalXpCount">0</span>
+          <span class="stat-mini-label">Total<br>XP</span>
         </div>
       </div>
 
-      <!-- Skill Progress Section -->
-      <div class="skills-breakdown-card">
-        <h3 class="skills-card-title">Skill Progress</h3>
-
-        <div class="skill-rows-list">
-          <!-- Speaking -->
-          <div class="skill-row-wrap">
-            <div class="skill-icon-pill">🎤</div>
-            <div class="skill-info-wrap">
-              <div class="skill-label-row">
-                <span>Speaking</span>
-                <span id="skillSpeakingPct">70%</span>
-              </div>
-              <div class="skill-progress-bar-track">
-                <div class="skill-progress-bar-fill" id="skillSpeakingFill" style="width: 70%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Listening -->
-          <div class="skill-row-wrap">
-            <div class="skill-icon-pill">🎧</div>
-            <div class="skill-info-wrap">
-              <div class="skill-label-row">
-                <span>Listening</span>
-                <span id="skillListeningPct">76%</span>
-              </div>
-              <div class="skill-progress-bar-track">
-                <div class="skill-progress-bar-fill" id="skillListeningFill" style="width: 76%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Vocabulary -->
-          <div class="skill-row-wrap">
-            <div class="skill-icon-pill">📖</div>
-            <div class="skill-info-wrap">
-              <div class="skill-label-row">
-                <span>Vocabulary</span>
-                <span id="skillVocabPct">68%</span>
-              </div>
-              <div class="skill-progress-bar-track">
-                <div class="skill-progress-bar-fill" id="skillVocabFill" style="width: 68%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Grammar -->
-          <div class="skill-row-wrap">
-            <div class="skill-icon-pill">✍️</div>
-            <div class="skill-info-wrap">
-              <div class="skill-label-row">
-                <span>Grammar</span>
-                <span id="skillGrammarPct">74%</span>
-              </div>
-              <div class="skill-progress-bar-track">
-                <div class="skill-progress-bar-fill" id="skillGrammarFill" style="width: 74%;"></div>
-              </div>
-            </div>
+      <!-- Collapsible 1: 7-Day XP Activity & Daily Goal -->
+      <div class="skills-breakdown-card sq-acc-card open" data-acc="activity">
+        <button type="button" class="sq-acc-header" data-acc-toggle="activity">
+          <span class="sq-acc-title-wrap">
+            <span class="sq-acc-title">📊 7-Day XP Activity</span>
+            <span class="sq-acc-badge" id="progressWeekTotalBadge">0 XP this week</span>
+          </span>
+          <span class="sq-acc-chevron">▾</span>
+        </button>
+        <div class="sq-acc-body">
+          <div class="sq-xp-chart-bars" id="progressXpChart"></div>
+          <p class="sq-chart-caption" id="progressChartSelectedInfo">Tap any day bar to inspect daily XP vs target goal.</p>
+          <div class="sq-goal-pills-row" id="progressGoalSelector">
+            <button type="button" class="sq-goal-pill" data-xp-goal="25">25 XP</button>
+            <button type="button" class="sq-goal-pill active" data-xp-goal="50">50 XP</button>
+            <button type="button" class="sq-goal-pill" data-xp-goal="100">100 XP</button>
+            <button type="button" class="sq-goal-pill" data-xp-goal="150">150 XP</button>
           </div>
         </div>
       </div>
 
-      <!-- Adaptive Smart Mistakes Review Card -->
-      <div class="skills-breakdown-card sq-progress-addon-card" id="progressSmartReviewCard">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <div>
-            <h3 class="skills-card-title" style="margin:0;">🔁 Smart Mistakes Review</h3>
-            <p class="sq-addon-sub" id="progressReviewSummaryText">0 weak items queued — practice to lock in fluency</p>
+      <!-- Collapsible 2: Tappable Skill Breakdown -->
+      <div class="skills-breakdown-card sq-acc-card open" data-acc="skills">
+        <button type="button" class="sq-acc-header" data-acc-toggle="skills">
+          <span class="sq-acc-title-wrap">
+            <span class="sq-acc-title">🎯 Skills Breakdown</span>
+            <span class="sq-acc-badge" id="progressSkillsSummaryBadge">Tap skill to practice</span>
+          </span>
+          <span class="sq-acc-chevron">▾</span>
+        </button>
+        <div class="sq-acc-body">
+          <div class="skill-rows-list">
+            <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="practiceSpeaking" role="button" tabindex="0">
+              <div class="skill-icon-pill">🎤</div>
+              <div class="skill-info-wrap">
+                <div class="skill-label-row">
+                  <span>Speaking <small class="sq-skill-tap-hint">Practice ›</small></span>
+                  <span id="skillSpeakingPct">0%</span>
+                </div>
+                <div class="skill-progress-bar-track">
+                  <div class="skill-progress-bar-fill" id="skillSpeakingFill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="realConversations" role="button" tabindex="0">
+              <div class="skill-icon-pill">🎧</div>
+              <div class="skill-info-wrap">
+                <div class="skill-label-row">
+                  <span>Listening <small class="sq-skill-tap-hint">Practice ›</small></span>
+                  <span id="skillListeningPct">0%</span>
+                </div>
+                <div class="skill-progress-bar-track">
+                  <div class="skill-progress-bar-fill" id="skillListeningFill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="vocabBuilder" role="button" tabindex="0">
+              <div class="skill-icon-pill">📖</div>
+              <div class="skill-info-wrap">
+                <div class="skill-label-row">
+                  <span>Vocabulary <small class="sq-skill-tap-hint">Practice ›</small></span>
+                  <span id="skillVocabPct">0%</span>
+                </div>
+                <div class="skill-progress-bar-track">
+                  <div class="skill-progress-bar-fill" id="skillVocabFill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="grammarEasy" role="button" tabindex="0">
+              <div class="skill-icon-pill">✍️</div>
+              <div class="skill-info-wrap">
+                <div class="skill-label-row">
+                  <span>Grammar <small class="sq-skill-tap-hint">Practice ›</small></span>
+                  <span id="skillGrammarPct">0%</span>
+                </div>
+                <div class="skill-progress-bar-track">
+                  <div class="skill-progress-bar-fill" id="skillGrammarFill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
           </div>
-          <button type="button" class="sq-master-toggle-btn completed" id="progressStartReviewBtn" style="white-space:nowrap;">Review ➔</button>
         </div>
       </div>
 
-      <!-- Weekly Spoken League Card -->
-      <div class="skills-breakdown-card sq-progress-addon-card" id="progressWeeklyLeagueCard">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-          <h3 class="skills-card-title" style="margin:0;">🏆 Weekly Spoken League</h3>
-          <span class="sq-league-tier-pill" id="leagueTierBadge">🥉 Bronze League</span>
+      <!-- Collapsible 3: Adaptive Smart Mistakes Review -->
+      <div class="skills-breakdown-card sq-progress-addon-card sq-acc-card open" id="progressSmartReviewCard" data-acc="review">
+        <button type="button" class="sq-acc-header" data-acc-toggle="review">
+          <span class="sq-acc-title-wrap">
+            <span class="sq-acc-title">🔁 Smart Mistakes Review</span>
+            <span class="sq-acc-badge" id="progressReviewCountPill">0 queued</span>
+          </span>
+          <span class="sq-acc-chevron">▾</span>
+        </button>
+        <div class="sq-acc-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <p class="sq-addon-sub" id="progressReviewSummaryText" style="margin:0;">0 weak items queued — practice to lock in fluency</p>
+            <button type="button" class="sq-master-toggle-btn completed" id="progressStartReviewBtn" style="white-space:nowrap;">Review ➔</button>
+          </div>
         </div>
-        <div id="leagueStandingsList" class="sq-league-rows"></div>
+      </div>
+
+      <!-- Collapsible 4: Badges & Practice History -->
+      <div class="skills-breakdown-card sq-acc-card" data-acc="milestones" id="progressMilestonesCard">
+        <button type="button" class="sq-acc-header" data-acc-toggle="milestones">
+          <span class="sq-acc-title-wrap">
+            <span class="sq-acc-title">🏅 Badges &amp; Activity Log</span>
+            <span class="sq-acc-badge" id="progressBadgesRatio">0 / 6 unlocked</span>
+          </span>
+          <span class="sq-acc-chevron">▾</span>
+        </button>
+        <div class="sq-acc-body">
+          <div class="sq-mini-subtabs" id="progressMileTabs">
+            <button type="button" class="sq-mini-subtab active" data-mtab="badges">🏅 Badges</button>
+            <button type="button" class="sq-mini-subtab" data-mtab="history">🕒 Recent Activity</button>
+          </div>
+          <div id="progressBadgesGrid" class="sq-badges-grid"></div>
+          <div id="progressHistoryList" class="sq-history-list" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible 5: Weekly Spoken League -->
+      <div class="skills-breakdown-card sq-progress-addon-card sq-acc-card open" id="progressWeeklyLeagueCard" data-acc="league">
+        <button type="button" class="sq-acc-header" data-acc-toggle="league">
+          <span class="sq-acc-title-wrap">
+            <span class="sq-acc-title">🏆 Weekly Spoken League</span>
+            <span class="sq-league-tier-pill" id="leagueTierBadge">🥉 Bronze League</span>
+          </span>
+          <span class="sq-acc-chevron">▾</span>
+        </button>
+        <div class="sq-acc-body">
+          <div id="leagueStandingsList" class="sq-league-rows"></div>
+        </div>
       </div>
     </section>
 
@@ -3610,6 +3681,7 @@
 
 <script src="scripts/sq-engines.js"></script>
 <script src="scripts/sq-ai-coach.js"></script>
+<script src="scripts/sq-progress.js"></script>
 </body>
 
 </html>

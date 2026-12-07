@@ -35,6 +35,9 @@
     try { localStorage.setItem('sq_user_xp', String(cur)); } catch (e) {}
     const xpEl = document.getElementById('gamesArenaXpVal');
     if (xpEl) xpEl.textContent = cur.toLocaleString();
+    if (window.SpeakQuestProgressEngine) {
+      window.SpeakQuestProgressEngine.recordSession(pts, 'AI Roleplay & Smart Review', 'coach');
+    }
     if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
   }
 
@@ -199,7 +202,7 @@
   // --------------------------------------------------------------------------
   const SyncEngine = {
     exportCode() {
-      const sqKeys = ['sq_user_name', 'sq_user_avatar', 'sq_user_level', 'sq_user_goal', 'sq_user_xp', 'sq_user_gems', 'sq_user_streak', 'sq_vocab_mastered', 'sq_vocab_bookmarks', 'sq_course_bookmarks', 'sq_grammar_completed', 'sq_conv_completed', 'sq_course_modules_done', 'sq_review_queue'];
+      const sqKeys = ['sq_user_name', 'sq_user_avatar', 'sq_user_level', 'sq_user_goal', 'sq_daily_xp_goal', 'sq_user_xp', 'sq_user_gems', 'sq_user_streak', 'sq_xp_history', 'sq_activity_log', 'sq_vocab_mastered', 'sq_vocab_bookmarks', 'sq_course_bookmarks', 'sq_grammar_completed', 'sq_conv_completed', 'sq_course_modules_done', 'sq_review_queue'];
       const data = {};
       sqKeys.forEach(k => {
         const v = localStorage.getItem(k);

@@ -3464,6 +3464,7 @@ const DAILY_MOTIVATIONS = [
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
     }
+    window.switchScreen = switchScreen;
 
     // Native Android Back Button / Gesture Handler
     window.handleNativeBack = function() {

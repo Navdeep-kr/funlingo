@@ -16797,3 +16797,558 @@
       color: #D1FAE5 !important;
       border-color: #10B981 !important;
     }
+
+    /* ==========================================================================
+       REDESIGNED PROGRESS SCREEN: COMPACT HERO, CALENDAR, COLLAPSIBLES & BADGES
+       ========================================================================== */
+    .sq-progress-hero-compact {
+      background: linear-gradient(145deg, #FFFFFF 0%, #F5F0FF 100%);
+      border: 2px solid rgba(124, 58, 237, 0.16);
+      border-radius: 26px;
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(124, 58, 237, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .sq-hero-top-split {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .sq-dial-compact {
+      width: 102px !important;
+      height: 102px !important;
+      flex-shrink: 0;
+    }
+
+    .sq-dial-pct-sm {
+      font-size: 1.5rem !important;
+    }
+
+    .sq-hero-right-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sq-hero-rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sq-hero-rank-pill {
+      background: #EDE9FE;
+      color: #6D28D9;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .sq-goal-edit-chip {
+      border: 1.5px solid #DDD6FE;
+      background: #FFFFFF;
+      color: #4C1D95;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .sq-hero-streak-headline {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #1E1B4B;
+    }
+
+    .sq-hero-today-xp {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #7C3AED;
+    }
+
+    .sq-hero-goal-track {
+      height: 8px;
+      background: #E9E2FC;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .sq-hero-goal-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7C3AED, #EC4899);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .sq-weakest-cta-btn {
+      margin-top: 2px;
+      border: none;
+      background: #7C3AED;
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 7px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
+    }
+
+    .sq-weakest-cta-btn:active {
+      transform: scale(0.98);
+    }
+
+    .sq-week-cal-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      border-top: 1.5px solid rgba(124, 58, 237, 0.1);
+      padding-top: 12px;
+    }
+
+    .sq-cal-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #64748B;
+    }
+
+    .sq-cal-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px dashed #C4B5FD;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      background: #FAF8FF;
+      color: #94A3B8;
+    }
+
+    .sq-cal-day.active .sq-cal-dot {
+      border: 2px solid #F59E0B;
+      background: #FEF3C7;
+      color: #D97706;
+    }
+
+    .sq-cal-day.today .sq-cal-dot {
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.28);
+    }
+
+    .sq-stat-trio-compact {
+      margin-bottom: 12px !important;
+    }
+
+    /* Collapsible Cards */
+    .sq-acc-card {
+      padding: 0 !important;
+      margin-bottom: 12px !important;
+      overflow: hidden;
+    }
+
+    .sq-acc-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .sq-acc-title-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sq-acc-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #1E1B4B;
+    }
+
+    .sq-acc-badge {
+      font-size: 0.7rem;
+      font-weight: 850;
+      background: #F4EFFE;
+      color: #7C3AED;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sq-acc-chevron {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #6D28D9;
+      transition: transform 0.2s ease;
+    }
+
+    .sq-acc-card:not(.open) .sq-acc-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .sq-acc-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid rgba(124, 58, 237, 0.08);
+      padding-top: 12px;
+    }
+
+    .sq-acc-card:not(.open) .sq-acc-body {
+      display: none;
+    }
+
+    /* Interactive 7-Day Chart */
+    .sq-xp-chart-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: flex-end;
+      height: 112px;
+      padding-top: 12px;
+    }
+
+    .sq-xp-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+
+    .sq-xp-bar-val {
+      font-size: 0.65rem;
+      font-weight: 850;
+      color: #6D28D9;
+    }
+
+    .sq-xp-bar-track {
+      width: 100%;
+      max-width: 26px;
+      height: 68px;
+      background: #F4EFFE;
+      border-radius: 10px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      border: 1.5px solid transparent;
+    }
+
+    .sq-xp-bar-col.selected .sq-xp-bar-track {
+      border-color: #7C3AED;
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.16);
+    }
+
+    .sq-xp-bar-fill {
+      width: 100%;
+      background: linear-gradient(180deg, #A855F7 0%, #7C3AED 100%);
+      border-radius: 8px;
+      min-height: 4px;
+      transition: height 0.35s ease;
+    }
+
+    .sq-xp-bar-fill.goal-met {
+      background: linear-gradient(180deg, #34D399 0%, #059669 100%);
+    }
+
+    .sq-xp-bar-day {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #64748B;
+    }
+
+    .sq-chart-caption {
+      font-size: 0.76rem;
+      font-weight: 750;
+      color: #64748B;
+      margin: 10px 0 10px;
+      text-align: center;
+    }
+
+    .sq-goal-pills-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .sq-goal-pill {
+      border: 1.5px solid #DDD6FE;
+      background: #FAF8FF;
+      color: #4C1D95;
+      font-size: 0.74rem;
+      font-weight: 850;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .sq-goal-pill.active {
+      background: #7C3AED;
+      color: #FFFFFF;
+      border-color: #7C3AED;
+    }
+
+    /* Tappable Skill Rows */
+    .sq-skill-tappable {
+      padding: 8px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .sq-skill-tappable:hover {
+      background: #FAF8FF;
+    }
+
+    .sq-skill-tappable:active {
+      transform: scale(0.99);
+    }
+
+    .sq-skill-tap-hint {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #7C3AED;
+      margin-left: 6px;
+    }
+
+    /* Badges & Activity Subtabs */
+    .sq-mini-subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sq-mini-subtab {
+      flex: 1;
+      border: 1.5px solid #DDD6FE;
+      background: #FAF8FF;
+      color: #4C1D95;
+      font-size: 0.78rem;
+      font-weight: 850;
+      padding: 7px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .sq-mini-subtab.active {
+      background: #7C3AED;
+      color: #FFFFFF;
+      border-color: #7C3AED;
+    }
+
+    .sq-badges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .sq-badge-tile {
+      border: 1.5px solid #E5E7EB;
+      background: #F9FAFB;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      opacity: 0.72;
+    }
+
+    .sq-badge-tile.unlocked {
+      border-color: #C4B5FD;
+      background: linear-gradient(145deg, #FAF5FF, #F3E8FF);
+      opacity: 1;
+    }
+
+    .sq-badge-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.25rem;
+    }
+
+    .sq-badge-status {
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #475569;
+    }
+
+    .sq-badge-tile.unlocked .sq-badge-status {
+      background: #10B981;
+      color: #FFFFFF;
+    }
+
+    .sq-badge-name {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #1E1B4B;
+    }
+
+    .sq-badge-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    .sq-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sq-history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      background: #FAF8FF;
+      border: 1.5px solid #EDE9FE;
+      border-radius: 12px;
+    }
+
+    .sq-history-title {
+      font-size: 0.8rem;
+      font-weight: 850;
+      color: #1E1B4B;
+      margin: 0;
+    }
+
+    .sq-history-time {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #64748B;
+      margin: 2px 0 0;
+    }
+
+    .sq-history-xp {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #059669;
+      background: #D1FAE5;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Dark Mode Overrides for Redesigned Progress Screen */
+    [data-theme="dark"] .sq-progress-hero-compact {
+      background: linear-gradient(145deg, #1E293B 0%, #172033 100%) !important;
+      border-color: rgba(167, 139, 250, 0.25) !important;
+    }
+
+    [data-theme="dark"] .sq-hero-streak-headline,
+    [data-theme="dark"] .sq-acc-title,
+    [data-theme="dark"] .sq-badge-name,
+    [data-theme="dark"] .sq-history-title {
+      color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .sq-hero-rank-pill,
+    [data-theme="dark"] .sq-acc-badge,
+    [data-theme="dark"] .sq-goal-edit-chip,
+    [data-theme="dark"] .sq-goal-pill,
+    [data-theme="dark"] .sq-mini-subtab {
+      background: #312E81 !important;
+      color: #E0E7FF !important;
+      border-color: rgba(167, 139, 250, 0.35) !important;
+    }
+
+    [data-theme="dark"] .sq-goal-pill.active,
+    [data-theme="dark"] .sq-mini-subtab.active {
+      background: #7C3AED !important;
+      color: #FFFFFF !important;
+    }
+
+    [data-theme="dark"] .sq-cal-dot,
+    [data-theme="dark"] .sq-xp-bar-track,
+    [data-theme="dark"] .sq-badge-tile,
+    [data-theme="dark"] .sq-history-row,
+    [data-theme="dark"] .sq-skill-tappable:hover {
+      background: #0F172A !important;
+      border-color: rgba(148, 163, 184, 0.25) !important;
+    }
+
+    [data-theme="dark"] .sq-badge-tile.unlocked {
+      background: linear-gradient(145deg, #2E1065, #1E1B4B) !important;
+      border-color: #8B5CF6 !important;
+    }
+
+    [data-theme="dark"] .sq-cal-day.active .sq-cal-dot {
+      background: #78350F !important;
+      border-color: #F59E0B !important;
+      color: #FDE68A !important;
+    }
+
+    [data-theme="dark"] .sq-hero-goal-track {
+      background: #334155 !important;
+    }
+
+    [data-theme="dark"] .sq-chart-caption,
+    [data-theme="dark"] .sq-cal-day,
+    [data-theme="dark"] .sq-xp-bar-day,
+    [data-theme="dark"] .sq-badge-sub,
+    [data-theme="dark"] .sq-history-time,
+    [data-theme="dark"] .stat-mini-label,
+    [data-theme="dark"] .dial-caption {
+      color: #CBD5E1 !important;
+    }
+
+    [data-theme="dark"] .stat-mini-card {
+      background: #1E293B !important;
+      border-color: rgba(167, 139, 250, 0.25) !important;
+      color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .stat-mini-num,
+    [data-theme="dark"] .dial-percentage {
+      color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .dial-meter-bg {
+      stroke: #334155 !important;
+    }
+
+    [data-theme="dark"] .sq-hero-today-xp,
+    [data-theme="dark"] .sq-skill-tap-hint,
+    [data-theme="dark"] .sq-xp-bar-val {
+      color: #C4B5FD !important;
+    }
+
+    [data-theme="dark"] .skill-label-row {
+      color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .skill-icon-pill {
+      background: #0F172A !important;
+    }
