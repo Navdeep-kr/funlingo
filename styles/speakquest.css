@@ -17713,3 +17713,26 @@
     [data-theme="dark"] .menu-icon-pill {
       background: #0F172A !important;
     }
+
+    .sq-auth-trial-note {
+      font-size: 0.76rem;
+      font-weight: 750;
+      line-height: 1.35;
+      color: #5B21B6;
+      background: #F4EFFE;
+      border: 1.5px solid #DDD6FE;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .sq-guest-locked {
+      opacity: 0.72 !important;
+    }
+
+    [data-theme="dark"] .sq-auth-trial-note {
+      background: #312E81 !important;
+      color: #E0E7FF !important;
+      border-color: rgba(167, 139, 250, 0.35) !important;
+    }

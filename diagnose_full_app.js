@@ -141,7 +141,12 @@ async function diagnoseApp() {
         if (sp) sp.remove();
         const ob = document.getElementById('onboardingOverlay');
         if (ob) ob.classList.remove('active');
+        const am = document.getElementById('sqAuthModal');
+        if (am) am.classList.remove('active');
         localStorage.setItem('speakquest_onboarded', 'true');
+        localStorage.setItem('sq_active_account_id', 'diag_user');
+        localStorage.setItem('sq_accounts_registry', JSON.stringify({ diag_user: { id: 'diag_user', name: 'Diag Learner', handle: 'diag_user', email: 'diag@speakquest.in', progress: {} } }));
+        if (window.SpeakQuestAuthEngine) window.SpeakQuestAuthEngine.syncGuestLocksUI();
         switchScreen('learn');
       `
     });
@@ -153,7 +158,7 @@ async function diagnoseApp() {
       { tabId: 'navItemLearn', targetScreen: 'learnCoursesScreen', label: 'Tab 2: Learn' },
       { tabId: 'navItemPractice', targetScreen: 'practiceSpeakingScreen', label: 'Tab 3: Practice' },
       { tabId: 'navItemProgress', targetScreen: 'myProgressScreen', label: 'Tab 4: Progress' },
-      { tabId: 'navItemMore', targetScreen: 'myProfileScreen', label: 'Tab 5: More' }
+      { tabId: 'navItemMore', targetScreen: 'myProfileScreen', label: 'Tab 5: Profile' }
     ];
 
     for (const t of tabsToTest) {

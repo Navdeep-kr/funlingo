@@ -781,15 +781,18 @@
           modulesList.innerHTML = track.modules.map((mod, idx) => {
             const isDone = !!completedCourseModules[mod.id];
             const isCurrent = !isDone && idx === firstIncompleteIdx;
-            const rowStyle = isCurrent ? 'border-color: #7C3AED; background: #FAF7FF;' : '';
-            const badgeStyle = isCurrent ? 'background: #7C3AED; color: #FFF;' : '';
-            const titleStyle = isCurrent ? 'color: #7C3AED;' : '';
-            const iconHtml = isDone
-              ? '<span class="lesson-status-icon done">✓</span>'
-              : '<span class="lesson-status-icon active">▶</span>';
+            const isGuestLocked = window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(idx);
+            const rowStyle = isCurrent && !isGuestLocked ? 'border-color: #7C3AED; background: #FAF7FF;' : '';
+            const badgeStyle = isCurrent && !isGuestLocked ? 'background: #7C3AED; color: #FFF;' : '';
+            const titleStyle = isCurrent && !isGuestLocked ? 'color: #7C3AED;' : '';
+            const iconHtml = isGuestLocked
+              ? '<span class="lesson-status-icon" title="Sign up free to unlock">🔒</span>'
+              : (isDone
+                ? '<span class="lesson-status-icon done">✓</span>'
+                : '<span class="lesson-status-icon active">▶</span>');
 
             return `
-              <div class="lesson-module-row" data-mod-idx="${idx}" style="${rowStyle}">
+              <div class="lesson-module-row ${isGuestLocked ? 'sq-guest-locked' : ''}" data-mod-idx="${idx}" style="${rowStyle}">
                 <div class="lesson-left-wrap">
                   <span class="lesson-num-badge" style="${badgeStyle}">${idx + 1}</span>
                   <span class="lesson-module-title" style="${titleStyle}">${mod.title}</span>
@@ -801,9 +804,14 @@
 
           modulesList.querySelectorAll('.lesson-module-row').forEach(row => {
             row.onclick = () => {
+              const mIdx = parseInt(row.dataset.modIdx || '0', 10);
+              if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(mIdx)) {
+                window.SpeakQuestAuthEngine.promptUpgrade('Modules 3–4 unlock free when you create an account!');
+                return;
+              }
               if (sounds?.playBubble) sounds.playBubble();
               if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-              currentModuleIndex = parseInt(row.dataset.modIdx || '0', 10);
+              currentModuleIndex = mIdx;
               renderVideoLesson();
               switchScreen('videoLesson');
             };
@@ -1017,6 +1025,10 @@
             const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
             let nextIdx = track.modules.findIndex(m => !completedCourseModules[m.id]);
             if (nextIdx === -1) nextIdx = track.modules.length - 1;
+            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(nextIdx)) {
+              window.SpeakQuestAuthEngine.promptUpgrade('Modules 3–4 unlock free when you create an account!');
+              return;
+            }
             currentModuleIndex = nextIdx;
             renderVideoLesson();
             switchScreen('videoLesson');
@@ -1498,6 +1510,9 @@
       // Sync all `.sq-level-pills`, Games Arena pills, & Profile level label
       function applyGlobalLevel(level, shouldRefresh) {
         if (!['beginner', 'intermediate', 'advanced'].includes(level)) return;
+        if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessLevel(level)) {
+          level = 'beginner';
+        }
         activeLevel = level;
         try { localStorage.setItem('sq_user_level', level); } catch (e) {}
 
@@ -1744,9 +1759,14 @@
         // Bind all shared `.sq-level-btn` switches across Screens 10, 11, 12
         document.querySelectorAll('.sq-level-pills .sq-level-btn').forEach(btn => {
           btn.onclick = () => {
+            const targetLvl = btn.dataset.level;
+            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessLevel(targetLvl)) {
+              window.SpeakQuestAuthEngine.promptUpgrade('Create a free account to unlock Intermediate & Advanced levels!');
+              return;
+            }
             if (sounds && sounds.playPop) sounds.playPop();
             if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-            applyGlobalLevel(btn.dataset.level, true);
+            applyGlobalLevel(targetLvl, true);
           };
         });
 
@@ -2053,8 +2073,13 @@
         };
         document.querySelectorAll('#speakingLevelPills .sq-level-btn').forEach(btn => {
           btn.onclick = () => {
+            const targetLvl = btn.dataset.level;
+            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessLevel(targetLvl)) {
+              window.SpeakQuestAuthEngine.promptUpgrade('Create a free account to unlock Intermediate & Advanced levels!');
+              return;
+            }
             speakingPromptIdx = 0;
-            applyGlobalLevel(btn.dataset.level, true);
+            applyGlobalLevel(targetLvl, true);
             updateSpeakingPrompt();
             if (sounds?.playPop) sounds.playPop();
           };
@@ -2219,7 +2244,16 @@
         const gPrev = document.getElementById('grammarPrevLessonBtn');
         if (gPrev) gPrev.onclick = () => { if (sounds?.playPop) sounds.playPop(); renderGrammarLesson(grammarIdx - 1); };
         const gNext = document.getElementById('grammarNextLessonBtn');
-        if (gNext) gNext.onclick = () => { if (sounds?.playPop) sounds.playPop(); renderGrammarLesson(grammarIdx + 1); };
+        if (gNext) {
+          gNext.onclick = () => {
+            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(grammarIdx + 1)) {
+              window.SpeakQuestAuthEngine.promptUpgrade('Guest preview includes 2 Grammar lessons. Sign up free to unlock all 15!');
+              return;
+            }
+            if (sounds?.playPop) sounds.playPop();
+            renderGrammarLesson(grammarIdx + 1);
+          };
+        }
 
         const gCompleteBtn = document.getElementById('grammarCompleteToggleBtn');
         if (gCompleteBtn) {
@@ -2253,8 +2287,13 @@
         // Screen 12: Real-Life Conversations Controls
         document.querySelectorAll('.scenario-filter-pill').forEach(pill => {
           pill.onclick = () => {
+            const cat = pill.dataset.cat;
+            if (window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.isGuestTrial() && !['travel', 'shopping'].includes(cat)) {
+              window.SpeakQuestAuthEngine.promptUpgrade('Work & Daily scenarios unlock free when you create an account!');
+              return;
+            }
             if (sounds?.playPop) sounds.playPop();
-            renderConversationScenario(pill.dataset.cat);
+            renderConversationScenario(cat);
           };
         });
 
@@ -3526,6 +3565,7 @@
 
         if (typeof triggerConfetti === 'function') triggerConfetti();
         if (window.sounds && sounds.playSuccessChime) sounds.playSuccessChime();
+        if (window.SpeakQuestAuthEngine) window.SpeakQuestAuthEngine.recordGuestGameRound();
 
         if (modal) modal.classList.add('active');
       }
@@ -4061,7 +4101,12 @@
         const levelBtns = document.querySelectorAll('.games-level-btn');
         levelBtns.forEach(btn => {
           btn.onclick = () => {
-            currentLevel = btn.dataset.level;
+            const targetLvl = btn.dataset.level;
+            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessLevel(targetLvl)) {
+              window.SpeakQuestAuthEngine.promptUpgrade('Create a free account to unlock Intermediate & Advanced Games!');
+              return;
+            }
+            currentLevel = targetLvl;
             try { localStorage.setItem('sq_user_level', currentLevel); } catch(e) {}
             syncLevelAndXpDisplay();
             if (window.sounds && sounds.playPop) sounds.playPop();
@@ -4084,6 +4129,10 @@
 
         modeTabs.forEach(tab => {
           tab.onclick = () => {
+            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canPlayGuestGame()) {
+              window.SpeakQuestAuthEngine.promptUpgrade('You completed your 2 free Guest games! Create a free account to keep playing.');
+              return;
+            }
             modeTabs.forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
             currentMode = tab.dataset.mode;
@@ -4106,7 +4155,15 @@
         const blitzRestart = document.getElementById('blitzRestartBtn');
         const blitzNext = document.getElementById('blitzNextRoundBtn');
         if (blitzRestart) blitzRestart.onclick = initWordBlitz;
-        if (blitzNext) blitzNext.onclick = initWordBlitz;
+        if (blitzNext) {
+          blitzNext.onclick = () => {
+            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canPlayGuestGame()) {
+              window.SpeakQuestAuthEngine.promptUpgrade('You completed your 2 free Guest games! Create a free account to keep playing.');
+              return;
+            }
+            initWordBlitz();
+          };
+        }
 
         // Scramble Controls
         const scrambleReset = document.getElementById('scrambleResetBtn');
@@ -4133,6 +4190,10 @@
         if (rewardContinue) {
           rewardContinue.onclick = () => {
             if (modal) modal.classList.remove('active');
+            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canPlayGuestGame()) {
+              window.SpeakQuestAuthEngine.promptUpgrade('You finished your 2 free Guest games! Sign up free to unlock unlimited rounds & keep your XP.');
+              return;
+            }
             if (currentMode === 'blitz') initWordBlitz();
             if (currentMode === 'scramble') initSentenceScramble();
             if (currentMode === 'echo') { voiceCurrentPhraseIndex++; initVoiceEcho(); }

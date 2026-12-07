@@ -116,6 +116,7 @@
     if (window.SpeakQuestProgressEngine) window.SpeakQuestProgressEngine.sync();
     if (window.SpeakQuestReviewAndLeague) window.SpeakQuestReviewAndLeague.refreshUI();
     AuthEngine.refreshProfileUI();
+    if (typeof AuthEngine.syncGuestLocksUI === 'function') AuthEngine.syncGuestLocksUI();
   }
 
   function formatMemberSince(ts) {
@@ -252,6 +253,8 @@
       setJson(REGISTRY_KEY, reg);
       try {
         localStorage.setItem(ACTIVE_ID_KEY, newId);
+        localStorage.removeItem('sq_guest_mode');
+        localStorage.removeItem('sq_guest_games_played');
         localStorage.setItem('funlingo_has_onboarded', 'true');
         localStorage.setItem('sq_onboarding_done', 'true');
       } catch (e) {}
@@ -282,6 +285,8 @@
 
       try {
         localStorage.setItem(ACTIVE_ID_KEY, match.id);
+        localStorage.removeItem('sq_guest_mode');
+        localStorage.removeItem('sq_guest_games_played');
         localStorage.setItem('funlingo_has_onboarded', 'true');
         localStorage.setItem('sq_onboarding_done', 'true');
       } catch (e) {}
@@ -598,6 +603,70 @@
 
       overlay.classList.add('active');
       if (window.sounds?.playBubble) window.sounds.playBubble();
+    },
+
+    // ------------------------------------------------------------------------
+    // GUEST 2-LEVEL TRIAL ENFORCEMENT
+    // ------------------------------------------------------------------------
+    isGuestTrial() {
+      return !this.getActiveAccountId();
+    },
+    canAccessLevel(lvl) {
+      if (!this.isGuestTrial()) return true;
+      return lvl === 'beginner';
+    },
+    canAccessIndex(idx) {
+      if (!this.isGuestTrial()) return true;
+      return idx < 2;
+    },
+    getGuestGamesPlayed() {
+      return parseInt(localStorage.getItem('sq_guest_games_played') || '0', 10) || 0;
+    },
+    canPlayGuestGame() {
+      if (!this.isGuestTrial()) return true;
+      return this.getGuestGamesPlayed() < 2;
+    },
+    recordGuestGameRound() {
+      if (!this.isGuestTrial()) return;
+      const next = this.getGuestGamesPlayed() + 1;
+      try { localStorage.setItem('sq_guest_games_played', String(next)); } catch (e) {}
+    },
+    enterGuestTrial() {
+      try {
+        localStorage.setItem('sq_guest_mode', 'true');
+        if (!this.getActiveAccountId()) {
+          localStorage.setItem('sq_user_level', 'beginner');
+        }
+      } catch (e) {}
+      this.closeAuthModal();
+      this.syncGuestLocksUI();
+      if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
+      if (typeof window.refreshStep3Courses === 'function') window.refreshStep3Courses();
+      if (typeof showToast === 'function') {
+        showToast('Guest Preview: Beginner + 2 modules & 2 games unlocked!', '🎮');
+      }
+    },
+    promptUpgrade(reason) {
+      const note = document.getElementById('authTrialBanner');
+      if (note && reason) {
+        note.innerHTML = `🔒 <strong>${reason}</strong>`;
+      }
+      this.openAuthModal('signup');
+    },
+    syncGuestLocksUI() {
+      const isGuest = this.isGuestTrial();
+      const baseLabels = {
+        beginner: '🌱 Beginner',
+        intermediate: '🚀 Intermediate',
+        advanced: '👑 Advanced'
+      };
+      document.querySelectorAll('.sq-level-btn, .games-level-btn').forEach(btn => {
+        const lvl = btn.dataset.level;
+        if (!lvl || !baseLabels[lvl]) return;
+        const locked = isGuest && lvl !== 'beginner';
+        btn.classList.toggle('sq-guest-locked', locked);
+        btn.textContent = locked ? `${baseLabels[lvl]} 🔒` : baseLabels[lvl];
+      });
     }
   };
   window.SpeakQuestAuthEngine = AuthEngine;
@@ -610,6 +679,12 @@
     }
 
     AuthEngine.refreshProfileUI();
+    AuthEngine.syncGuestLocksUI();
+
+    // First-launch / unauthenticated installer prompt: Sign Up, Log In, or Guest 2-Level Trial
+    if (!AuthEngine.getActiveAccountId() && localStorage.getItem('sq_guest_mode') !== 'true') {
+      AuthEngine.openAuthModal('signup');
+    }
 
     document.querySelectorAll('#sqAuthTabs .sq-auth-tab').forEach(btn => {
       btn.onclick = () => AuthEngine.setAuthTab(btn.dataset.authTab);
@@ -724,11 +799,11 @@
       }
     });
 
-    // Close / Guest dismissal
-    document.getElementById('sqAuthCloseBtn')?.addEventListener('click', () => AuthEngine.closeAuthModal());
-    document.getElementById('sqAuthGuestBtn')?.addEventListener('click', () => AuthEngine.closeAuthModal());
+    // Close / Guest dismissal enters 2-level Guest Trial cleanly
+    document.getElementById('sqAuthCloseBtn')?.addEventListener('click', () => AuthEngine.enterGuestTrial());
+    document.getElementById('sqAuthGuestBtn')?.addEventListener('click', () => AuthEngine.enterGuestTrial());
     document.getElementById('sqAuthModal')?.addEventListener('click', (e) => {
-      if (e.target && e.target.id === 'sqAuthModal') AuthEngine.closeAuthModal();
+      if (e.target && e.target.id === 'sqAuthModal') AuthEngine.enterGuestTrial();
     });
 
     // Onboarding & Profile Auth Triggers
