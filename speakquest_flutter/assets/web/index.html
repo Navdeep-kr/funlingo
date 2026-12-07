@@ -531,6 +531,10 @@
           <span class="action-control-label">Hint</span>
         </div>
       </div>
+
+      <button type="button" class="sq-secondary-cta-pill" id="openRoleplayFromSpeakBtn" style="margin-top: 12px;">
+        <span>💬 Practice Live AI Roleplay</span>
+      </button>
     </section>
 
     <!-- ==========================================================================
@@ -541,7 +545,7 @@
       <div class="engine-header-bar">
         <button class="icon-back-btn" id="vocabBuilderBackBtn" title="Back">‹</button>
         <h2 class="engine-header-title">Build Vocabulary</h2>
-        <div style="width: 40px;"></div>
+        <button type="button" class="sq-next-prompt-chip" id="vocabOpenReviewBtn" title="Smart Weak Words Review">🔁 <span id="vocabReviewBadgeCount">0</span></button>
       </div>
 
       <!-- Fluency Level Selector -->
@@ -733,6 +737,9 @@
       <button class="btn-3d btn-primary" id="practiceConversationBtn" style="width: 100%; padding: 16px; font-size: 1.05rem; font-weight: 900; border-radius: 999px;">
         <span>Practice This Conversation ➔</span>
       </button>
+      <button type="button" class="sq-secondary-cta-pill" id="openRoleplayFromConvBtn" style="margin-top: 10px;">
+        <span>💬 Start Unscripted AI Roleplay</span>
+      </button>
     </section>
 
     <!-- ==========================================================================
@@ -850,6 +857,26 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Adaptive Smart Mistakes Review Card -->
+      <div class="skills-breakdown-card sq-progress-addon-card" id="progressSmartReviewCard">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <h3 class="skills-card-title" style="margin:0;">🔁 Smart Mistakes Review</h3>
+            <p class="sq-addon-sub" id="progressReviewSummaryText">0 weak items queued — practice to lock in fluency</p>
+          </div>
+          <button type="button" class="sq-master-toggle-btn completed" id="progressStartReviewBtn" style="white-space:nowrap;">Review ➔</button>
+        </div>
+      </div>
+
+      <!-- Weekly Spoken League Card -->
+      <div class="skills-breakdown-card sq-progress-addon-card" id="progressWeeklyLeagueCard">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <h3 class="skills-card-title" style="margin:0;">🏆 Weekly Spoken League</h3>
+          <span class="sq-league-tier-pill" id="leagueTierBadge">🥉 Bronze League</span>
+        </div>
+        <div id="leagueStandingsList" class="sq-league-rows"></div>
       </div>
     </section>
 
@@ -1144,6 +1171,13 @@
           <div class="grammar-rush-options" id="grammarRushOptions">
             <!-- Dynamically populated option buttons -->
           </div>
+          <div class="sq-explain-box" id="grammarRushExplainBox" style="display: none;">
+            <div class="sq-explain-header">
+              <span id="grammarExplainBadge">💡 Explain Why</span>
+              <button type="button" class="sq-next-prompt-chip" id="grammarRushNextBtn">Next ➔</button>
+            </div>
+            <p class="sq-explain-text" id="grammarExplainText"></p>
+          </div>
         </div>
       </div>
     </section>
@@ -1180,6 +1214,40 @@
         </div>
         <div class="sq-sheet-body" id="sqSheetBody">
           <!-- Populated dynamically by Step 4 JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE AI CONVERSATION ROLEPLAY TUTOR MODAL -->
+    <div class="sq-sheet-overlay" id="sqRoleplayModal">
+      <div class="sq-sheet-card sq-roleplay-card" role="dialog" aria-modal="true" aria-labelledby="rpModalTitle">
+        <div class="sq-sheet-header">
+          <div>
+            <h3 class="sq-sheet-title" id="rpModalTitle">💬 AI Conversation Coach</h3>
+            <span class="sq-rp-mode-badge" id="rpEngineModeBadge">Offline Smart Coach</span>
+          </div>
+          <button class="sq-sheet-close-btn" id="sqRoleplayCloseBtn" title="Close">✕</button>
+        </div>
+
+        <div class="sq-rp-toolbar">
+          <select id="rpScenarioSelect" class="sq-select-pill" aria-label="Roleplay Topic">
+            <option value="cafe">☕ Café Ordering</option>
+            <option value="airport">✈️ Airport Check-In</option>
+            <option value="interview">💼 Job Interview</option>
+            <option value="directions">🗺️ Street Directions</option>
+            <option value="free">✨ Open Conversation</option>
+          </select>
+          <span class="sq-rp-level-chip" id="rpLevelBadge">Beginner</span>
+        </div>
+
+        <div class="sq-rp-chat-log" id="rpChatLog"></div>
+
+        <div class="sq-rp-tip-strip" id="rpCoachTipStrip" style="display: none;"></div>
+
+        <div class="sq-rp-composer">
+          <button type="button" class="sq-rp-mic-btn" id="rpMicBtn" title="Speak Reply">🎤</button>
+          <input type="text" class="sq-input-field sq-rp-input" id="rpTextInput" placeholder="Speak or type your reply in English..." maxlength="240">
+          <button type="button" class="sq-rp-send-btn" id="rpSendBtn">Send</button>
         </div>
       </div>
     </div>
@@ -3541,6 +3609,7 @@
 
 
 <script src="scripts/sq-engines.js"></script>
+<script src="scripts/sq-ai-coach.js"></script>
 </body>
 
 </html>

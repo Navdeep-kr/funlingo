@@ -1722,6 +1722,9 @@
             checkQuiz.textContent = '✓';
           }
         }
+        if (window.SpeakQuestReviewAndLeague) {
+          window.SpeakQuestReviewAndLeague.refreshUI();
+        }
       }
       window.syncProgressAnalytics = syncProgressAnalytics;
       window.refreshMultiLevelLessons = function() {
@@ -2112,6 +2115,15 @@
                   feedback.className = 'speech-feedback-banner success';
                   feedbackText.innerHTML = `✨ <strong>${evalRes.pct}% Match</strong> (${evalRes.matched}/${evalRes.total} words) • +10 XP<br><small style="display:inline-block;margin-top:4px;">${evalRes.highlightedHtml}</small>`;
                   awardLearningXP(10);
+                  if (evalRes.pct < 80 && window.SpeakQuestReviewEngine) {
+                    window.SpeakQuestReviewEngine.enqueue({
+                      id: 'spk_' + targetText.slice(0, 28).toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+                      type: 'speaking',
+                      title: targetText,
+                      answer: targetText,
+                      explain: `You scored ${evalRes.pct}%. Repeat slowly and emphasize each stressed word to hit 80%+.`
+                    });
+                  }
                   if (sounds?.playLevelUp) sounds.playLevelUp();
                 },
                 onFallback: (reason) => {
@@ -2879,6 +2891,20 @@
               </div>
               <div class="sq-sheet-row">
                 <div>
+                  <p class="sq-sheet-row-title">🔗 Cross-Device Sync Code</p>
+                  <p class="sq-sheet-row-sub">Copy or paste a 1-line code to sync web & Android APK</p>
+                </div>
+                <button class="sq-master-toggle-btn completed" id="settSyncCodeBtn">Sync</button>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🤖 AI Roleplay Key (Optional)</p>
+                  <p class="sq-sheet-row-sub">Works offline free; add OpenAI-compatible key to boost chat</p>
+                </div>
+                <button class="sq-master-toggle-btn" id="settAiKeyBtn">${localStorage.getItem('sq_ai_api_key') ? 'Saved' : 'Set Key'}</button>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
                   <p class="sq-sheet-row-title">🗑️ Reset All Progress</p>
                   <p class="sq-sheet-row-sub">Clear local XP, streaks, bookmarks & notes cleanly</p>
                 </div>
@@ -3002,6 +3028,94 @@
                   document.getElementById('obStepGoal')?.classList.remove('active');
                   document.getElementById('obStepLevel')?.classList.remove('active');
                 }
+              };
+            }
+
+            const syncCodeBtn = document.getElementById('settSyncCodeBtn');
+            if (syncCodeBtn) {
+              syncCodeBtn.onclick = () => {
+                if (sounds?.playPop) sounds.playPop();
+                const currentCode = window.SpeakQuestSyncEngine ? window.SpeakQuestSyncEngine.exportCode() : '';
+                openSqSheet('Cross-Device Sync Code 🔗', `
+                  <div style="margin-bottom:12px;">
+                    <p class="sq-sheet-row-title" style="margin-bottom:4px;">Your Sync Code (Web ↔ Android)</p>
+                    <p class="sq-sheet-row-sub" style="margin-bottom:8px;">Copy this 1-line code and paste it on another device to carry over XP, level, streak & review queue.</p>
+                    <textarea id="sqSyncCodeExportBox" readonly rows="3" style="width:100%; border:1.5px solid #DDD6FE; border-radius:12px; padding:10px; font-size:0.78rem; font-family:monospace; color:#1E1B4B; background:#FAF8FF; resize:none;">${currentCode}</textarea>
+                    <button type="button" class="sq-master-toggle-btn completed" id="sqCopySyncCodeBtn" style="margin-top:8px; width:100%; padding:10px;">📋 Copy Sync Code</button>
+                  </div>
+                  <div style="border-top:1px solid #EFEAFD; padding-top:12px;">
+                    <p class="sq-sheet-row-title" style="margin-bottom:4px;">Restore from Another Device</p>
+                    <textarea id="sqSyncCodeImportBox" placeholder="Paste SQ1:... sync code here" rows="2" style="width:100%; border:1.5px solid #DDD6FE; border-radius:12px; padding:10px; font-size:0.78rem; font-family:monospace; color:#1E1B4B; resize:none;"></textarea>
+                    <button type="button" class="sq-master-toggle-btn" id="sqApplySyncCodeBtn" style="margin-top:8px; width:100%; padding:10px; border-color:#7C3AED; color:#7C3AED;">📥 Apply Sync Code</button>
+                  </div>
+                `);
+                const copyBtn = document.getElementById('sqCopySyncCodeBtn');
+                if (copyBtn) {
+                  copyBtn.onclick = () => {
+                    const box = document.getElementById('sqSyncCodeExportBox');
+                    if (box) {
+                      box.select();
+                      try { navigator.clipboard?.writeText(box.value); } catch (e) {}
+                    }
+                    if (typeof showToast === 'function') showToast('Sync code copied! 📋');
+                  };
+                }
+                const applyBtn = document.getElementById('sqApplySyncCodeBtn');
+                if (applyBtn) {
+                  applyBtn.onclick = () => {
+                    const raw = document.getElementById('sqSyncCodeImportBox')?.value || '';
+                    const res = window.SpeakQuestSyncEngine ? window.SpeakQuestSyncEngine.importCode(raw) : { ok: false, error: 'Sync engine unavailable' };
+                    if (res.ok) {
+                      if (typeof syncProgressAnalytics === 'function') syncProgressAnalytics();
+                      if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+                      closeSqSheet();
+                      if (typeof showToast === 'function') showToast('Progress synced cleanly! ✨');
+                    } else {
+                      if (typeof showToast === 'function') showToast(res.error || 'Invalid sync code', '⚠️');
+                    }
+                  };
+                }
+              };
+            }
+
+            const aiKeyBtn = document.getElementById('settAiKeyBtn');
+            if (aiKeyBtn) {
+              aiKeyBtn.onclick = () => {
+                if (sounds?.playPop) sounds.playPop();
+                const savedKey = localStorage.getItem('sq_ai_api_key') || '';
+                const savedEndpoint = localStorage.getItem('sq_ai_endpoint') || 'https://api.openai.com/v1/chat/completions';
+                const savedModel = localStorage.getItem('sq_ai_model') || 'gpt-4o-mini';
+                openSqSheet('AI Roleplay Key (Optional) 🤖', `
+                  <p class="sq-sheet-row-sub" style="margin-bottom:10px;">SpeakQuest includes an unlimited built-in offline coach. Optionally add your own OpenAI-compatible API key (stored only on this device) for cloud-model roleplay.</p>
+                  <label style="display:block; font-size:0.78rem; font-weight:800; color:#4B5563; margin-bottom:4px;">API Key</label>
+                  <input type="password" id="sqAiKeyInput" value="${savedKey.replace(/"/g, '&quot;')}" placeholder="sk-... (leave blank for offline coach)" style="width:100%; border:1.5px solid #DDD6FE; border-radius:12px; padding:10px; font-size:0.84rem; margin-bottom:10px;">
+                  <label style="display:block; font-size:0.78rem; font-weight:800; color:#4B5563; margin-bottom:4px;">Endpoint URL</label>
+                  <input type="text" id="sqAiEndpointInput" value="${savedEndpoint.replace(/"/g, '&quot;')}" style="width:100%; border:1.5px solid #DDD6FE; border-radius:12px; padding:10px; font-size:0.8rem; margin-bottom:10px;">
+                  <label style="display:block; font-size:0.78rem; font-weight:800; color:#4B5563; margin-bottom:4px;">Model Name</label>
+                  <input type="text" id="sqAiModelInput" value="${savedModel.replace(/"/g, '&quot;')}" style="width:100%; border:1.5px solid #DDD6FE; border-radius:12px; padding:10px; font-size:0.8rem; margin-bottom:12px;">
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" class="sq-master-toggle-btn completed" id="sqSaveAiKeyBtn" style="flex:1; padding:10px;">Save</button>
+                    <button type="button" class="sq-master-toggle-btn" id="sqClearAiKeyBtn" style="padding:10px;">Use Offline</button>
+                  </div>
+                `);
+                document.getElementById('sqSaveAiKeyBtn')?.addEventListener('click', () => {
+                  const k = (document.getElementById('sqAiKeyInput')?.value || '').trim();
+                  const ep = (document.getElementById('sqAiEndpointInput')?.value || '').trim();
+                  const m = (document.getElementById('sqAiModelInput')?.value || '').trim();
+                  try {
+                    if (k) localStorage.setItem('sq_ai_api_key', k);
+                    else localStorage.removeItem('sq_ai_api_key');
+                    if (ep) localStorage.setItem('sq_ai_endpoint', ep);
+                    if (m) localStorage.setItem('sq_ai_model', m);
+                  } catch (e) {}
+                  closeSqSheet();
+                  if (typeof showToast === 'function') showToast(k ? 'Cloud AI key saved locally! 🤖' : 'Using offline AI coach ✨');
+                });
+                document.getElementById('sqClearAiKeyBtn')?.addEventListener('click', () => {
+                  try { localStorage.removeItem('sq_ai_api_key'); } catch (e) {}
+                  closeSqSheet();
+                  if (typeof showToast === 'function') showToast('Switched to built-in offline coach ✨');
+                });
               };
             }
 
@@ -3242,11 +3356,11 @@
             "Thank you very much for your kind help!"
           ],
           grammarQuestions: [
-            { q: "She ___ to school every morning.", options: ["walk", "walks", "walking"], correct: 1 },
-            { q: "___ is the nearest railway station?", options: ["Where", "Who", "Which"], correct: 0 },
-            { q: "I ___ a cup of hot tea, please.", options: ["wants", "would like", "liking"], correct: 1 },
-            { q: "They ___ playing cricket right now.", options: ["is", "are", "am"], correct: 1 },
-            { q: "Good morning! How ___ you today?", options: ["is", "are", "be"], correct: 1 }
+            { q: "She ___ to school every morning.", options: ["walk", "walks", "walking"], correct: 1, explain: "Singular third-person subjects (he, she, it) take -s in the simple present tense: 'She walks'." },
+            { q: "___ is the nearest railway station?", options: ["Where", "Who", "Which"], correct: 0, explain: "'Where' asks about a location or place. 'Who' is for people and 'Which' is for limited choices." },
+            { q: "I ___ a cup of hot tea, please.", options: ["wants", "would like", "liking"], correct: 1, explain: "'Would like' is the polite way to request something. 'I' never takes '-s' ('wants' is wrong)." },
+            { q: "They ___ playing cricket right now.", options: ["is", "are", "am"], correct: 1, explain: "Plural subject 'They' pairs with 'are' in the present continuous tense ('They are playing')." },
+            { q: "Good morning! How ___ you today?", options: ["is", "are", "be"], correct: 1, explain: "'You' always uses the plural verb 'are', whether speaking to one person or a group." }
           ]
         },
         intermediate: {
@@ -3273,11 +3387,11 @@
             "I have finished all my important tasks for today."
           ],
           grammarQuestions: [
-            { q: "She ___ visited Delhi twice this year.", options: ["has", "have", "having"], correct: 0 },
-            { q: "We have been living here ___ five years.", options: ["since", "for", "from"], correct: 1 },
-            { q: "___ you tell me the way to the metro?", options: ["Could", "May", "Have"], correct: 0 },
-            { q: "If it rains tomorrow, we ___ stay indoors.", options: ["will", "would have", "were"], correct: 0 },
-            { q: "I look forward to ___ from you soon.", options: ["hear", "hearing", "heard"], correct: 1 }
+            { q: "She ___ visited Delhi twice this year.", options: ["has", "have", "having"], correct: 0, explain: "Present perfect with singular 'She' requires 'has + past participle' ('She has visited')." },
+            { q: "We have been living here ___ five years.", options: ["since", "for", "from"], correct: 1, explain: "Use 'for' with a duration of time ('five years') and 'since' with a starting point ('2021')." },
+            { q: "___ you tell me the way to the metro?", options: ["Could", "May", "Have"], correct: 0, explain: "'Could you...' is standard for polite requests. 'May you' is not used to ask someone for help." },
+            { q: "If it rains tomorrow, we ___ stay indoors.", options: ["will", "would have", "were"], correct: 0, explain: "First conditional (real future possibility): 'If + present simple, will + base verb'." },
+            { q: "I look forward to ___ from you soon.", options: ["hear", "hearing", "heard"], correct: 1, explain: "Here 'to' is a preposition, so it must be followed by a gerund (-ing verb): 'looking forward to hearing'." }
           ]
         },
         advanced: {
@@ -3303,11 +3417,11 @@
             "She handled the negotiation with extraordinary diplomacy."
           ],
           grammarQuestions: [
-            { q: "Had we known earlier, we ___ acted swiftly.", options: ["would have", "will have", "had"], correct: 0 },
-            { q: "Scarcely had the meeting begun ___ the lights flickered.", options: ["when", "than", "then"], correct: 0 },
-            { q: "The committee reached a unanimous ___ after hours of debate.", options: ["consensus", "contention", "conjecture"], correct: 0 },
-            { q: "Not only ___ articulate, but he was also persuasive.", options: ["he was", "was he", "did he"], correct: 1 },
-            { q: "Her remarks were ___ to the board's strategy.", options: ["pivotal", "trivial", "ambiguous"], correct: 0 }
+            { q: "Had we known earlier, we ___ acted swiftly.", options: ["would have", "will have", "had"], correct: 0, explain: "Inverted third conditional ('Had we known...' = 'If we had known...') pairs with 'would have + past participle'." },
+            { q: "Scarcely had the meeting begun ___ the lights flickered.", options: ["when", "than", "then"], correct: 0, explain: "'Scarcely ... when' and 'Hardly ... when' are fixed correlative pairs ('than' only goes with 'No sooner')." },
+            { q: "The committee reached a unanimous ___ after hours of debate.", options: ["consensus", "contention", "conjecture"], correct: 0, explain: "'Consensus' means general agreement—matching 'unanimous' (everyone in full agreement)." },
+            { q: "Not only ___ articulate, but he was also persuasive.", options: ["he was", "was he", "did he"], correct: 1, explain: "Negative adverbials like 'Not only' at the start of a clause trigger subject-verb inversion: 'was he'." },
+            { q: "Her remarks were ___ to the board's strategy.", options: ["pivotal", "trivial", "ambiguous"], correct: 0, explain: "'Pivotal' means critically important and central to success, fitting formal board strategy." }
           ]
         }
       };
@@ -3487,7 +3601,19 @@
               }
             }, 180);
           } else {
-            // Wrong match
+            // Wrong match — enqueue into Smart Review
+            if (window.SpeakQuestReviewEngine) {
+              const pairObj = (GAMES_DATA[currentLevel]?.wordPairs || []).find(p => p.en === card1.textContent || p.match === card1.textContent || p.en === card2.textContent || p.match === card2.textContent);
+              if (pairObj) {
+                window.SpeakQuestReviewEngine.enqueue({
+                  id: 'blitz_' + currentLevel + '_' + pairObj.id,
+                  type: 'vocab',
+                  title: pairObj.en,
+                  answer: `${pairObj.en} = ${pairObj.match}`,
+                  explain: `'${pairObj.en}' matches with '${pairObj.match}' in ${GAMES_DATA[currentLevel].label}.`
+                });
+              }
+            }
             setTimeout(() => {
               card1.classList.add('wrong');
               card2.classList.add('wrong');
@@ -3683,6 +3809,15 @@
                 const stars = evalRes.pct >= 85 ? '⭐⭐⭐' : (evalRes.pct >= 60 ? '⭐⭐' : '⭐');
                 if (scoreVal) scoreVal.textContent = `${evalRes.pct}% Match! ${stars}`;
                 if (scoreFeedback) scoreFeedback.innerHTML = evalRes.highlightedHtml;
+                if (evalRes.pct < 80 && window.SpeakQuestReviewEngine) {
+                  window.SpeakQuestReviewEngine.enqueue({
+                    id: 've_' + targetPhrase.slice(0, 28).toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+                    type: 'speaking',
+                    title: targetPhrase,
+                    answer: targetPhrase,
+                    explain: `Voice Echo scored ${evalRes.pct}% (${evalRes.matched}/${evalRes.total} words). Practice speaking each word distinctly.`
+                  });
+                }
                 addRewards(45, 5, 'Voice Echo Complete! 🎙️', `Matched ${evalRes.matched} of ${evalRes.total} words (${evalRes.pct}%)!`);
               },
               onFallback: (reason) => {
@@ -3704,7 +3839,22 @@
       // -------------------------------------------------------------
       // 4. GRAMMAR RUSH QUIZ
       // -------------------------------------------------------------
+      let grammarAutoTimer = null;
+
+      function advanceGrammarQuestion() {
+        if (grammarAutoTimer) { clearTimeout(grammarAutoTimer); grammarAutoTimer = null; }
+        grammarLocked = false;
+        grammarQIndex++;
+        const qList = GAMES_DATA[currentLevel].grammarQuestions;
+        if (grammarQIndex >= qList.length) {
+          addRewards(grammarScore + 20, 5, "Grammar Rush Complete! 🔥", `Finished ${qList.length} challenges at ${GAMES_DATA[currentLevel].label} level!`);
+        } else {
+          renderGrammarRushQuestion();
+        }
+      }
+
       function initGrammarRush() {
+        if (grammarAutoTimer) { clearTimeout(grammarAutoTimer); grammarAutoTimer = null; }
         grammarQIndex = 0;
         grammarScore = 0;
         grammarStreak = 0;
@@ -3713,6 +3863,7 @@
       }
 
       function renderGrammarRushQuestion() {
+        if (grammarAutoTimer) { clearTimeout(grammarAutoTimer); grammarAutoTimer = null; }
         const qList = GAMES_DATA[currentLevel].grammarQuestions;
         const qData = qList[grammarQIndex % qList.length];
 
@@ -3722,7 +3873,9 @@
         const levelTag = document.getElementById('grammarRushLevelTag');
         const qTextEl = document.getElementById('grammarRushQuestionText');
         const optsWrap = document.getElementById('grammarRushOptions');
+        const explainBox = document.getElementById('grammarRushExplainBox');
 
+        if (explainBox) explainBox.style.display = 'none';
         if (qNumEl) qNumEl.textContent = `${grammarQIndex + 1} / ${qList.length}`;
         if (streakEl) streakEl.textContent = `Streak: ${grammarStreak}`;
         if (scoreEl) scoreEl.textContent = `${grammarScore} pts`;
@@ -3735,18 +3888,25 @@
             const btn = document.createElement('button');
             btn.className = 'grammar-option-btn';
             btn.innerHTML = `<span>${String.fromCharCode(65 + idx)}. ${optText}</span>`;
-            btn.onclick = () => onGrammarOptionClick(btn, idx, qData.correct);
+            btn.onclick = () => onGrammarOptionClick(btn, idx, qData);
             optsWrap.appendChild(btn);
           });
         }
       }
 
-      function onGrammarOptionClick(btn, selectedIdx, correctIdx) {
+      function onGrammarOptionClick(btn, selectedIdx, qDataOrCorrectIdx) {
         if (grammarLocked) return;
         grammarLocked = true;
 
+        const qList = GAMES_DATA[currentLevel].grammarQuestions;
+        const qData = (typeof qDataOrCorrectIdx === 'object' && qDataOrCorrectIdx)
+          ? qDataOrCorrectIdx
+          : qList[grammarQIndex % qList.length];
+        const correctIdx = typeof qDataOrCorrectIdx === 'number' ? qDataOrCorrectIdx : qData.correct;
+        const isCorrect = selectedIdx === correctIdx;
+
         const allBtns = document.querySelectorAll('#grammarRushOptions .grammar-option-btn');
-        if (selectedIdx === correctIdx) {
+        if (isCorrect) {
           btn.classList.add('correct');
           btn.innerHTML += ' <span>✓</span>';
           grammarStreak++;
@@ -3761,18 +3921,37 @@
           }
           grammarStreak = 0;
           if (window.sounds && sounds.playPop) sounds.playPop();
+          if (window.SpeakQuestReviewEngine && qData) {
+            window.SpeakQuestReviewEngine.enqueue({
+              id: 'gr_' + currentLevel + '_' + grammarQIndex,
+              type: 'grammar',
+              title: qData.q,
+              answer: qData.options[correctIdx] || '',
+              explain: qData.explain || ''
+            });
+          }
         }
 
-        const qList = GAMES_DATA[currentLevel].grammarQuestions;
-        setTimeout(() => {
-          grammarLocked = false;
-          grammarQIndex++;
-          if (grammarQIndex >= qList.length) {
-            addRewards(grammarScore + 20, 5, "Grammar Rush Complete! 🔥", `Finished ${qList.length} challenges at ${GAMES_DATA[currentLevel].label} level!`);
-          } else {
-            renderGrammarRushQuestion();
+        const explainBox = document.getElementById('grammarRushExplainBox');
+        const explainBadge = document.getElementById('grammarExplainBadge');
+        const explainText = document.getElementById('grammarExplainText');
+        const nextBtn = document.getElementById('grammarRushNextBtn');
+        if (explainBox && explainText) {
+          const correctWord = qData?.options?.[correctIdx] || '';
+          explainText.textContent = qData?.explain || `Correct choice: "${correctWord}".`;
+          if (explainBadge) {
+            explainBadge.textContent = isCorrect ? '✨ Correct — Grammar Tip' : '💡 Explain My Answer';
+            explainBadge.style.color = isCorrect ? '#059669' : '#7C3AED';
           }
-        }, 700);
+          explainBox.style.display = 'block';
+        }
+        if (nextBtn) {
+          nextBtn.onclick = advanceGrammarQuestion;
+        }
+
+        if (isCorrect) {
+          grammarAutoTimer = setTimeout(advanceGrammarQuestion, 1300);
+        }
       }
 
       // Sync XP and Fluency Level globally

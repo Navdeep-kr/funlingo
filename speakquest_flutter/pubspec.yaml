@@ -29,6 +29,7 @@ flutter:
     - assets/web/styles/speakquest.css
     - assets/web/scripts/sq-core.js
     - assets/web/scripts/sq-engines.js
+    - assets/web/scripts/sq-ai-coach.js
     - assets/web/icon-192.png
     - assets/web/icon-512.png
     - assets/web/icon-192.svg

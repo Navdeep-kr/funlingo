@@ -3468,6 +3468,12 @@ const DAILY_MOTIVATIONS = [
     // Native Android Back Button / Gesture Handler
     window.handleNativeBack = function() {
       try {
+        const rpModal = document.getElementById('sqRoleplayModal');
+        if (rpModal && rpModal.classList.contains('active')) {
+          rpModal.classList.remove('active');
+          if (window.SpeakQuestSpeechEngine) window.SpeakQuestSpeechEngine.stop();
+          return 'handled';
+        }
         const sheetOverlay = document.getElementById('sqSheetOverlay');
         if (sheetOverlay && sheetOverlay.classList.contains('active')) {
           sheetOverlay.classList.remove('active');

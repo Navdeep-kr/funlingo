@@ -16550,3 +16550,250 @@
     [data-theme="dark"] .onboarding-overlay {
       background: linear-gradient(180deg, #0F172A 0%, #1E1B4B 100%) !important;
     }
+
+    /* ==========================================================================
+       AI ROLEPLAY COACH, EXPLAIN WHY, SMART REVIEW & WEEKLY LEAGUE STYLES
+       ========================================================================== */
+    .sq-secondary-cta-pill {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(124, 58, 237, 0.28);
+      background: #FFFFFF;
+      color: #6D28D9;
+      font-weight: 900;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.08);
+      transition: transform 0.15s ease;
+    }
+
+    .sq-secondary-cta-pill:active {
+      transform: scale(0.98);
+    }
+
+    .sq-explain-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #FAF5FF;
+      border: 1.5px solid rgba(124, 58, 237, 0.25);
+      text-align: left;
+    }
+
+    .sq-explain-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: #6D28D9;
+    }
+
+    .sq-explain-text {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1E1B4B;
+      line-height: 1.4;
+    }
+
+    .sq-progress-addon-card {
+      margin-top: 14px;
+    }
+
+    .sq-addon-sub {
+      margin: 4px 0 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    .sq-league-tier-pill {
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .sq-league-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sq-league-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #1E1B4B;
+    }
+
+    .sq-league-row.me {
+      background: #FAF5FF;
+      border-color: #7C3AED;
+      color: #5B21B6;
+    }
+
+    .sq-roleplay-card {
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sq-rp-mode-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #7C3AED;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .sq-rp-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sq-rp-level-chip {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #EDE9FE;
+      color: #6D28D9;
+      text-transform: capitalize;
+    }
+
+    .sq-rp-chat-log {
+      flex: 1;
+      min-height: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 8px 2px;
+      margin-bottom: 10px;
+    }
+
+    .sq-rp-msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .sq-rp-msg.coach {
+      align-self: flex-start;
+      background: #F5F3FF;
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      color: #1E1B4B;
+      border-bottom-left-radius: 4px;
+    }
+
+    .sq-rp-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+
+    .sq-rp-tip-strip {
+      background: #ECFDF5;
+      border: 1.5px solid #6EE7B7;
+      color: #065F46;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .sq-rp-composer {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sq-rp-mic-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: #EDE9FE;
+      color: #6D28D9;
+      font-size: 1.15rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sq-rp-mic-btn.listening {
+      background: #EF4444;
+      color: #FFFFFF;
+    }
+
+    .sq-rp-input {
+      flex: 1;
+      margin: 0 !important;
+      padding: 10px 12px !important;
+      font-size: 0.86rem !important;
+    }
+
+    .sq-rp-send-btn {
+      border: none;
+      background: #7C3AED;
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 0.84rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .sq-secondary-cta-pill,
+    [data-theme="dark"] .sq-explain-box,
+    [data-theme="dark"] .sq-league-row,
+    [data-theme="dark"] .sq-rp-msg.coach {
+      background: #1E293B !important;
+      color: #F8FAFC !important;
+      border-color: rgba(167, 139, 250, 0.28) !important;
+    }
+
+    [data-theme="dark"] .sq-explain-text,
+    [data-theme="dark"] .sq-addon-sub {
+      color: #E2E8F0 !important;
+    }
+
+    [data-theme="dark"] .sq-league-row.me {
+      background: #312E81 !important;
+      border-color: #A78BFA !important;
+      color: #FFFFFF !important;
+    }
+
+    [data-theme="dark"] .sq-rp-tip-strip {
+      background: #064E3B !important;
+      color: #D1FAE5 !important;
+      border-color: #10B981 !important;
+    }
