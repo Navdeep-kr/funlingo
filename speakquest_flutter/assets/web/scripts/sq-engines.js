@@ -71,13 +71,17 @@
         // Card 1-6, Challenge Banner, and Dock Tabs are wired by wireStep1to3Learning(),
         // wireStep3CoursesAndVideo(), wireScreens13_14_15(), and wireStep4ProfileAndUtilities().
 
-        // Optional Listen & Learn shortcut if present
+        // Card 2: Dedicated Listen & Shadow Audio Comprehension Drill
         const card2 = document.getElementById('cardListenLearn');
         if (card2 && !card2.onclick) {
           card2.onclick = () => {
             if (sounds && sounds.playPop) sounds.playPop();
             if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-            switchScreen('talk');
+            if (typeof window.openListenAndShadowMode === 'function') {
+              window.openListenAndShadowMode();
+            } else {
+              switchScreen('talk');
+            }
           };
         }
 
@@ -1074,6 +1078,55 @@
             switchScreen('practiceSpeaking');
           };
         }
+
+        // Expose Guided Next Module Recommendation & Dedicated Listen & Shadow Mode
+        function findNextUnlockedModule(preferredTrackId) {
+          const lvl = localStorage.getItem('sq_user_level') || 'intermediate';
+          const fallbackId = lvl === 'beginner' ? 'basics' : (lvl === 'advanced' ? 'grammar' : 'conversations');
+          const track = COURSE_TRACKS[preferredTrackId || fallbackId] || COURSE_TRACKS.conversations;
+          let idx = track.modules.findIndex((m, i) => {
+            const unlocked = !window.SpeakQuestAuthEngine || window.SpeakQuestAuthEngine.canAccessIndex(i);
+            return unlocked && !completedCourseModules[m.id];
+          });
+          if (idx === -1) idx = 0;
+          return { track, idx, mod: track.modules[idx] || track.modules[0] };
+        }
+
+        window.getNextCourseRecommendation = function() {
+          const rec = findNextUnlockedModule();
+          return {
+            trackId: rec.track.id,
+            modIdx: rec.idx,
+            title: rec.mod ? rec.mod.title : 'Daily Lesson',
+            done: !!(rec.mod && completedCourseModules[rec.mod.id])
+          };
+        };
+
+        window.openRecommendedCourseModule = function() {
+          const rec = findNextUnlockedModule();
+          currentTrackId = rec.track.id;
+          currentModuleIndex = rec.idx;
+          renderVideoLesson();
+          switchScreen('videoLesson');
+        };
+
+        window.openListenAndShadowMode = function() {
+          const rec = findNextUnlockedModule('conversations');
+          currentTrackId = rec.track.id;
+          currentModuleIndex = rec.idx;
+          renderVideoLesson();
+          videoDialogueRate = 0.8;
+          document.querySelectorAll('#videoSpeedPills .sq-speed-pill').forEach(p => {
+            p.classList.toggle('active', p.dataset.rate === '0.8');
+          });
+          const badgeEl = document.getElementById('videoLessonBadge');
+          if (badgeEl) badgeEl.textContent = '🎧 Listen & Shadow';
+          switchScreen('videoLesson');
+          if (typeof showToast === 'function') {
+            showToast('🎧 Listen & Shadow: tap Play Dialogue and repeat aloud!', '🎧');
+          }
+        };
+        if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
       }
 
       if (document.readyState === 'loading') {
@@ -1605,9 +1658,30 @@
         setTaskState('taskCheckWords', masteredWordsCount >= 5);
         setTaskState('taskCheckQuiz', completedGrammarCount >= 1);
 
+        const doneCount = [
+          totalLessons >= 1,
+          userXp >= 10,
+          masteredWordsCount >= 5,
+          completedGrammarCount >= 1
+        ].filter(Boolean).length;
+        const claimed = localStorage.getItem('sq_challenge_claimed') === 'true';
+
+        const bannerPill = document.getElementById('homeChallengeStatusPill');
+        if (bannerPill) {
+          if (claimed) {
+            bannerPill.textContent = '✓ Claimed!';
+            bannerPill.classList.add('ready');
+          } else if (doneCount === 4) {
+            bannerPill.textContent = '🎁 4/4 Claim +100 XP!';
+            bannerPill.classList.add('ready');
+          } else {
+            bannerPill.textContent = `${doneCount}/4 Tasks`;
+            bannerPill.classList.remove('ready');
+          }
+        }
+
         const claimBtn = document.getElementById('claimChallengeRewardBtn');
         if (claimBtn) {
-          const claimed = localStorage.getItem('sq_challenge_claimed') === 'true';
           claimBtn.disabled = claimed;
           if (claimed) {
             claimBtn.innerHTML = '<span>✓ Reward Claimed (+100 XP, +20 Gems)</span>';
@@ -1631,6 +1705,9 @@
         if (window.SpeakQuestAuthEngine) {
           window.SpeakQuestAuthEngine.persistActiveVault();
           window.SpeakQuestAuthEngine.refreshProfileUI();
+        }
+        if (typeof window.syncHomeGoalAndStreak === 'function') {
+          window.syncHomeGoalAndStreak();
         }
       }
       window.syncProgressAnalytics = syncProgressAnalytics;
@@ -2444,6 +2521,49 @@
           if (goalFillEl) goalFillEl.style.width = `${pct}%`;
           if (goalMetaEl) goalMetaEl.textContent = `Day ${streak} • ${xp.toLocaleString()} XP`;
           if (streakEl) streakEl.textContent = String(streak);
+
+          // Adaptive 1-Tap Next Step Launcher inside Home Goal Card
+          const nextStepBtn = document.getElementById('homeNextStepBtn');
+          const nextStepText = document.getElementById('homeNextStepText');
+          if (nextStepBtn && nextStepText) {
+            const reviewCount = window.SpeakQuestReviewEngine ? window.SpeakQuestReviewEngine.getAll().length : 0;
+            const challengeClaimed = localStorage.getItem('sq_challenge_claimed') === 'true';
+            const allChallengeReady = !challengeClaimed &&
+              document.getElementById('taskCheckLesson')?.classList.contains('checked') &&
+              document.getElementById('taskCheckSpeaking')?.classList.contains('checked') &&
+              document.getElementById('taskCheckWords')?.classList.contains('checked') &&
+              document.getElementById('taskCheckQuiz')?.classList.contains('checked');
+            const dailyGoal = parseInt(localStorage.getItem('sq_daily_xp_goal') || '50', 10);
+            const recLesson = typeof window.getNextCourseRecommendation === 'function' ? window.getNextCourseRecommendation() : null;
+
+            let actionType = 'lesson';
+            if (allChallengeReady) {
+              nextStepText.textContent = '🎁 Fluency Challenge Ready: Claim +100 XP';
+              actionType = 'challenge';
+            } else if (reviewCount > 0) {
+              nextStepText.textContent = `🔁 Review ${reviewCount} Weak Item${reviewCount === 1 ? '' : 's'} (+10 XP each)`;
+              actionType = 'review';
+            } else if (recLesson && !recLesson.done) {
+              nextStepText.textContent = `▶ Continue: ${recLesson.title}`;
+              actionType = 'lesson';
+            } else if (xp < dailyGoal) {
+              nextStepText.textContent = '🎤 Practice Speaking to Hit Daily Goal';
+              actionType = 'speaking';
+            } else {
+              nextStepText.textContent = '⚡ Play Games Arena for Bonus XP';
+              actionType = 'games';
+            }
+
+            nextStepBtn.onclick = () => {
+              if (sounds?.playBubble) sounds.playBubble();
+              if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+              if (actionType === 'challenge') switchScreen('fluencyChallenge');
+              else if (actionType === 'review' && window.SpeakQuestReviewEngine) window.SpeakQuestReviewEngine.openSheet();
+              else if (actionType === 'lesson' && typeof window.openRecommendedCourseModule === 'function') window.openRecommendedCourseModule();
+              else if (actionType === 'speaking') switchScreen('practiceSpeaking');
+              else switchScreen('gamesArena');
+            };
+          }
         }
         window.syncHomeGoalAndStreak = syncHomeGoalAndStreak;
         syncHomeGoalAndStreak();
@@ -3498,6 +3618,17 @@
         if (xpRewardEl) xpRewardEl.textContent = `+${xpGained} XP`;
         if (gemsRewardEl) gemsRewardEl.textContent = `+${gemsGained} Gems`;
 
+        const reviewBtn = document.getElementById('rewardReviewMistakesBtn');
+        if (reviewBtn) {
+          const qCount = window.SpeakQuestReviewEngine ? window.SpeakQuestReviewEngine.getAll().length : 0;
+          if (qCount > 0) {
+            reviewBtn.textContent = `🔁 Review ${qCount} Mistake${qCount === 1 ? '' : 's'} Now (+10 XP)`;
+            reviewBtn.style.display = 'block';
+          } else {
+            reviewBtn.style.display = 'none';
+          }
+        }
+
         if (typeof triggerConfetti === 'function') triggerConfetti();
         if (window.sounds && sounds.playSuccessChime) sounds.playSuccessChime();
         if (window.SpeakQuestAuthEngine) window.SpeakQuestAuthEngine.recordGuestGameRound();
@@ -4118,8 +4249,21 @@
 
         // Reward Modal Buttons
         const rewardContinue = document.getElementById('rewardContinueBtn');
+        const rewardReviewBtn = document.getElementById('rewardReviewMistakesBtn');
         const rewardDash = document.getElementById('rewardDashboardBtn');
         const modal = document.getElementById('gameRewardModal');
+
+        if (rewardReviewBtn) {
+          rewardReviewBtn.onclick = () => {
+            if (modal) modal.classList.remove('active');
+            clearInterval(blitzTimerInterval);
+            if (window.SpeakQuestReviewEngine) {
+              window.SpeakQuestReviewEngine.openSheet();
+            } else {
+              switchScreen('myProgress');
+            }
+          };
+        }
 
         if (rewardContinue) {
           rewardContinue.onclick = () => {

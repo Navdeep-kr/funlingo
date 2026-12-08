@@ -110,24 +110,30 @@
         <img src="assets/speakquest/hero_banner_exact.png" alt="Welcome to SpeakQuest! Learn, Practice and Speak English Confidently!">
       </div>
 
-      <!-- 2. YOUR LEARNING GOAL & DAY STREAK WIDGET (LIVE DYNAMIC CARD) -->
+      <!-- 2. YOUR LEARNING GOAL & DAY STREAK WIDGET (LIVE DYNAMIC CARD + 1-TAP NEXT STEP) -->
       <div class="goal-streak-card sq-live-goal-card" id="speakquestGoalCard" title="Your Learning Goal & Day Streak">
-        <div class="sq-goal-card-left">
-          <div class="sq-goal-icon-badge" aria-hidden="true">🎯</div>
-          <div class="sq-goal-info-col">
-            <div class="sq-goal-eyebrow">Your Learning Goal</div>
-            <div class="sq-goal-title" id="homeGoalTitleText">Speak English confidently</div>
-            <div class="sq-goal-progress-row">
-              <div class="sq-goal-progress-track">
-                <div class="sq-goal-progress-fill" id="homeGoalProgressFill" style="width: 8%;"></div>
+        <div class="sq-goal-card-top">
+          <div class="sq-goal-card-left">
+            <div class="sq-goal-icon-badge" aria-hidden="true">🎯</div>
+            <div class="sq-goal-info-col">
+              <div class="sq-goal-eyebrow">Your Learning Goal</div>
+              <div class="sq-goal-title" id="homeGoalTitleText">Speak English confidently</div>
+              <div class="sq-goal-progress-row">
+                <div class="sq-goal-progress-track">
+                  <div class="sq-goal-progress-fill" id="homeGoalProgressFill" style="width: 8%;"></div>
+                </div>
+                <span class="sq-goal-meta" id="homeGoalMetaText">Day 1 • 0 XP</span>
               </div>
-              <span class="sq-goal-meta" id="homeGoalMetaText">Day 1 • 0 XP</span>
             </div>
           </div>
+          <button type="button" class="sq-streak-live-pill" id="goalStreakPill" title="Open Streak Sanctuary" aria-label="Open Streak Details">
+            <span class="sq-streak-top">🔥 <span id="homeGoalStreakCount">1</span></span>
+            <span class="sq-streak-sub">Day Streak</span>
+          </button>
         </div>
-        <button type="button" class="sq-streak-live-pill" id="goalStreakPill" title="Open Streak Sanctuary" aria-label="Open Streak Details">
-          <span class="sq-streak-top">🔥 <span id="homeGoalStreakCount">1</span></span>
-          <span class="sq-streak-sub">Day Streak</span>
+        <button type="button" class="sq-next-step-btn" id="homeNextStepBtn" title="Resume Your Recommended Next Step">
+          <span id="homeNextStepText">▶ Continue Today's Plan</span>
+          <span aria-hidden="true">➔</span>
         </button>
       </div>
 
@@ -196,6 +202,7 @@
       <!-- 5. ENGLISH FLUENCY CHALLENGE BANNER (EXACT MASTER ARTWORK) -->
       <div class="fluency-challenge-banner" id="fluencyChallengeBanner" title="English Fluency Challenge">
         <img src="assets/speakquest/fluency_challenge_exact.png" alt="English Fluency Challenge - Complete daily tasks and earn rewards!">
+        <span class="sq-challenge-live-pill" id="homeChallengeStatusPill">0/4 Tasks</span>
         <div class="challenge-join-hitbox" id="challengeJoinBtn" title="Join Now"></div>
       </div>
 
@@ -1356,6 +1363,7 @@
         </div>
 
         <button class="reward-action-btn" id="rewardContinueBtn">Continue Playing ➔</button>
+        <button class="reward-secondary-btn sq-reward-review-btn" id="rewardReviewMistakesBtn" style="display:none;">🔁 Review Mistakes Now</button>
         <button class="reward-secondary-btn" id="rewardDashboardBtn">Return to Dashboard</button>
       </div>
     </div>
