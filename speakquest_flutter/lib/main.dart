@@ -167,6 +167,12 @@ class _FunLingoScreenState extends State<FunLingoScreen> {
             } else if (action == 'testReminder') {
               await Permission.notification.request();
               await _nativeChannel.invokeMethod('testReminder');
+            } else if (action == 'saveFile') {
+              await _nativeChannel.invokeMethod('saveFile', {
+                'filename': data['filename']?.toString() ?? 'speakquest-export.dat',
+                'mimeType': data['mimeType']?.toString() ?? 'application/octet-stream',
+                'base64Data': data['base64Data']?.toString() ?? '',
+              });
             }
           } catch (_) {}
         },

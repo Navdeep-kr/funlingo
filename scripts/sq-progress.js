@@ -17,6 +17,15 @@
     { min: 1500, label: '👑 Fluency Master' }
   ];
 
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function getJson(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -302,10 +311,10 @@
       listEl.innerHTML = log.slice(0, 10).map(item => `
         <div class="sq-history-row">
           <div>
-            <p class="sq-history-title">${item.label}</p>
-            <p class="sq-history-time">${formatTimeLabel(item.ts)}</p>
+            <p class="sq-history-title">${escapeHtml(item.label)}</p>
+            <p class="sq-history-time">${escapeHtml(formatTimeLabel(item.ts))}</p>
           </div>
-          <span class="sq-history-xp">+${item.xp} XP</span>
+          <span class="sq-history-xp">+${parseInt(item.xp || 0, 10)} XP</span>
         </div>
       `).join('');
     },
@@ -342,13 +351,15 @@
       const leagueText = document.getElementById('leagueTierBadge')?.textContent || '🥉 Bronze League';
 
       titleEl.textContent = 'Share Progress Card 📤';
+      const safeName = escapeHtml(name);
+      const safeLeague = escapeHtml(leagueText);
       bodyEl.innerHTML = `
         <div id="sqShareCardPreview" style="background:linear-gradient(135deg,#7C3AED 0%,#5B21B6 60%,#312E81 100%); color:#FFF; border-radius:20px; padding:18px; margin-bottom:14px; box-shadow:0 12px 26px rgba(124,58,237,0.28);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <span style="font-size:0.74rem; font-weight:900; letter-spacing:0.6px; text-transform:uppercase; opacity:0.9;">SPEAKQUEST FLUENCY CARD</span>
-            <span style="font-size:0.74rem; font-weight:800; background:rgba(255,255,255,0.18); padding:3px 9px; border-radius:999px;">${leagueText}</span>
+            <span style="font-size:0.74rem; font-weight:800; background:rgba(255,255,255,0.18); padding:3px 9px; border-radius:999px;">${safeLeague}</span>
           </div>
-          <div style="font-size:1.22rem; font-weight:900; margin-bottom:4px;">${name}</div>
+          <div style="font-size:1.22rem; font-weight:900; margin-bottom:4px;">${safeName}</div>
           <div style="font-size:0.84rem; opacity:0.92; margin-bottom:14px;">Overall Fluency Progress: <strong>${stats.overallPct}%</strong></div>
           <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;">
             <div style="background:rgba(255,255,255,0.14); border-radius:12px; padding:8px 4px;">
@@ -415,11 +426,22 @@
             ctx.fillText(b.lbl, b.x + 24, 366);
           });
 
-          const a = document.createElement('a');
-          a.href = canvas.toDataURL('image/png');
-          a.download = 'speakquest-progress-card.png';
-          a.click();
-          if (typeof showToast === 'function') showToast('Progress card downloaded! 🖼️');
+          const dataUrl = canvas.toDataURL('image/png');
+          if (window.SpeakQuestNative) {
+            const b64 = dataUrl.split(',')[1] || '';
+            window.SpeakQuestNative.postMessage(JSON.stringify({
+              action: 'saveFile',
+              filename: 'speakquest-progress-card.png',
+              mimeType: 'image/png',
+              base64Data: b64
+            }));
+          } else {
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = 'speakquest-progress-card.png';
+            a.click();
+          }
+          if (typeof showToast === 'function') showToast('Progress card saved! 🖼️');
         } catch (e) {
           if (typeof showToast === 'function') showToast('Use Copy Summary Text on this device', '📋');
         }

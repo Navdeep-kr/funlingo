@@ -1034,6 +1034,11 @@
         </div>
         <button type="button" class="btn-3d btn-primary" id="profileGateSignUpBtn" style="width:100%; padding:13px; border-radius:999px; font-weight:900;">✨ Create Free Account ➔</button>
         <button type="button" class="sq-ob-auth-btn" id="profileGateLoginBtn" style="width:100%; padding:12px; border-radius:999px; margin-top:8px;">🔑 Log In to Existing Account</button>
+        <div class="sq-guest-gate-links">
+          <button type="button" class="sq-guest-gate-link-btn" id="profileGateSettingsBtn">⚙️ Settings</button>
+          <button type="button" class="sq-guest-gate-link-btn" id="profileGateHelpBtn">❓ Help</button>
+          <button type="button" class="sq-guest-gate-link-btn" id="profileGatePrivacyBtn">🛡️ Privacy Policy</button>
+        </div>
       </div>
 
       <!-- Signed-In Member Profile (Shown ONLY After Sign Up / Log In) -->
@@ -1174,7 +1179,7 @@
         <img src="assets/speakquest/speakquest_logo.png" alt="SpeakQuest">
         <div>
           <div class="sq-profile-brand-title">SpeakQuest</div>
-          <div class="sq-profile-brand-sub">Spoken English Mastery • v1.0</div>
+          <div class="sq-profile-brand-sub">Spoken English Mastery • v1.1.0</div>
         </div>
       </div>
       </div>
@@ -3805,20 +3810,22 @@
         <span id="authSignUpStrengthLabel" class="sq-pass-hint">Use 6+ chars with numbers or symbols</span>
       </div>
       <div class="sq-auth-field">
-        <label for="authSignUpSecQ">Recovery Question (for offline password reset)</label>
-        <select id="authSignUpSecQ" class="sq-select-pill" style="width:100%; padding:10px 12px;">
-          <option value="school">What is the name of your first school?</option>
-          <option value="city">Which city were you born in?</option>
-          <option value="pet">What was your favorite childhood nickname/pet?</option>
-        </select>
-        <input type="text" id="authSignUpSecA" class="sq-input-field" maxlength="40" placeholder="Your secret recovery answer" style="margin-top:6px;" required>
+        <label for="authSignUpSecQ">Recovery Question (offline reset)</label>
+        <div class="sq-auth-row-2">
+          <select id="authSignUpSecQ" class="sq-select-pill" style="width:100%; padding:7px 8px; font-size:0.78rem;">
+            <option value="school">First school name?</option>
+            <option value="city">Birth city?</option>
+            <option value="pet">Childhood nickname?</option>
+          </select>
+          <input type="text" id="authSignUpSecA" class="sq-input-field" maxlength="40" placeholder="Secret answer" required>
+        </div>
       </div>
       <label class="sq-auth-check-row" id="authMigrateGuestWrap">
         <input type="checkbox" id="authMigrateGuestChk" checked>
         <span>Carry over my current Guest XP, streak &amp; lessons</span>
       </label>
       <p class="sq-auth-error" id="authSignUpError" style="display:none;"></p>
-      <button type="submit" class="btn-3d btn-primary" style="width:100%; padding:13px; border-radius:999px; font-weight:900;">Create Free Account ➔</button>
+      <button type="submit" class="btn-3d btn-primary" style="width:100%; padding:11px; border-radius:999px; font-weight:900;">Create Free Account ➔</button>
     </form>
 
     <!-- LOG IN PANEL -->

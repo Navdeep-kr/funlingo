@@ -47,14 +47,17 @@
     <h2>1. Microphone &amp; Speech Recognition</h2>
     <p>When you tap <strong>Tap to Speak</strong> or <strong>Voice Echo</strong>, SpeakQuest requests Microphone permission (<code>RECORD_AUDIO</code>) solely to transcribe and score your pronunciation via your device's Android OS Speech Recognizer or browser Web Speech API. SpeakQuest does not upload, sell, or store your voice recordings on external developer servers.</p>
 
-    <h2>2. Local Progress &amp; Preferences</h2>
-    <p>Your chosen display name, learning goal, XP, streak, bookmarks, study notes, and theme settings are saved locally on your device using browser <code>localStorage</code>. You can export a JSON backup or permanently erase all stored data at any time via <strong>My Profile → Settings → Reset All Progress</strong>.</p>
+    <h2>2. Local Progress, Accounts &amp; Preferences</h2>
+    <p>Your chosen display name, <code>@username</code>, bio, learning goal, XP, streak, bookmarks, study notes, theme settings, and on-device multi-account vaults (with salted password hashes) are saved strictly locally on your device using browser <code>localStorage</code>. You can export a JSON backup, use a portable <code>SQ1:</code> sync code, delete your local account, or permanently erase all stored data at any time via <strong>Profile → Settings → Reset All Progress</strong>.</p>
 
     <h2>3. Practice Reminder Notifications</h2>
     <p>If you enable <strong>Daily Practice Reminders</strong>, Android schedules a local alarm on your device (<code>POST_NOTIFICATIONS</code>) at your chosen time. Notifications are generated entirely on-device without push tracking servers.</p>
 
-    <h2>4. Third-Party Sharing</h2>
-    <p>SpeakQuest does not sell, rent, or share personal information with third parties.</p>
+    <h2>4. Optional Bring-Your-Own AI Key</h2>
+    <p>SpeakQuest's AI Roleplay Coach runs completely offline by default. Only if you optionally enter your own OpenAI-compatible API key inside <strong>Settings → AI Roleplay Key (Optional)</strong>, typed or transcribed roleplay replies are sent directly from your device to your configured AI endpoint. SpeakQuest never sees, logs, or stores your API key on any developer server.</p>
+
+    <h2>5. Third-Party Sharing &amp; Contact</h2>
+    <p>SpeakQuest runs zero ad SDKs and does not sell, rent, or share personal information with third parties. For privacy questions or support, contact <a href="mailto:support@speakquest.app">support@speakquest.app</a>.</p>
   </div>
 </body>
 </html>

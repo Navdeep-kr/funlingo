@@ -68,20 +68,7 @@
 
       // 2. Wire Up All 6 Learning Cards & Hero Banner
       function wireLearningCards() {
-        // Card 1: Daily Lessons
-        const card1 = document.getElementById('cardDailyLessons');
-        if (card1) {
-          card1.addEventListener('click', () => {
-            if (sounds && sounds.playPop) sounds.playPop();
-            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-            if (typeof launchSelectedLesson === 'function') {
-              selectedLessonToStart = '1-1';
-              launchSelectedLesson();
-            } else {
-              switchScreen('practice');
-            }
-          });
-        }
+        // Card 1: Daily Lessons is wired cleanly by wireStep3CoursesAndVideo() (openLearnHub)
 
         // Card 2: Listen & Learn
         const card2 = document.getElementById('cardListenLearn');
@@ -174,25 +161,7 @@
           });
         }
 
-        // Header Avatar & Bell Buttons
-        const headerAvatar = document.getElementById('headerAvatarBtn');
-        if (headerAvatar) {
-          headerAvatar.addEventListener('click', () => {
-            if (sounds && sounds.playPop) sounds.playPop();
-            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-            if (typeof openShop === 'function') openShop('pro');
-          });
-        }
-
-        const headerBell = document.getElementById('headerBellBtn');
-        if (headerBell) {
-          headerBell.addEventListener('click', () => {
-            if (sounds && sounds.playPop) sounds.playPop();
-            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-            if (typeof openStreakModal === 'function') openStreakModal();
-          });
-        }
-
+        // Header Avatar (#headerProfileAvatarBtn) & Notify (#headerNotifyBtn) are wired in wireStep4ProfileAndUtilities()
         // Bottom Dock Nav Items
         const navHome = document.getElementById('navItemHome');
         if (navHome) {
@@ -3210,25 +3179,36 @@
                 });
                 const payload = {
                   appName: 'SpeakQuest',
-                  version: '1.0',
+                  version: '1.1.0',
                   exportedAt: new Date().toISOString(),
                   state: window.appState || {},
                   sqData: extra
                 };
                 const jsonStr = JSON.stringify(payload, null, 2);
+                const fileName = `speakquest-backup-${new Date().toISOString().slice(0, 10)}.json`;
                 try {
                   if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(jsonStr).catch(() => {});
                   }
-                  const blob = new Blob([jsonStr], { type: 'application/json' });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `speakquest-backup-${new Date().toISOString().slice(0, 10)}.json`;
-                  document.body.appendChild(a);
-                  a.click();
-                  document.body.removeChild(a);
-                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                  if (window.SpeakQuestNative) {
+                    const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+                    window.SpeakQuestNative.postMessage(JSON.stringify({
+                      action: 'saveFile',
+                      filename: fileName,
+                      mimeType: 'application/json',
+                      base64Data: b64
+                    }));
+                  } else {
+                    const blob = new Blob([jsonStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                  }
                 } catch (e) {}
                 if (sounds?.playSuccessChime) sounds.playSuccessChime();
                 if (typeof showToast === 'function') showToast('Progress backup exported & copied! 💾');
@@ -3316,14 +3296,20 @@
               </div>
               <div class="sq-sheet-row">
                 <div>
-                  <p class="sq-sheet-row-title">💾 Local Offline Storage</p>
-                  <p class="sq-sheet-row-sub">Your name, XP, streak, bookmarks, and notes stay locally on your phone. Zero ads and zero tracking SDKs.</p>
+                  <p class="sq-sheet-row-title">💾 Local Offline Storage &amp; Sync</p>
+                  <p class="sq-sheet-row-sub">Your profile, account credentials (salted hash), XP, streak, bookmarks, and notes stay locally on your device. Portable SQ1: sync codes only move when you copy them. Zero ads and zero tracking SDKs.</p>
                 </div>
               </div>
               <div class="sq-sheet-row">
                 <div>
-                  <p class="sq-sheet-row-title">🔔 On-Device Reminders</p>
-                  <p class="sq-sheet-row-sub">Daily practice alerts run locally on Android without external push trackers.</p>
+                  <p class="sq-sheet-row-title">🤖 Optional Cloud AI Key</p>
+                  <p class="sq-sheet-row-sub">AI Roleplay runs 100% offline by default. Only if you add your own API key in Settings are roleplay replies sent to your chosen endpoint.</p>
+                </div>
+              </div>
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">🔔 On-Device Reminders &amp; Contact</p>
+                  <p class="sq-sheet-row-sub">Daily practice alerts run locally on Android. Support: support@speakquest.app</p>
                 </div>
               </div>
             `);
@@ -4154,16 +4140,15 @@
         // Blitz Controls
         const blitzRestart = document.getElementById('blitzRestartBtn');
         const blitzNext = document.getElementById('blitzNextRoundBtn');
-        if (blitzRestart) blitzRestart.onclick = initWordBlitz;
-        if (blitzNext) {
-          blitzNext.onclick = () => {
-            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canPlayGuestGame()) {
-              window.SpeakQuestAuthEngine.promptUpgrade('You completed your 2 free Guest games! Create a free account to keep playing.');
-              return;
-            }
-            initWordBlitz();
-          };
-        }
+        const checkGuestGameOrRun = (fn) => {
+          if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canPlayGuestGame()) {
+            window.SpeakQuestAuthEngine.promptUpgrade('You completed your 2 free Guest games! Create a free account to keep playing.');
+            return;
+          }
+          fn();
+        };
+        if (blitzRestart) blitzRestart.onclick = () => checkGuestGameOrRun(initWordBlitz);
+        if (blitzNext) blitzNext.onclick = () => checkGuestGameOrRun(initWordBlitz);
 
         // Scramble Controls
         const scrambleReset = document.getElementById('scrambleResetBtn');
@@ -4179,8 +4164,8 @@
 
         if (voiceListen) voiceListen.onclick = playVoiceTargetAudio;
         if (voiceMic) voiceMic.onclick = toggleVoiceRecognition;
-        if (voiceNext) voiceNext.onclick = () => { voiceCurrentPhraseIndex++; initVoiceEcho(); };
-        if (voiceSkip) voiceSkip.onclick = () => { voiceCurrentPhraseIndex++; initVoiceEcho(); };
+        if (voiceNext) voiceNext.onclick = () => checkGuestGameOrRun(() => { voiceCurrentPhraseIndex++; initVoiceEcho(); });
+        if (voiceSkip) voiceSkip.onclick = () => checkGuestGameOrRun(() => { voiceCurrentPhraseIndex++; initVoiceEcho(); });
 
         // Reward Modal Buttons
         const rewardContinue = document.getElementById('rewardContinueBtn');

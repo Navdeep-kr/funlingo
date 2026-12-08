@@ -1,14 +1,20 @@
 package com.speakquest.app
 
+import android.content.ContentValues
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.util.Base64
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 import java.util.Locale
 
 class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
@@ -76,6 +82,12 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
                 "testReminder" -> {
                     DailyReminderReceiver.showNotification(applicationContext)
                     result.success(true)
+                }
+                "saveFile" -> {
+                    val filename = call.argument<String>("filename") ?: "speakquest-export.dat"
+                    val mimeType = call.argument<String>("mimeType") ?: "application/octet-stream"
+                    val b64 = call.argument<String>("base64Data") ?: ""
+                    result.success(saveToDownloads(filename, mimeType, b64))
                 }
                 else -> result.notImplemented()
             }
@@ -149,6 +161,29 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
             speechRecognizer?.destroy()
         } catch (_: Exception) {}
         speechRecognizer = null
+    }
+
+    private fun saveToDownloads(filename: String, mimeType: String, base64Data: String): Boolean {
+        return try {
+            val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+            val cleanName = filename.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, cleanName)
+                    put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+                contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+            } else {
+                val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+                if (!dir.exists()) dir.mkdirs()
+                File(dir, cleanName).writeBytes(bytes)
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     override fun onDestroy() {

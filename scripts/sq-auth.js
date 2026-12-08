@@ -22,6 +22,15 @@
     pet: 'What was your favorite childhood nickname/pet?'
   };
 
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function getJson(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -255,6 +264,7 @@
         localStorage.setItem(ACTIVE_ID_KEY, newId);
         localStorage.removeItem('sq_guest_mode');
         localStorage.removeItem('sq_guest_games_played');
+        localStorage.removeItem('sq_guest_rp_turns');
         localStorage.setItem('funlingo_has_onboarded', 'true');
         localStorage.setItem('sq_onboarding_done', 'true');
       } catch (e) {}
@@ -287,6 +297,7 @@
         localStorage.setItem(ACTIVE_ID_KEY, match.id);
         localStorage.removeItem('sq_guest_mode');
         localStorage.removeItem('sq_guest_games_played');
+        localStorage.removeItem('sq_guest_rp_turns');
         localStorage.setItem('funlingo_has_onboarded', 'true');
         localStorage.setItem('sq_onboarding_done', 'true');
       } catch (e) {}
@@ -503,12 +514,12 @@
         ${accounts.length === 0 ? `<p class="sq-sheet-row-sub" style="margin-bottom:10px;">No saved accounts on this device yet. Create a free account to isolate and track your personal XP &amp; streak!</p>` : accounts.map(a => `
           <div class="sq-sheet-row" style="${a.id === activeId ? 'border-color:#7C3AED; background:#F4EFFE;' : ''}">
             <div>
-              <p class="sq-sheet-row-title">${a.name} <small style="color:#7C3AED;">@${a.handle}</small></p>
-              <p class="sq-sheet-row-sub">⭐ ${(a.xp || 0).toLocaleString()} XP • ${a.level || 'beginner'}</p>
+              <p class="sq-sheet-row-title">${escapeHtml(a.name)} <small style="color:#7C3AED;">@${escapeHtml(a.handle)}</small></p>
+              <p class="sq-sheet-row-sub">⭐ ${(a.xp || 0).toLocaleString()} XP • ${escapeHtml(a.level || 'beginner')}</p>
             </div>
             ${a.id === activeId
               ? `<span class="sq-acct-status-pill verified">Active</span>`
-              : `<button type="button" class="sq-master-toggle-btn completed" data-switch-acct="${a.id}">Switch</button>`}
+              : `<button type="button" class="sq-master-toggle-btn completed" data-switch-acct="${escapeHtml(a.id)}">Switch</button>`}
           </div>
         `).join('')}
         <div style="display:flex; gap:8px; margin-top:12px;">
@@ -567,8 +578,8 @@
 
       bodyEl.innerHTML = `
         <div class="sq-sheet-row" style="flex-direction:column; align-items:stretch; gap:8px;">
-          <p class="sq-sheet-row-title">Signed in as ${acct.name} (@${acct.handle})</p>
-          <p class="sq-sheet-row-sub">${acct.email}</p>
+          <p class="sq-sheet-row-title">Signed in as ${escapeHtml(acct.name)} (@${escapeHtml(acct.handle)})</p>
+          <p class="sq-sheet-row-sub">${escapeHtml(acct.email)}</p>
         </div>
         <div style="margin:12px 0;">
           <p class="sq-sheet-row-title" style="margin-bottom:6px;">Change Password</p>
@@ -818,6 +829,9 @@
     document.getElementById('profileOpenLoginBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('login'));
     document.getElementById('profileGateSignUpBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('signup'));
     document.getElementById('profileGateLoginBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('login'));
+    document.getElementById('profileGateSettingsBtn')?.addEventListener('click', () => document.getElementById('menuRowSettings')?.click());
+    document.getElementById('profileGateHelpBtn')?.addEventListener('click', () => document.getElementById('menuRowHelp')?.click());
+    document.getElementById('profileGatePrivacyBtn')?.addEventListener('click', () => document.getElementById('menuRowPrivacy')?.click());
     document.getElementById('menuRowSwitchAccount')?.addEventListener('click', () => AuthEngine.openSwitchAccountSheet());
     document.getElementById('menuRowSecurity')?.addEventListener('click', () => AuthEngine.openSecuritySheet());
     document.getElementById('menuRowLogout')?.addEventListener('click', () => {

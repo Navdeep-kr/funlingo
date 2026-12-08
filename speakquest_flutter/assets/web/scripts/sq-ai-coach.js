@@ -5,6 +5,15 @@
 (function initSpeakQuestCoachPack() {
   const REVIEW_KEY = 'sq_review_queue';
 
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function getJson(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -119,15 +128,15 @@
           <div class="sq-sheet-row" style="flex-direction:column; align-items:stretch; gap:8px;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
               <div>
-                <span style="font-size:0.68rem; font-weight:900; text-transform:uppercase; color:#7C3AED;">${item.type} • ${item.mistakes}x missed</span>
-                <p class="sq-sheet-row-title" style="margin-top:2px;">${item.title}</p>
-                <p class="sq-sheet-row-sub" style="margin-top:3px;"><strong>Target:</strong> ${item.answer}</p>
-                <p class="sq-sheet-row-sub" style="margin-top:3px;">💡 ${item.explain}</p>
+                <span style="font-size:0.68rem; font-weight:900; text-transform:uppercase; color:#7C3AED;">${escapeHtml(item.type)} • ${parseInt(item.mistakes || 1, 10)}x missed</span>
+                <p class="sq-sheet-row-title" style="margin-top:2px;">${escapeHtml(item.title)}</p>
+                <p class="sq-sheet-row-sub" style="margin-top:3px;"><strong>Target:</strong> ${escapeHtml(item.answer)}</p>
+                <p class="sq-sheet-row-sub" style="margin-top:3px;">💡 ${escapeHtml(item.explain)}</p>
               </div>
-              <button type="button" class="vocab-mini-icon-btn" data-rev-say="${item.answer.replace(/"/g, '&quot;')}" title="Listen">🔊</button>
+              <button type="button" class="vocab-mini-icon-btn" data-rev-say="${escapeHtml(item.answer)}" title="Listen">🔊</button>
             </div>
             <div style="display:flex; justify-content:flex-end;">
-              <button type="button" class="sq-master-toggle-btn completed" data-rev-done="${item.id}">✓ Got It (+10 XP)</button>
+              <button type="button" class="sq-master-toggle-btn completed" data-rev-done="${escapeHtml(item.id)}">✓ Got It (+10 XP)</button>
             </div>
           </div>
         `).join('');
@@ -185,7 +194,7 @@
 
         listEl.innerHTML = peers.map((p, idx) => `
           <div class="sq-league-row ${p.me ? 'me' : ''}">
-            <span>#${idx + 1} ${p.name}</span>
+            <span>#${idx + 1} ${escapeHtml(p.name)}</span>
             <span>⭐ ${p.xp.toLocaleString()} XP</span>
           </div>
         `).join('');
@@ -384,8 +393,8 @@
       const log = document.getElementById('rpChatLog');
       if (!log) return;
       log.innerHTML = this.messages.map(m => `
-        <div class="sq-rp-msg ${m.role}" ${m.role === 'coach' ? `data-rp-say="${m.text.replace(/"/g, '&quot;')}" title="Tap to listen"` : ''}>
-          ${m.text}
+        <div class="sq-rp-msg ${m.role === 'user' ? 'user' : 'coach'}" ${m.role === 'coach' ? `data-rp-say="${escapeHtml(m.text)}" title="Tap to listen"` : ''}>
+          ${escapeHtml(m.text)}
         </div>
       `).join('');
       log.querySelectorAll('[data-rp-say]').forEach(el => {
@@ -396,6 +405,15 @@
     async handleUserReply(text) {
       const clean = String(text || '').trim();
       if (!clean) return;
+      if (window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.isGuestTrial()) {
+        const used = parseInt(localStorage.getItem('sq_guest_rp_turns') || '0', 10) || 0;
+        if (used >= 2) {
+          this.close();
+          window.SpeakQuestAuthEngine.promptUpgrade('Guest preview includes 2 AI Roleplay replies. Create a free account for unlimited coaching!');
+          return;
+        }
+        try { localStorage.setItem('sq_guest_rp_turns', String(used + 1)); } catch (e) {}
+      }
       this.messages.push({ role: 'user', text: clean });
       this.renderMessages();
       addXpDirect(10);
