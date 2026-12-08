@@ -252,17 +252,23 @@
 
       color: var(--bg-page);
 
-      padding: 10px 20px;
+      padding: 10px 16px;
 
       border-radius: var(--radius-pill);
 
       font-weight: 800;
 
-      font-size: 0.9rem;
+      font-size: 0.86rem;
 
       display: inline-flex;
 
       align-items: center;
+
+      justify-content: center;
+
+      text-align: center;
+
+      line-height: 1.3;
 
       gap: 8px;
 
@@ -280,7 +286,7 @@
 
       box-sizing: border-box;
 
-      white-space: nowrap;
+      white-space: normal;
 
     }
 
@@ -11879,18 +11885,27 @@
       background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
       color: #FFFFFF;
       font-weight: 900;
-      font-size: 0.78rem;
-      padding: 7px 13px;
+      font-size: 0.76rem;
+      padding: 7px 11px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #videoLineCounter {
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 0.74rem;
     }
 
     .sq-speed-pills {
       display: inline-flex;
       gap: 4px;
+      flex-shrink: 0;
     }
 
     .sq-speed-pill {
@@ -11898,8 +11913,8 @@
       background: #F5F3FF;
       color: #5B21B6;
       font-weight: 800;
-      font-size: 0.72rem;
-      padding: 4px 8px;
+      font-size: 0.7rem;
+      padding: 4px 7px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -16490,10 +16505,24 @@
     [data-theme="dark"] .sq-transcript-line,
     [data-theme="dark"] .blitz-card,
     [data-theme="dark"] .grammar-rush-question-card,
+    [data-theme="dark"] .grammar-rush-card,
+    [data-theme="dark"] .scramble-prompt-card,
+    [data-theme="dark"] .scramble-drop-zone,
+    [data-theme="dark"] .scramble-chip,
+    [data-theme="dark"] .grammar-option-btn,
     [data-theme="dark"] .voice-echo-card {
       background: #1E293B !important;
       border-color: rgba(167, 139, 250, 0.22) !important;
       color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .scramble-prompt-text,
+    [data-theme="dark"] .grammar-rush-question {
+      color: #F8FAFC !important;
+    }
+
+    [data-theme="dark"] .ai-chat-history div {
+      color: #1E1B4B !important;
     }
 
     [data-theme="dark"] .sq-goal-title,

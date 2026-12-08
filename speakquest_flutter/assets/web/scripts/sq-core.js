@@ -3474,6 +3474,12 @@ const DAILY_MOTIVATIONS = [
           authModal.classList.remove('active');
           return 'handled';
         }
+        const freeTalkModal = document.getElementById('aiFreeTalkModal');
+        if (freeTalkModal && freeTalkModal.classList.contains('active')) {
+          if (window.aiFreeTalkEngine) window.aiFreeTalkEngine.endCall();
+          freeTalkModal.classList.remove('active');
+          return 'handled';
+        }
         const rpModal = document.getElementById('sqRoleplayModal');
         if (rpModal && rpModal.classList.contains('active')) {
           rpModal.classList.remove('active');

@@ -66,133 +66,42 @@
         });
       }
 
-      // 2. Wire Up All 6 Learning Cards & Hero Banner
+      // 2. Wire Up Utility Home Shortcuts & Hero Banner
       function wireLearningCards() {
-        // Card 1: Daily Lessons is wired cleanly by wireStep3CoursesAndVideo() (openLearnHub)
+        // Card 1-6, Challenge Banner, and Dock Tabs are wired by wireStep1to3Learning(),
+        // wireStep3CoursesAndVideo(), wireScreens13_14_15(), and wireStep4ProfileAndUtilities().
 
-        // Card 2: Listen & Learn
+        // Optional Listen & Learn shortcut if present
         const card2 = document.getElementById('cardListenLearn');
-        if (card2) {
-          card2.addEventListener('click', () => {
+        if (card2 && !card2.onclick) {
+          card2.onclick = () => {
             if (sounds && sounds.playPop) sounds.playPop();
             if (typeof triggerHaptic === 'function') triggerHaptic('tap');
             switchScreen('talk');
-          });
+          };
         }
-
-        // Card 3: Practice Speaking
-        const card3 = document.getElementById('cardPracticeSpeaking');
-        if (card3) {
-          card3.addEventListener('click', () => {
-            if (sounds && sounds.playKaraokeStep) sounds.playKaraokeStep(1);
-            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-            if (typeof launchSelectedLesson === 'function') {
-              selectedLessonToStart = '1-1';
-              launchSelectedLesson();
-            } else {
-              switchScreen('practice');
-            }
-          });
-        }
-
-        // Card 4: Build Vocabulary
-        const card4 = document.getElementById('cardBuildVocab');
-        if (card4) {
-          card4.addEventListener('click', () => {
-            if (sounds && sounds.playPop) sounds.playPop();
-            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-            if (typeof launchSelectedLesson === 'function') {
-              selectedLessonToStart = '1-2';
-              launchSelectedLesson();
-            } else {
-              switchScreen('practice');
-            }
-          });
-        }
-
-        // Card 5: Grammar Made Easy
-        const card5 = document.getElementById('cardGrammarEasy');
-        if (card5) {
-          card5.addEventListener('click', () => {
-            if (sounds && sounds.playPop) sounds.playPop();
-            if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-            if (typeof launchSelectedLesson === 'function') {
-              selectedLessonToStart = '1-3';
-              launchSelectedLesson();
-            } else {
-              switchScreen('practice');
-            }
-          });
-        }
-
-        // Card 6: Real-Life Conversations (AI VOICE CALL SIMULATOR!)
-        const card6 = document.getElementById('cardRealConversations');
-        if (card6) {
-          card6.addEventListener('click', () => {
-            if (sounds && sounds.playBubble) sounds.playBubble();
-            if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
-            if (window.aiFreeTalkEngine) {
-              window.aiFreeTalkEngine.startCall();
-            }
-          });
-        }
-
-        // Fluency Challenge Banner & Hitbox
-        const joinBtn = document.getElementById('challengeJoinBtn');
-        const fluBanner = document.getElementById('fluencyChallengeBanner');
-        const openChallenge = () => {
-          if (sounds && sounds.playFlameIgnite) sounds.playFlameIgnite();
-          if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
-          if (typeof openStreakModal === 'function') openStreakModal();
-        };
-        if (joinBtn) joinBtn.addEventListener('click', openChallenge);
-        if (fluBanner) fluBanner.addEventListener('click', openChallenge);
 
         // Hero Welcome Banner
         const heroBanner = document.getElementById('speakquestHeroBanner');
-        if (heroBanner) {
-          heroBanner.addEventListener('click', () => {
+        if (heroBanner && !heroBanner.onclick) {
+          heroBanner.onclick = () => {
             if (sounds && sounds.playBubble) sounds.playBubble();
             if (typeof triggerHaptic === 'function') triggerHaptic('tap');
             if (typeof speakTutorText === 'function') {
               speakTutorText("Welcome to SpeakQuest! Tap any card to begin your English journey today.", 1.0);
             }
             showToast("🌟 Welcome to SpeakQuest! Learn, practice and speak English confidently!");
-          });
+          };
         }
 
-        // Header Avatar (#headerProfileAvatarBtn) & Notify (#headerNotifyBtn) are wired in wireStep4ProfileAndUtilities()
-        // Bottom Dock Nav Items
+        // Dock Tab 1: Home scroll-to-top
         const navHome = document.getElementById('navItemHome');
-        if (navHome) {
-          navHome.addEventListener('click', () => {
+        if (navHome && !navHome.onclick) {
+          navHome.onclick = () => {
             switchScreen('learn');
             window.scrollTo({ top: 0, behavior: 'smooth' });
-          });
+          };
         }
-
-        const navLearn = document.getElementById('navItemLearn');
-        if (navLearn) {
-          navLearn.addEventListener('click', () => {
-            switchScreen('learn');
-            const mapEl = document.getElementById('learnMapContainer');
-            if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth' });
-          });
-        }
-
-        const navPractice = document.getElementById('navItemPractice');
-        if (navPractice) {
-          navPractice.addEventListener('click', () => {
-            if (typeof launchSelectedLesson === 'function') {
-              selectedLessonToStart = '1-1';
-              launchSelectedLesson();
-            } else {
-              switchScreen('practice');
-            }
-          });
-        }
-
-        // Dock navProgress & navMore are wired cleanly by wireScreens13_14_15() below
       }
 
       // 3. Pro Tab Handler in Shop
@@ -1221,6 +1130,7 @@
         if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
         syncProgressAnalytics();
       }
+      window.awardLearningXP = awardLearningXP;
 
       // 2. Vocabulary Datasets (30 Words: 10 Beginner, 10 Intermediate, 10 Advanced)
       const VOCAB_DECKS = {
@@ -1682,19 +1592,29 @@
         setSkill('skillVocabPct', 'skillVocabFill', vocabPct);
         setSkill('skillGrammarPct', 'skillGrammarFill', grammarPct);
 
-        // Auto-tick Challenge task if user mastered >= 5 words
-        if (masteredWordsCount >= 5) {
-          const checkWords = document.getElementById('taskCheckWords');
-          if (checkWords) {
-            checkWords.className = 'task-check-circle checked';
-            checkWords.textContent = '✓';
-          }
-        }
-        if (completedGrammarCount >= 1) {
-          const checkQuiz = document.getElementById('taskCheckQuiz');
-          if (checkQuiz) {
-            checkQuiz.className = 'task-check-circle checked';
-            checkQuiz.textContent = '✓';
+        // Sync Challenge checklist circles cleanly from real progress
+        const userXp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
+        const setTaskState = (id, done) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.className = done ? 'task-check-circle checked' : 'task-check-circle unchecked';
+          el.textContent = done ? '✓' : '';
+        };
+        setTaskState('taskCheckLesson', totalLessons >= 1);
+        setTaskState('taskCheckSpeaking', userXp >= 10);
+        setTaskState('taskCheckWords', masteredWordsCount >= 5);
+        setTaskState('taskCheckQuiz', completedGrammarCount >= 1);
+
+        const claimBtn = document.getElementById('claimChallengeRewardBtn');
+        if (claimBtn) {
+          const claimed = localStorage.getItem('sq_challenge_claimed') === 'true';
+          claimBtn.disabled = claimed;
+          if (claimed) {
+            claimBtn.innerHTML = '<span>✓ Reward Claimed (+100 XP, +20 Gems)</span>';
+            claimBtn.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
+          } else {
+            claimBtn.innerHTML = '<span>🎁 Claim Challenge Reward (+100 XP, +20 Gems)</span>';
+            claimBtn.style.background = '';
           }
         }
         if (window.SpeakQuestReviewAndLeague) {
@@ -2436,14 +2356,43 @@
           };
         }
 
-        // Screen 14: Claim Reward Button
+        // Screen 14: Claim Reward Button (persistent +100 XP & +20 Gems)
         const claimBtn = document.getElementById('claimChallengeRewardBtn');
         if (claimBtn) {
+          const syncClaimState = () => {
+            const isClaimed = localStorage.getItem('sq_challenge_claimed') === 'true';
+            claimBtn.disabled = isClaimed;
+            if (isClaimed) {
+              claimBtn.innerHTML = '<span>✓ Reward Claimed (+100 XP, +20 Gems)</span>';
+              claimBtn.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
+            } else {
+              claimBtn.innerHTML = '<span>🎁 Claim Challenge Reward (+100 XP, +20 Gems)</span>';
+              claimBtn.style.background = '';
+            }
+          };
+          syncClaimState();
           claimBtn.onclick = function() {
+            if (localStorage.getItem('sq_challenge_claimed') === 'true') {
+              syncClaimState();
+              return;
+            }
+            try {
+              localStorage.setItem('sq_challenge_claimed', 'true');
+              const curGems = parseInt(localStorage.getItem('sq_user_gems') || '10', 10) + 20;
+              localStorage.setItem('sq_user_gems', String(curGems));
+            } catch (e) {}
             if (sounds && sounds.playLevelUp) sounds.playLevelUp();
             if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
-            claimBtn.innerHTML = '<span>🎉 Reward Claimed (+100 XP, +20 Gems)!</span>';
-            claimBtn.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
+            if (typeof window.awardLearningXP === 'function') {
+              window.awardLearningXP(100, '🏆 Challenge Reward Claimed (+100 XP, +20 Gems)!');
+            } else {
+              try {
+                const curXp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10) + 100;
+                localStorage.setItem('sq_user_xp', String(curXp));
+              } catch (e) {}
+              if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+            }
+            syncClaimState();
           };
         }
 
