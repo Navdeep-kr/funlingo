@@ -188,7 +188,7 @@
 
 
     html, body {
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: contain;
       -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -201,7 +201,8 @@
       min-height: 100vh;
       margin: 0;
       padding: 0;
-      overflow-x: hidden;
+      overflow-x: clip;
+      overflow-y: visible;
       width: 100%;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
@@ -322,7 +323,9 @@
 
       box-shadow: 0 10px 40px var(--shadow-ambient);
 
-      overflow-x: hidden;
+      overflow-x: clip;
+
+      overflow-y: visible;
 
       transition: max-width 0.25s ease;
 
@@ -9003,7 +9006,9 @@
 
     html {
 
-      overflow-x: hidden;
+      overflow-x: clip;
+
+      overflow-y: visible;
 
       box-sizing: border-box;
 
@@ -12707,15 +12712,41 @@
       --screen-bottom-clearance: calc(var(--bottom-dock-height) + var(--sab) + 20px);
     }
 
-    html, body {
+    html {
       width: 100% !important;
+      height: auto !important;
       min-height: 100% !important;
       margin: 0 !important;
       padding: 0 !important;
-      overflow-x: hidden !important;
+      overflow-x: clip !important;
+      overflow-y: visible !important;
+      overscroll-behavior-y: contain !important;
+      touch-action: pan-y !important;
       background: #EDE8FC !important;
       -webkit-tap-highlight-color: transparent !important;
       -webkit-font-smoothing: antialiased !important;
+    }
+
+    body {
+      width: 100% !important;
+      height: auto !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      overflow-x: clip !important;
+      overscroll-behavior-y: contain !important;
+      touch-action: pan-y !important;
+      background: #EDE8FC !important;
+      -webkit-tap-highlight-color: transparent !important;
+      -webkit-font-smoothing: antialiased !important;
+    }
+
+    .app-shell {
+      overflow: visible !important;
+      overflow-x: clip !important;
+      height: auto !important;
     }
 
     #app {
@@ -12738,9 +12769,10 @@
       max-width: 100% !important;
       box-sizing: border-box !important;
       padding: 0 16px var(--screen-bottom-clearance) !important;
-      overflow-x: hidden !important;
-      overflow-y: auto !important;
-      -webkit-overflow-scrolling: touch !important;
+      overflow: visible !important;
+      overflow-x: clip !important;
+      height: auto !important;
+      touch-action: pan-y !important;
     }
 
     .speakquest-header-bar {
@@ -15148,17 +15180,36 @@
     /* ==========================================================================
        PURE 15-SCREEN MOBILE VIEWPORT PERFECTION
        ========================================================================== */
-    html, body {
+    html {
       width: 100% !important;
+      height: auto !important;
       min-height: 100% !important;
       margin: 0 !important;
       padding: 0 !important;
       background: #F4EFFE !important;
-      overflow-x: hidden !important;
+      overflow-x: clip !important;
+      overflow-y: visible !important;
+      overscroll-behavior-y: contain !important;
+      touch-action: pan-y !important;
       -webkit-tap-highlight-color: transparent !important;
     }
 
-    /* All 16 Screen Containers */
+    body {
+      width: 100% !important;
+      height: auto !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #F4EFFE !important;
+      overflow: visible !important;
+      overflow-x: clip !important;
+      overscroll-behavior-y: contain !important;
+      touch-action: pan-y !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+
+    /* All 16 Screen Containers — flow naturally inside the single root scroller */
     #learnScreen,
     #learnCoursesScreen,
     #courseDetailScreen,
@@ -15176,9 +15227,10 @@
       margin: 0 auto !important;
       box-sizing: border-box !important;
       padding: max(14px, var(--sat)) 16px var(--screen-bottom-clearance) !important;
-      overflow-x: hidden !important;
-      overflow-y: auto !important;
-      -webkit-overflow-scrolling: touch !important;
+      overflow: visible !important;
+      overflow-x: clip !important;
+      height: auto !important;
+      touch-action: pan-y !important;
       background: linear-gradient(180deg, #F4EFFE 0%, #EDE8FC 100%) !important;
     }
 
@@ -16161,7 +16213,10 @@
     }
 
     .sq-sheet-body {
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
@@ -17620,7 +17675,10 @@
       width: 100%;
       max-width: 410px;
       max-height: 94vh;
+      max-height: 94dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
       background: #FFFFFF;
