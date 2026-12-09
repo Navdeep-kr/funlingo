@@ -479,12 +479,71 @@
         }
       };
 
-      const TOPICS_CATALOG = [
-        { title: 'Travel & Airport', sub: 'Check-in, flights & directions', badge: '✈️ Practical', img: 'assets/speakquest/conv_airport_clean.png', action: () => { switchScreen('realConversations'); } },
-        { title: 'Job Interviews & Work', sub: 'Professional answers & confidence', badge: '💼 Career', img: 'assets/speakquest/track_conv_clean.png', action: () => { currentTrackId = 'grammar'; renderCourseDetail(); switchScreen('courseDetail'); } },
-        { title: 'Fluency Power Words', sub: 'High-impact daily vocabulary', badge: '📖 30 Words', img: 'assets/speakquest/track_vocab_clean.png', action: () => { switchScreen('vocabBuilder'); } },
-        { title: 'Speed Word Puzzles', sub: 'Word Blitz & Sentence Scramble', badge: '🎮 XP Games', img: 'assets/speakquest/hero_banner_exact.png', action: () => { switchScreen('gamesArena'); } }
-      ];
+      const TOPIC_TRACKS = {
+        topic_travel: {
+          id: 'topic_travel',
+          title: 'Airport & Travel Survival',
+          sub: 'Check-in, directions & polite requests',
+          badge: '✈️ 3 Modules • Travel',
+          duration: '45m',
+          heroImg: 'assets/speakquest/conv_airport_clean.png',
+          desc: 'Essential spoken English for airports, trains, directions, and checking timelines clearly.',
+          moduleRefs: [['vocab', 'vb_2'], ['conversations', 'ec_3'], ['basics', 'eb_3']]
+        },
+        topic_work: {
+          id: 'topic_work',
+          title: 'Office & Interviews',
+          sub: 'Meetings, teamwork & polite modals',
+          badge: '💼 3 Modules • Career',
+          duration: '50m',
+          heroImg: 'assets/speakquest/track_conv_clean.png',
+          desc: 'Speak clearly and politely with colleagues, managers, and interviewers.',
+          moduleRefs: [['grammar', 'ge_4'], ['vocab', 'vb_3'], ['conversations', 'ec_2']]
+        },
+        topic_daily: {
+          id: 'topic_daily',
+          title: 'Daily Life & Dining',
+          sub: 'Cafes, small talk & natural idioms',
+          badge: '☕ 3 Modules • Daily',
+          duration: '45m',
+          heroImg: 'assets/speakquest/course_cafe_clean.png',
+          desc: 'Order food smoothly, chat with friends, and sound relaxed in everyday errands.',
+          moduleRefs: [['conversations', 'ec_4'], ['vocab', 'vb_4'], ['basics', 'eb_4']]
+        },
+        topic_confidence: {
+          id: 'topic_confidence',
+          title: 'Confidence & First Impressions',
+          sub: 'Warm greetings, intros & storytelling',
+          badge: '🗣️ 3 Modules • Fluency',
+          duration: '45m',
+          heroImg: 'assets/speakquest/welcome_hero_clean.png',
+          desc: 'Open conversations naturally, introduce yourself cleanly, and describe stories.',
+          moduleRefs: [['basics', 'eb_1'], ['conversations', 'ec_1'], ['grammar', 'ge_2']]
+        }
+      };
+
+      function getAllModulesIndex() {
+        const idx = {};
+        Object.values(COURSE_TRACKS).forEach(t => {
+          t.modules.forEach(m => { idx[`${t.id}:${m.id}`] = m; });
+        });
+        return idx;
+      }
+
+      function getTrackById(id) {
+        if (COURSE_TRACKS[id]) return COURSE_TRACKS[id];
+        const t = TOPIC_TRACKS[id];
+        if (t) {
+          const mMap = getAllModulesIndex();
+          return {
+            ...t,
+            modules: t.moduleRefs.map(([tr, mid]) => mMap[`${tr}:${mid}`]).filter(Boolean)
+          };
+        }
+        return COURSE_TRACKS.conversations;
+      }
+
+      const TOPICS_CATALOG = Object.values(TOPIC_TRACKS);
 
       // Start fresh at 0 completed modules for public first-time users
       let completedCourseModules = getJSON('sq_course_modules_done', null);
@@ -492,12 +551,16 @@
         completedCourseModules = {};
         setJSON('sq_course_modules_done', completedCourseModules);
       }
+      let tracksCompleted = getJSON('sq_tracks_completed', {});
+      let lessonQuizDone = getJSON('sq_lesson_quiz_done', {});
       let courseBookmarks = getJSON('sq_course_bookmarks', {});
       let lessonNotesMap = getJSON('sq_lesson_notes', {});
 
       let currentTrackId = 'conversations';
-      let currentModuleIndex = 2; // Module 3 (Asking Questions) default
+      let currentModuleIndex = 0;
       let currentLearnFilter = 'courses';
+      let currentCoursesSubfilter = 'all';
+      let currentCoursesQuery = '';
       let videoDialogueRate = 1.0;
       let videoDialoguePlaying = false;
       let videoActiveLineIdx = 0;
@@ -542,25 +605,111 @@
         return { done, total, pct };
       }
 
-      // Sync badges on Screen 6 Courses cards + Topics / My Plan views
+      function getCourseTrackCardMeta(track) {
+        const cardMap = {
+          basics: { cardId: 'trackBasicsCard', fillId: 'trackFillBasics', metaId: 'trackMetaBasics', baseMeta: '🌱 Beginner • ⏱ 1h 45m • +100 XP' },
+          conversations: { cardId: 'trackConversationsCard', fillId: 'trackFillConversations', metaId: 'trackMetaConversations', baseMeta: '💬 Practical • ⏱ 2h 30m • +100 XP' },
+          grammar: { cardId: 'trackGrammarCard', fillId: 'trackFillGrammar', metaId: 'trackMetaGrammar', baseMeta: '✍️ Structure • ⏱ 3h 10m • +100 XP' },
+          vocab: { cardId: 'trackVocabCard', fillId: 'trackFillVocab', metaId: 'trackMetaVocab', baseMeta: '📚 Collocations • ⏱ 2h 00m • +100 XP' }
+        };
+        return cardMap[track.id];
+      }
+
+      // Sync Courses Hub: Hero Summary + Search/Filters + Cards + Situational Topics + Goal/Level My Plan
       function renderLearnHub() {
+        const isGuest = !!(window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.isGuestTrial());
+        let overallDone = 0;
+        let overallTotal = 0;
+        let visibleCount = 0;
+        const q = currentCoursesQuery.trim().toLowerCase();
+
         Object.values(COURSE_TRACKS).forEach(track => {
-          const { done, total } = getTrackProgress(track);
+          const { done, total, pct } = getTrackProgress(track);
+          overallDone += done;
+          overallTotal += total;
           const badge = document.getElementById(track.badgeId);
           if (badge) badge.textContent = `📖 ${total} Modules • ${done}/${total} Done`;
+
+          const meta = getCourseTrackCardMeta(track);
+          if (meta) {
+            const fillEl = document.getElementById(meta.fillId);
+            if (fillEl) fillEl.style.width = `${pct}%`;
+            const metaEl = document.getElementById(meta.metaId);
+            if (metaEl) metaEl.textContent = isGuest ? `${meta.baseMeta} • 🔓 2 Free` : meta.baseMeta;
+
+            const cardEl = document.getElementById(meta.cardId);
+            if (cardEl) {
+              const bmBtn = cardEl.querySelector('.sq-card-bm-btn');
+              if (bmBtn) bmBtn.textContent = courseBookmarks[track.id] ? '⭐' : '🔖';
+
+              const hay = `${track.title} ${track.desc} ${track.modules.map(m => m.title).join(' ')}`.toLowerCase();
+              const matchesSearch = !q || hay.includes(q);
+              const matchesSub =
+                currentCoursesSubfilter === 'all' ||
+                (currentCoursesSubfilter === 'in_progress' && done > 0 && done < total) ||
+                (currentCoursesSubfilter === 'saved' && !!courseBookmarks[track.id]) ||
+                (currentCoursesSubfilter === 'done' && done === total);
+              const show = matchesSearch && matchesSub;
+              cardEl.style.display = show ? 'flex' : 'none';
+              if (show) visibleCount++;
+            }
+          }
         });
+
+        // Overall Curriculum Summary + 1-Tap Resume
+        const overallPct = overallTotal ? Math.round((overallDone / overallTotal) * 100) : 0;
+        const bonusTracks = Object.keys(tracksCompleted).filter(k => tracksCompleted[k]).length;
+        const courseXp = overallDone * 25 + bonusTracks * 50;
+        const statEl = document.getElementById('coursesOverallStat');
+        const xpEl = document.getElementById('coursesEarnedXpPill');
+        const barEl = document.getElementById('coursesOverallBarFill');
+        if (statEl) statEl.textContent = `${overallDone} / ${overallTotal} Modules • ${overallPct}%`;
+        if (xpEl) xpEl.textContent = `⭐ ${courseXp} Course XP`;
+        if (barEl) barEl.style.width = `${overallPct}%`;
+
+        const resumeBtn = document.getElementById('coursesQuickResumeBtn');
+        const resumeTxt = document.getElementById('coursesQuickResumeText');
+        if (resumeBtn && resumeTxt) {
+          const rec = typeof window.getNextCourseRecommendation === 'function' ? window.getNextCourseRecommendation() : null;
+          if (rec) {
+            resumeTxt.textContent = rec.done ? `🔁 Review: ${rec.title}` : `▶ Resume: ${rec.title}`;
+            resumeBtn.onclick = () => {
+              if (window.sounds?.playBubble) window.sounds.playBubble();
+              if (typeof window.openRecommendedCourseModule === 'function') window.openRecommendedCourseModule();
+            };
+          }
+        }
 
         const coursesPanel = document.getElementById('learnCoursesListPanel');
         const topicsPanel = document.getElementById('learnTopicsListPanel');
         const planPanel = document.getElementById('learnMyPlanPanel');
+        const toolbar = document.getElementById('coursesToolbar');
 
-        if (coursesPanel) coursesPanel.style.display = currentLearnFilter === 'courses' ? 'flex' : 'none';
+        if (toolbar) toolbar.style.display = currentLearnFilter === 'courses' ? 'flex' : 'none';
+        if (coursesPanel) {
+          coursesPanel.style.display = currentLearnFilter === 'courses' ? 'flex' : 'none';
+          let emptyEl = document.getElementById('coursesEmptySearchNote');
+          if (visibleCount === 0) {
+            if (!emptyEl) {
+              emptyEl = document.createElement('p');
+              emptyEl.id = 'coursesEmptySearchNote';
+              emptyEl.className = 'sq-sheet-row-sub';
+              emptyEl.style.cssText = 'text-align:center; padding:18px 8px;';
+              emptyEl.textContent = 'No courses match that filter yet. Tap "All" or clear your search.';
+              coursesPanel.appendChild(emptyEl);
+            }
+          } else if (emptyEl) {
+            emptyEl.remove();
+          }
+        }
         if (topicsPanel) topicsPanel.style.display = currentLearnFilter === 'topics' ? 'flex' : 'none';
         if (planPanel) planPanel.style.display = currentLearnFilter === 'plan' ? 'flex' : 'none';
 
         if (currentLearnFilter === 'topics' && topicsPanel) {
           topicsPanel.innerHTML = '';
           TOPICS_CATALOG.forEach(tp => {
+            const fullTopic = getTrackById(tp.id);
+            const prog = getTrackProgress(fullTopic);
             const card = document.createElement('div');
             card.className = 'course-track-card';
             card.innerHTML = `
@@ -568,21 +717,38 @@
               <div class="track-info-col">
                 <span class="track-title">${tp.title}</span>
                 <span class="track-sub">${tp.sub}</span>
-                <span class="track-badge">${tp.badge}</span>
+                <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" style="width:${prog.pct}%"></div></div>
+                <span class="track-badge">${tp.badge} • ${prog.done}/${prog.total} Done</span>
               </div>
               <div class="track-chevron-btn">›</div>
             `;
-            card.onclick = () => { if (sounds?.playBubble) sounds.playBubble(); tp.action(); };
+            card.onclick = () => {
+              if (window.sounds?.playBubble) window.sounds.playBubble();
+              currentTrackId = tp.id;
+              renderCourseDetail();
+              switchScreen('courseDetail');
+            };
             topicsPanel.appendChild(card);
           });
         }
 
         if (currentLearnFilter === 'plan' && planPanel) {
           const lvl = localStorage.getItem('sq_user_level') || 'intermediate';
+          const goal = localStorage.getItem('sq_user_goal') || 'speak';
           const lvlLabels = { beginner: 'Beginner 🌱', intermediate: 'Intermediate 🚀', advanced: 'Advanced 👑' };
-          const recommendedTrackId = lvl === 'beginner' ? 'basics' : (lvl === 'advanced' ? 'grammar' : 'conversations');
-          const recTrack = COURSE_TRACKS[recommendedTrackId];
+          const goalTrackMap = {
+            vocab: 'vocab',
+            grammar: 'grammar',
+            work: 'topic_work',
+            studies: 'grammar',
+            speak: lvl === 'beginner' ? 'basics' : 'conversations'
+          };
+          const primaryId = goalTrackMap[goal] || (lvl === 'beginner' ? 'basics' : (lvl === 'advanced' ? 'grammar' : 'conversations'));
+          const recTrack = getTrackById(primaryId);
+          const secondaryId = primaryId === 'conversations' ? 'vocab' : 'conversations';
+          const secTrack = getTrackById(secondaryId);
           const prog = getTrackProgress(recTrack);
+          const secProg = getTrackProgress(secTrack);
 
           const bookmarkedTracks = Object.values(COURSE_TRACKS).filter(t => courseBookmarks[t.id]);
 
@@ -590,14 +756,23 @@
             <div class="plan-focus-banner">
               <span class="plan-focus-badge">✨ PERSONALIZED • ${lvlLabels[lvl] || 'Intermediate 🚀'}</span>
               <h3 class="plan-focus-title">Recommended Focus: ${recTrack.title}</h3>
-              <p class="plan-focus-sub">${prog.done}/${prog.total} modules completed (${prog.pct}%). Finish today's lesson to grow your streak!</p>
+              <p class="plan-focus-sub">${prog.done}/${prog.total} modules completed (${prog.pct}%). Finish 1 module today to earn +25 XP!</p>
             </div>
             <div class="course-track-card" data-open-track="${recTrack.id}">
               <div class="track-thumb-frame"><img src="${recTrack.heroImg}" alt="${recTrack.title}"></div>
               <div class="track-info-col">
-                <span class="track-title">Next: ${recTrack.title}</span>
-                <span class="track-sub">${recTrack.duration} • Guided Video & Speech</span>
-                <span class="track-badge">🚀 Resume Track (${prog.pct}%)</span>
+                <span class="track-title">1. Primary: ${recTrack.title}</span>
+                <span class="track-sub">${recTrack.duration} • Guided Lesson + Quick Check</span>
+                <span class="track-badge">🚀 Resume (${prog.pct}%)</span>
+              </div>
+              <div class="track-chevron-btn">›</div>
+            </div>
+            <div class="course-track-card" data-open-track="${secTrack.id}">
+              <div class="track-thumb-frame"><img src="${secTrack.heroImg}" alt="${secTrack.title}"></div>
+              <div class="track-info-col">
+                <span class="track-title">2. Skill Booster: ${secTrack.title}</span>
+                <span class="track-sub">${secTrack.duration} • Complementary Practice</span>
+                <span class="track-badge">📖 ${secProg.done}/${secProg.total} Done</span>
               </div>
               <div class="track-chevron-btn">›</div>
             </div>
@@ -605,7 +780,7 @@
 
           if (bookmarkedTracks.length > 0) {
             bookmarkedTracks.forEach(bt => {
-              if (bt.id === recTrack.id) return;
+              if (bt.id === recTrack.id || bt.id === secTrack.id) return;
               const bp = getTrackProgress(bt);
               planHtml += `
                 <div class="course-track-card" data-open-track="${bt.id}">
@@ -624,7 +799,7 @@
           planPanel.innerHTML = planHtml;
           planPanel.querySelectorAll('[data-open-track]').forEach(el => {
             el.onclick = () => {
-              if (sounds?.playBubble) sounds.playBubble();
+              if (window.sounds?.playBubble) window.sounds.playBubble();
               currentTrackId = el.dataset.openTrack;
               renderCourseDetail();
               switchScreen('courseDetail');
@@ -635,7 +810,7 @@
 
       // Render Screen 7: Course Detail Overview
       function renderCourseDetail() {
-        const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+        const track = getTrackById(currentTrackId);
         const { done, total, pct } = getTrackProgress(track);
 
         const heroImg = document.getElementById('courseDetailHeroImg');
@@ -644,6 +819,7 @@
         const descEl = document.getElementById('courseDetailDesc');
         const progText = document.getElementById('courseDetailProgText');
         const progFill = document.getElementById('courseDetailProgFill');
+        const bonusPill = document.getElementById('courseDetailBonusPill');
         const bmBtn = document.getElementById('courseBookmarkBtn');
         const modulesList = document.getElementById('courseDetailModulesList');
 
@@ -653,7 +829,19 @@
         if (descEl) descEl.textContent = track.desc;
         if (progText) progText.textContent = `${done} / ${total} Lessons (${pct}%)`;
         if (progFill) progFill.style.width = `${pct}%`;
-        if (bmBtn) bmBtn.textContent = courseBookmarks[track.id] ? '⭐' : '🔖';
+        if (bonusPill) {
+          const hasBonus = !!tracksCompleted[track.id];
+          bonusPill.classList.toggle('done', hasBonus || done === total);
+          bonusPill.textContent = hasBonus
+            ? '✓ +50 Track Mastery Bonus Unlocked!'
+            : (done === total
+              ? '🎁 Track Done! Open final lesson & tap Finish Course (+50 XP)'
+              : `🏆 Complete all ${total} modules for +50 Bonus XP!`);
+        }
+        if (bmBtn) {
+          bmBtn.style.display = COURSE_TRACKS[track.id] ? 'flex' : 'none';
+          bmBtn.textContent = courseBookmarks[track.id] ? '⭐' : '🔖';
+        }
 
         // Determine active/next incomplete module
         let firstIncompleteIdx = track.modules.findIndex(m => !completedCourseModules[m.id]);
@@ -691,7 +879,7 @@
                 window.SpeakQuestAuthEngine.promptUpgrade('Modules 3–4 unlock free when you create an account!');
                 return;
               }
-              if (sounds?.playBubble) sounds.playBubble();
+              if (window.sounds?.playBubble) window.sounds.playBubble();
               if (typeof triggerHaptic === 'function') triggerHaptic('tap');
               currentModuleIndex = mIdx;
               renderVideoLesson();
@@ -701,9 +889,94 @@
         }
       }
 
-      // Render Screen 8: Video & Dialogue Lesson
+      function getModuleQuizQuestions(mod) {
+        const bank = {
+          eb_1: [
+            { q: 'Which phrase sounds warmer in a polite request?', opts: ['"Thank you" + "Please"', '"Give me now"', '"Tell fast"'], ans: 0, exp: 'Pairing Thank you and Please makes everyday English sound immediately welcoming.' },
+            { q: 'What helps greetings sound clearer and friendlier?', opts: ['Speaking in a monotone whisper', 'Smiling subtly while speaking', 'Skipping vowels quickly'], ans: 1, exp: 'Smiling lightly lifts vocal tone and improves listener warmth.' }
+          ],
+          ec_1: [
+            { q: 'Which words carry natural emphasis in "It is great to finally meet you"?', opts: ['"is" and "to"', '"great" and "finally"', '"it" only'], ans: 1, exp: 'Stressing content words like great and finally builds natural enthusiasm.' },
+            { q: 'How can you reply warmly after someone introduces themselves?', opts: ['"Likewise, great to meet you!"', '"No comment."', '"Wait outside."'], ans: 0, exp: '"Likewise" warmly mirrors their greeting.' }
+          ],
+          ge_1: [
+            { q: 'Which tense describes a daily habit ("usually" / "every day")?', opts: ['Present Continuous (-ing)', 'Present Simple', 'Future Perfect'], ans: 1, exp: 'Use Present Simple for routines ("I usually take the train").' },
+            { q: 'Which sentence is correct for right now?', opts: ['"Today I am working from home."', '"Today I working from home."', '"Usually I am take the train."'], ans: 0, exp: 'Use "am/is/are + verb-ing" for temporary actions happening today.' }
+          ]
+        };
+        if (bank[mod.id]) return bank[mod.id];
+        const t0 = (mod.takeaways && mod.takeaways[0]) || mod.title;
+        return [
+          { q: `What is the key focus of "${mod.title}"?`, opts: [t0, 'Avoid speaking full sentences', 'Use slang in formal meetings'], ans: 0, exp: mod.tip },
+          { q: 'Which sentence is the recommended practice line from this lesson?', opts: [mod.practice, 'Never ask follow-up questions.', 'Skip greetings entirely.'], ans: 0, exp: `Practice saying "${mod.practice}" clearly aloud.` }
+        ];
+      }
+
+      function renderInlinePracticePanel(mod) {
+        const phraseEl = document.getElementById('videoPracticeTargetPhrase');
+        const fbEl = document.getElementById('videoPracticeSpeakFeedback');
+        const quizBox = document.getElementById('videoPracticeQuizContainer');
+        const statusEl = document.getElementById('videoPracticeQuizStatus');
+        if (phraseEl) phraseEl.textContent = mod.practice;
+        if (fbEl) fbEl.textContent = '';
+
+        const questions = getModuleQuizQuestions(mod);
+        const answered = {};
+        const syncScore = () => {
+          const count = Object.keys(answered).length;
+          if (statusEl) statusEl.textContent = `${count}/${questions.length} Answered`;
+          if (count === questions.length && !lessonQuizDone[mod.id]) {
+            lessonQuizDone[mod.id] = true;
+            setJSON('sq_lesson_quiz_done', lessonQuizDone);
+            if (typeof window.awardLearningXP === 'function') {
+              window.awardLearningXP(10, `Quiz Check Passed for "${mod.title}" (+10 XP)!`);
+            }
+          }
+        };
+        if (statusEl) statusEl.textContent = lessonQuizDone[mod.id] ? '✓ Passed (+10 XP)' : `0/${questions.length} Answered`;
+
+        if (quizBox) {
+          quizBox.innerHTML = questions.map((item, qIdx) => `
+            <div class="sq-vp-q-block" data-q-idx="${qIdx}">
+              <p class="sq-vp-q-text">${qIdx + 1}. ${item.q}</p>
+              <div class="sq-vp-q-opts">
+                ${item.opts.map((opt, oIdx) => `<button type="button" class="sq-vp-quiz-opt" data-opt-idx="${oIdx}">${opt}</button>`).join('')}
+              </div>
+              <p class="sq-vp-q-explain" style="display:none;"></p>
+            </div>
+          `).join('');
+
+          quizBox.querySelectorAll('.sq-vp-q-block').forEach(block => {
+            const qIdx = parseInt(block.dataset.qIdx || '0', 10);
+            const item = questions[qIdx];
+            const explainEl = block.querySelector('.sq-vp-q-explain');
+            block.querySelectorAll('.sq-vp-quiz-opt').forEach(btn => {
+              btn.onclick = () => {
+                const oIdx = parseInt(btn.dataset.optIdx || '0', 10);
+                const isRight = oIdx === item.ans;
+                block.querySelectorAll('.sq-vp-quiz-opt').forEach((b, i) => {
+                  b.classList.toggle('correct', i === item.ans);
+                  b.classList.toggle('wrong', i === oIdx && !isRight);
+                });
+                if (explainEl) {
+                  explainEl.style.display = 'block';
+                  explainEl.textContent = `${isRight ? '✓ Correct!' : '💡 Tip:'} ${item.exp}`;
+                }
+                if (window.sounds) {
+                  if (isRight && window.sounds.playCorrect) window.sounds.playCorrect();
+                  else if (!isRight && window.sounds.playPop) window.sounds.playPop();
+                }
+                answered[qIdx] = isRight;
+                syncScore();
+              };
+            });
+          });
+        }
+      }
+
+      // Render Screen 8: Video & Dialogue Lesson + Stepper Controls
       function renderVideoLesson() {
-        const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+        const track = getTrackById(currentTrackId);
         const mod = track.modules[currentModuleIndex] || track.modules[0];
         const isDone = !!completedCourseModules[mod.id];
 
@@ -715,6 +988,7 @@
         const tipEl = document.getElementById('videoNotesTipText');
         const notesTextarea = document.getElementById('videoNotesTextarea');
         const notesStatus = document.getElementById('videoNotesSavedStatus');
+        const stepperBtn = document.getElementById('videoStepperNextBtn');
 
         if (badgeEl) badgeEl.textContent = `Lesson ${currentModuleIndex + 1} of ${track.modules.length}`;
         if (titleEl) titleEl.textContent = mod.title;
@@ -727,6 +1001,21 @@
         if (notesTextarea) notesTextarea.value = lessonNotesMap[mod.id] || '';
         if (notesStatus) notesStatus.textContent = lessonNotesMap[mod.id] ? '✓ Saved locally' : '';
 
+        if (stepperBtn) {
+          const nextIdx = currentModuleIndex + 1;
+          const hasNext = nextIdx < track.modules.length;
+          const nextLocked = hasNext && window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(nextIdx);
+          if (!hasNext) {
+            stepperBtn.innerHTML = tracksCompleted[track.id]
+              ? '<span>✓ Track Complete • Back to Syllabus ➔</span>'
+              : '<span>🎉 Finish Track (+50 Bonus XP)</span>';
+          } else if (nextLocked) {
+            stepperBtn.innerHTML = `<span>🔒 Unlock Lesson ${nextIdx + 1} (Free Account)</span>`;
+          } else {
+            stepperBtn.innerHTML = `<span>✓ Complete &amp; Next Lesson (${nextIdx + 1}/${track.modules.length}) ➔</span>`;
+          }
+        }
+
         if (takeawaysList) {
           takeawaysList.innerHTML = mod.takeaways.map(item => `
             <div class="takeaway-item">
@@ -735,6 +1024,8 @@
             </div>
           `).join('');
         }
+
+        renderInlinePracticePanel(mod);
 
         // Render synchronized interactive dialogue transcript
         stopVideoDialoguePlayback();
@@ -789,8 +1080,10 @@
 
         // Default back to Lesson tab whenever opening a module
         const takeawaysPanel = document.getElementById('videoTakeawaysPanel');
+        const practicePanel = document.getElementById('videoLessonPracticePanel');
         const notesPanel = document.getElementById('videoLessonNotesPanel');
         if (takeawaysPanel) takeawaysPanel.style.display = 'block';
+        if (practicePanel) practicePanel.style.display = 'none';
         if (notesPanel) notesPanel.style.display = 'none';
         document.querySelectorAll('.lesson-tab-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.tab === 'lesson');
@@ -798,7 +1091,7 @@
       }
 
       function markCurrentModuleComplete(awardXp = true) {
-        const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+        const track = getTrackById(currentTrackId);
         const mod = track.modules[currentModuleIndex];
         if (!mod) return;
         const wasDone = !!completedCourseModules[mod.id];
@@ -821,6 +1114,11 @@
       };
 
       window.refreshStep3Courses = function() {
+        completedCourseModules = getJSON('sq_course_modules_done', {});
+        tracksCompleted = getJSON('sq_tracks_completed', {});
+        lessonQuizDone = getJSON('sq_lesson_quiz_done', {});
+        courseBookmarks = getJSON('sq_course_bookmarks', {});
+        lessonNotesMap = getJSON('sq_lesson_notes', {});
         renderLearnHub();
         renderCourseDetail();
       };
@@ -899,12 +1197,44 @@
           };
         }
 
+        // Screen 6 Search Input, Status Subfilters & Direct Card Bookmarks
+        const searchInput = document.getElementById('coursesSearchInput');
+        if (searchInput) {
+          searchInput.oninput = () => {
+            currentCoursesQuery = searchInput.value || '';
+            renderLearnHub();
+          };
+        }
+        document.querySelectorAll('#coursesSubFilters .sq-subchip').forEach(chip => {
+          chip.onclick = () => {
+            document.querySelectorAll('#coursesSubFilters .sq-subchip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentCoursesSubfilter = chip.dataset.subfilter || 'all';
+            if (window.sounds?.playPop) window.sounds.playPop();
+            renderLearnHub();
+          };
+        });
+        document.querySelectorAll('.sq-card-bm-btn').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const tid = btn.dataset.bmTrack;
+            if (!tid) return;
+            courseBookmarks[tid] = !courseBookmarks[tid];
+            setJSON('sq_course_bookmarks', courseBookmarks);
+            if (window.sounds?.playBubble) window.sounds.playBubble();
+            renderLearnHub();
+            if (typeof showToast === 'function') {
+              showToast(courseBookmarks[tid] ? 'Saved to My Plan ⭐' : 'Removed from bookmarks', '🔖');
+            }
+          };
+        });
+
         // Continue Lesson ➔ on Screen 7 opens next module in Screen 8
         const continueBtn = document.getElementById('courseContinueLessonBtn');
         if (continueBtn) {
           continueBtn.onclick = () => {
-            if (sounds?.playBubble) sounds.playBubble();
-            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            if (window.sounds?.playBubble) window.sounds.playBubble();
+            const track = getTrackById(currentTrackId);
             let nextIdx = track.modules.findIndex(m => !completedCourseModules[m.id]);
             if (nextIdx === -1) nextIdx = track.modules.length - 1;
             if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(nextIdx)) {
@@ -922,7 +1252,7 @@
         const playSeqBtn = document.getElementById('videoPlaySeqBtn');
 
         function playDialogueFrom(idx) {
-          const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+          const track = getTrackById(currentTrackId);
           const mod = track.modules[currentModuleIndex] || track.modules[0];
           const turns = getDialogueTurns(mod);
           if (!videoDialoguePlaying || idx >= turns.length) {
@@ -989,8 +1319,9 @@
           };
         });
 
-        // Screen 8 Segmented Tabs (Lesson / Practice / Notes)
+        // Screen 8 Segmented Tabs (Lesson / Inline Practice / Notes)
         const takeawaysPanel = document.getElementById('videoTakeawaysPanel');
+        const practicePanel = document.getElementById('videoLessonPracticePanel');
         const notesPanel = document.getElementById('videoLessonNotesPanel');
         const tabLesson = document.getElementById('tabLessonBtn');
         const tabPractice = document.getElementById('tabGoPracticeBtn');
@@ -998,28 +1329,78 @@
 
         if (tabLesson) {
           tabLesson.onclick = () => {
-            if (sounds?.playPop) sounds.playPop();
+            if (window.sounds?.playPop) window.sounds.playPop();
             document.querySelectorAll('.lesson-tab-btn').forEach(b => b.classList.remove('active'));
             tabLesson.classList.add('active');
             if (takeawaysPanel) takeawaysPanel.style.display = 'block';
+            if (practicePanel) practicePanel.style.display = 'none';
             if (notesPanel) notesPanel.style.display = 'none';
           };
         }
 
         if (tabNotes) {
           tabNotes.onclick = () => {
-            if (sounds?.playPop) sounds.playPop();
+            if (window.sounds?.playPop) window.sounds.playPop();
             document.querySelectorAll('.lesson-tab-btn').forEach(b => b.classList.remove('active'));
             tabNotes.classList.add('active');
             if (takeawaysPanel) takeawaysPanel.style.display = 'none';
+            if (practicePanel) practicePanel.style.display = 'none';
             if (notesPanel) notesPanel.style.display = 'block';
           };
         }
 
         if (tabPractice) {
           tabPractice.onclick = () => {
-            if (sounds?.playBubble) sounds.playBubble();
-            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            if (window.sounds?.playPop) window.sounds.playPop();
+            document.querySelectorAll('.lesson-tab-btn').forEach(b => b.classList.remove('active'));
+            tabPractice.classList.add('active');
+            if (takeawaysPanel) takeawaysPanel.style.display = 'none';
+            if (notesPanel) notesPanel.style.display = 'none';
+            if (practicePanel) practicePanel.style.display = 'flex';
+          };
+        }
+
+        // Inline Practice Listen / Mic / Studio Buttons
+        const pListenBtn = document.getElementById('videoPracticeListenBtn');
+        if (pListenBtn) {
+          pListenBtn.onclick = () => {
+            if (window.sounds?.playPop) window.sounds.playPop();
+            const txt = document.getElementById('videoPracticeTargetPhrase')?.textContent || '';
+            if (txt && 'speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(txt);
+              u.lang = 'en-US';
+              u.rate = videoDialogueRate;
+              window.speechSynthesis.speak(u);
+            }
+          };
+        }
+        const pSpeakBtn = document.getElementById('videoPracticeSpeakBtn');
+        if (pSpeakBtn) {
+          pSpeakBtn.onclick = () => {
+            const target = document.getElementById('videoPracticeTargetPhrase')?.textContent || '';
+            const fb = document.getElementById('videoPracticeSpeakFeedback');
+            if (window.SpeakQuestSpeechEngine) {
+              if (fb) fb.textContent = '🎤 Listening... speak clearly!';
+              window.SpeakQuestSpeechEngine.capture(target, {
+                onResult: (res) => {
+                  if (fb) fb.textContent = `✓ Great pronunciation! Heard: "${res.spokenText || target}" (${res.score || 92}% match)`;
+                  if (window.sounds?.playCorrect) window.sounds.playCorrect();
+                },
+                onFallback: () => {
+                  if (fb) fb.textContent = '✓ Practice logged! Tip: Say the sentence twice smoothly aloud.';
+                  if (window.sounds?.playPop) window.sounds.playPop();
+                }
+              });
+            } else if (fb) {
+              fb.textContent = '✓ Practice logged! Say the target phrase clearly aloud.';
+            }
+          };
+        }
+        const pStudioBtn = document.getElementById('videoOpenFullStudioBtn');
+        if (pStudioBtn) {
+          pStudioBtn.onclick = () => {
+            const track = getTrackById(currentTrackId);
             const mod = track.modules[currentModuleIndex] || track.modules[0];
             const prompt = document.getElementById('targetSentenceDisplay');
             if (prompt) prompt.textContent = mod.practice;
@@ -1031,14 +1412,14 @@
         const saveNoteBtn = document.getElementById('videoSaveNotesBtn');
         if (saveNoteBtn) {
           saveNoteBtn.onclick = () => {
-            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            const track = getTrackById(currentTrackId);
             const mod = track.modules[currentModuleIndex];
             const textarea = document.getElementById('videoNotesTextarea');
             const status = document.getElementById('videoNotesSavedStatus');
             if (mod && textarea) {
               lessonNotesMap[mod.id] = textarea.value;
               setJSON('sq_lesson_notes', lessonNotesMap);
-              if (sounds?.playCorrect) sounds.playCorrect();
+              if (window.sounds?.playCorrect) window.sounds.playCorrect();
               if (status) status.textContent = '✓ Saved!';
             }
           };
@@ -1048,30 +1429,68 @@
         const compToggle = document.getElementById('videoCompleteToggleBtn');
         if (compToggle) {
           compToggle.onclick = () => {
-            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            const track = getTrackById(currentTrackId);
             const mod = track.modules[currentModuleIndex];
             if (!mod) return;
             const nextState = !completedCourseModules[mod.id];
             if (nextState) {
               markCurrentModuleComplete(true);
-              if (sounds?.playCorrect) sounds.playCorrect();
+              if (window.sounds?.playCorrect) window.sounds.playCorrect();
             } else {
               completedCourseModules[mod.id] = false;
               setJSON('sq_course_modules_done', completedCourseModules);
-              if (sounds?.playPop) sounds.playPop();
+              if (window.sounds?.playPop) window.sounds.playPop();
               if (typeof window.syncProgressAnalytics === 'function') window.syncProgressAnalytics();
             }
             renderVideoLesson();
           };
         }
 
-        // Screen 8 Next ➔ Button marks module completed & advances to Speaking Practice with lesson phrase
+        // Closed-Loop Primary Stepper CTA (#videoStepperNextBtn): Complete -> Next Module OR Finish Track (+50 Bonus XP)
+        const stepperBtn = document.getElementById('videoStepperNextBtn');
+        if (stepperBtn) {
+          stepperBtn.onclick = () => {
+            stopVideoDialoguePlayback();
+            const track = getTrackById(currentTrackId);
+            const nextIdx = currentModuleIndex + 1;
+            markCurrentModuleComplete(true);
+            if (nextIdx < track.modules.length) {
+              if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(nextIdx)) {
+                window.SpeakQuestAuthEngine.promptUpgrade('Modules 3–4 unlock free when you create an account!');
+                return;
+              }
+              if (window.sounds?.playBubble) window.sounds.playBubble();
+              currentModuleIndex = nextIdx;
+              renderVideoLesson();
+              window.scrollTo(0, 0);
+              if (typeof showToast === 'function') showToast(`Module ${nextIdx + 1}: ${track.modules[nextIdx].title}`, '📖');
+            } else {
+              const allDone = track.modules.every(m => completedCourseModules[m.id]);
+              if (allDone && !tracksCompleted[track.id]) {
+                tracksCompleted[track.id] = true;
+                setJSON('sq_tracks_completed', tracksCompleted);
+                if (typeof window.awardLearningXP === 'function') {
+                  window.awardLearningXP(50, `🏆 Completed ${track.title} (+50 Bonus XP)!`);
+                }
+                if (typeof triggerConfetti === 'function') triggerConfetti();
+                if (window.sounds?.playLevelUp) window.sounds.playLevelUp();
+              } else if (window.sounds?.playBubble) {
+                window.sounds.playBubble();
+              }
+              renderLearnHub();
+              renderCourseDetail();
+              switchScreen('courseDetail');
+            }
+          };
+        }
+
+        // Secondary Studio CTA (#videoLessonNextBtn) preserves direct jump into Practice Speaking Studio
         const nextBtn = document.getElementById('videoLessonNextBtn');
         if (nextBtn) {
           nextBtn.onclick = () => {
-            if (sounds?.playBubble) sounds.playBubble();
+            if (window.sounds?.playBubble) window.sounds.playBubble();
             markCurrentModuleComplete(true);
-            const track = COURSE_TRACKS[currentTrackId] || COURSE_TRACKS.conversations;
+            const track = getTrackById(currentTrackId);
             const mod = track.modules[currentModuleIndex] || track.modules[0];
             const prompt = document.getElementById('targetSentenceDisplay');
             if (prompt) prompt.textContent = mod.practice;

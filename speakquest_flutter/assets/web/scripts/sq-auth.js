@@ -13,7 +13,7 @@
     'sq_user_xp', 'sq_user_gems', 'sq_user_streak', 'sq_last_active_date',
     'sq_xp_history', 'sq_activity_log', 'sq_vocab_mastered', 'sq_vocab_bookmarks',
     'sq_course_bookmarks', 'sq_grammar_completed', 'sq_conv_completed',
-    'sq_course_modules_done', 'sq_review_queue', 'sq_quest2_claimed', 'sq_challenge_claimed', 'sq_progress_acc_state'
+    'sq_course_modules_done', 'sq_tracks_completed', 'sq_lesson_quiz_done', 'sq_review_queue', 'sq_quest2_claimed', 'sq_challenge_claimed', 'sq_progress_acc_state'
   ];
 
   const SEC_QUESTIONS = {

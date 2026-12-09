@@ -221,11 +221,40 @@
         <div style="width: 40px;"></div>
       </div>
 
+      <!-- Top Curriculum Summary & 1-Tap Resume Strip -->
+      <div class="sq-courses-hero-summary" id="coursesHeroSummary">
+        <div class="sq-chs-top">
+          <div>
+            <span class="sq-chs-eyebrow">CURRICULUM PROGRESS</span>
+            <h3 class="sq-chs-stat" id="coursesOverallStat">0 / 16 Modules • 0%</h3>
+          </div>
+          <span class="sq-chs-xp-pill" id="coursesEarnedXpPill">⭐ 0 Course XP</span>
+        </div>
+        <div class="sq-chs-bar-track">
+          <div class="sq-chs-bar-fill" id="coursesOverallBarFill" style="width: 0%;"></div>
+        </div>
+        <button type="button" class="sq-chs-resume-btn" id="coursesQuickResumeBtn">
+          <span id="coursesQuickResumeText">▶ Start: Warm Greetings &amp; Politeness</span>
+          <span aria-hidden="true">➔</span>
+        </button>
+      </div>
+
       <!-- Filter Pills -->
       <div class="learn-filter-pills">
         <button class="learn-filter-pill active" data-filter="courses">Courses</button>
         <button class="learn-filter-pill" data-filter="topics">Topics</button>
         <button class="learn-filter-pill" data-filter="plan">My Plan</button>
+      </div>
+
+      <!-- Search & Quick Status Chips (Shown on Courses Tab) -->
+      <div class="sq-courses-toolbar" id="coursesToolbar">
+        <input type="search" id="coursesSearchInput" class="sq-courses-search" placeholder="🔍 Search courses or lessons..." aria-label="Search courses">
+        <div class="sq-courses-subchips" id="coursesSubFilters">
+          <button type="button" class="sq-subchip active" data-subfilter="all">All</button>
+          <button type="button" class="sq-subchip" data-subfilter="in_progress">In Progress</button>
+          <button type="button" class="sq-subchip" data-subfilter="saved">Saved ⭐</button>
+          <button type="button" class="sq-subchip" data-subfilter="done">Done ✓</button>
+        </div>
       </div>
 
       <!-- Course Tracks List (Courses Tab) -->
@@ -236,8 +265,13 @@
             <img src="assets/speakquest/track_basics_clean.png" alt="English Basics">
           </div>
           <div class="track-info-col">
-            <span class="track-title">English Basics</span>
+            <div class="sq-track-title-row">
+              <span class="track-title">English Basics</span>
+              <button type="button" class="sq-card-bm-btn" data-bm-track="basics" aria-label="Bookmark English Basics">🔖</button>
+            </div>
             <span class="track-sub">Build a strong foundation</span>
+            <span class="sq-track-meta-line" id="trackMetaBasics">🌱 Beginner • ⏱ 1h 45m • +100 XP</span>
+            <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" id="trackFillBasics" style="width: 0%;"></div></div>
             <span class="track-badge" id="trackBadgeBasics">📖 4 Modules • 0/4 Done</span>
           </div>
           <div class="track-chevron-btn">›</div>
@@ -249,9 +283,14 @@
             <img src="assets/speakquest/track_conv_clean.png" alt="Everyday Conversations">
           </div>
           <div class="track-info-col">
-            <span class="track-title">Everyday Conversations</span>
+            <div class="sq-track-title-row">
+              <span class="track-title">Everyday Conversations</span>
+              <button type="button" class="sq-card-bm-btn" data-bm-track="conversations" aria-label="Bookmark Everyday Conversations">🔖</button>
+            </div>
             <span class="track-sub">Speak in real-life situations</span>
-            <span class="track-badge" id="trackBadgeConversations">📖 4 Modules • 2/4 Done</span>
+            <span class="sq-track-meta-line" id="trackMetaConversations">💬 Practical • ⏱ 2h 30m • +100 XP</span>
+            <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" id="trackFillConversations" style="width: 0%;"></div></div>
+            <span class="track-badge" id="trackBadgeConversations">📖 4 Modules • 0/4 Done</span>
           </div>
           <div class="track-chevron-btn">›</div>
         </div>
@@ -262,8 +301,13 @@
             <img src="assets/speakquest/track_grammar_clean.png" alt="Grammar Essentials">
           </div>
           <div class="track-info-col">
-            <span class="track-title">Grammar Essentials</span>
+            <div class="sq-track-title-row">
+              <span class="track-title">Grammar Essentials</span>
+              <button type="button" class="sq-card-bm-btn" data-bm-track="grammar" aria-label="Bookmark Grammar Essentials">🔖</button>
+            </div>
             <span class="track-sub">Learn grammar easily</span>
+            <span class="sq-track-meta-line" id="trackMetaGrammar">✍️ Structure • ⏱ 3h 10m • +100 XP</span>
+            <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" id="trackFillGrammar" style="width: 0%;"></div></div>
             <span class="track-badge" id="trackBadgeGrammar">📖 4 Modules • 0/4 Done</span>
           </div>
           <div class="track-chevron-btn">›</div>
@@ -275,8 +319,13 @@
             <img src="assets/speakquest/track_vocab_clean.png" alt="Vocabulary Builder">
           </div>
           <div class="track-info-col">
-            <span class="track-title">Vocabulary Builder</span>
+            <div class="sq-track-title-row">
+              <span class="track-title">Vocabulary Builder</span>
+              <button type="button" class="sq-card-bm-btn" data-bm-track="vocab" aria-label="Bookmark Vocabulary Builder">🔖</button>
+            </div>
             <span class="track-sub">Master useful words</span>
+            <span class="sq-track-meta-line" id="trackMetaVocab">📚 Collocations • ⏱ 2h 00m • +100 XP</span>
+            <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" id="trackFillVocab" style="width: 0%;"></div></div>
             <span class="track-badge" id="trackBadgeVocab">📖 4 Modules • 0/4 Done</span>
           </div>
           <div class="track-chevron-btn">›</div>
@@ -327,11 +376,12 @@
       <div class="course-progress-card">
         <div class="course-prog-row">
           <span>Your Progress</span>
-          <span id="courseDetailProgText">2 / 4 Lessons (50%)</span>
+          <span id="courseDetailProgText">0 / 4 Lessons (0%)</span>
         </div>
         <div class="course-prog-bar-track">
-          <div class="course-prog-bar-fill" id="courseDetailProgFill" style="width: 50%;"></div>
+          <div class="course-prog-bar-fill" id="courseDetailProgFill" style="width: 0%;"></div>
         </div>
+        <div class="sq-course-bonus-pill" id="courseDetailBonusPill">🏆 Complete all 4 modules for +50 Bonus XP!</div>
       </div>
 
       <!-- Primary Action CTA -->
@@ -439,6 +489,31 @@
         </div>
       </div>
 
+      <!-- Inline Practice & Quick 2-Question Check Panel (Practice Tab inside Closed-Loop Course Stepper) -->
+      <div class="sq-video-practice-panel" id="videoLessonPracticePanel" style="display: none;">
+        <div class="sq-vp-card">
+          <span class="sq-vp-eyebrow">STEP 1 • SAY IT ALOUD</span>
+          <p class="sq-vp-phrase" id="videoPracticeTargetPhrase">Can you tell me the way to the metro station?</p>
+          <div class="sq-vp-actions">
+            <button type="button" class="sq-master-toggle-btn" id="videoPracticeListenBtn">🔊 Listen</button>
+            <button type="button" class="sq-master-toggle-btn completed" id="videoPracticeSpeakBtn">🎤 Say &amp; Check</button>
+          </div>
+          <p class="sq-vp-feedback" id="videoPracticeSpeakFeedback"></p>
+        </div>
+
+        <div class="sq-vp-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="sq-vp-eyebrow">STEP 2 • QUICK COMPREHENSION CHECK</span>
+            <span class="sq-vp-quiz-score" id="videoPracticeQuizStatus">0/2 Answered</span>
+          </div>
+          <div id="videoPracticeQuizContainer"></div>
+        </div>
+
+        <button type="button" class="sq-vp-studio-link" id="videoOpenFullStudioBtn">
+          🎙️ Open Dedicated Speaking Studio ➔
+        </button>
+      </div>
+
       <!-- Personal Lesson Notes Panel (Notes Tab) -->
       <div class="sq-notes-card" id="videoLessonNotesPanel">
         <h3 class="takeaways-title" style="margin-bottom: 4px;">My Study Notes</h3>
@@ -452,10 +527,13 @@
         </div>
       </div>
 
-      <!-- Bottom Next CTA -->
-      <div class="lesson-bottom-tray">
-        <button class="lesson-next-btn" id="videoLessonNextBtn">
-          <span>Next ➔</span>
+      <!-- Closed-Loop Course Stepper Bottom Tray -->
+      <div class="lesson-bottom-tray sq-stepper-tray">
+        <button type="button" class="lesson-next-btn" id="videoStepperNextBtn">
+          <span>Complete &amp; Next Lesson ➔</span>
+        </button>
+        <button type="button" class="sq-stepper-secondary-btn" id="videoLessonNextBtn">
+          <span>🎤 Open Speaking Studio ➔</span>
         </button>
       </div>
     </section>
