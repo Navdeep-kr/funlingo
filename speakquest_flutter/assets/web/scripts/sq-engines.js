@@ -485,6 +485,7 @@
           title: 'Airport & Travel Survival',
           sub: 'Check-in, directions & polite requests',
           badge: '✈️ 3 Modules • Travel',
+          metaLine: '✈️ Travel • ⏱ 45m • +125 XP',
           duration: '45m',
           heroImg: 'assets/speakquest/conv_airport_clean.png',
           desc: 'Essential spoken English for airports, trains, directions, and checking timelines clearly.',
@@ -495,6 +496,7 @@
           title: 'Office & Interviews',
           sub: 'Meetings, teamwork & polite modals',
           badge: '💼 3 Modules • Career',
+          metaLine: '💼 Career • ⏱ 50m • +125 XP',
           duration: '50m',
           heroImg: 'assets/speakquest/track_conv_clean.png',
           desc: 'Speak clearly and politely with colleagues, managers, and interviewers.',
@@ -505,6 +507,7 @@
           title: 'Daily Life & Dining',
           sub: 'Cafes, small talk & natural idioms',
           badge: '☕ 3 Modules • Daily',
+          metaLine: '☕ Daily • ⏱ 45m • +125 XP',
           duration: '45m',
           heroImg: 'assets/speakquest/course_cafe_clean.png',
           desc: 'Order food smoothly, chat with friends, and sound relaxed in everyday errands.',
@@ -515,6 +518,7 @@
           title: 'Confidence & First Impressions',
           sub: 'Warm greetings, intros & storytelling',
           badge: '🗣️ 3 Modules • Fluency',
+          metaLine: '🗣️ Fluency • ⏱ 45m • +125 XP',
           duration: '45m',
           heroImg: 'assets/speakquest/welcome_hero_clean.png',
           desc: 'Open conversations naturally, introduce yourself cleanly, and describe stories.',
@@ -618,10 +622,21 @@
       // Sync Courses Hub: Hero Summary + Search/Filters + Cards + Situational Topics + Goal/Level My Plan
       function renderLearnHub() {
         const isGuest = !!(window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.isGuestTrial());
+        const q = currentCoursesQuery.trim().toLowerCase();
+        const matchesTrackFilter = (track, done, total) => {
+          const hay = `${track.title} ${track.sub || ''} ${track.desc || ''} ${track.modules.map(m => m.title).join(' ')}`.toLowerCase();
+          const matchesSearch = !q || hay.includes(q);
+          const matchesSub =
+            currentCoursesSubfilter === 'all' ||
+            (currentCoursesSubfilter === 'in_progress' && done > 0 && done < total) ||
+            (currentCoursesSubfilter === 'saved' && !!courseBookmarks[track.id]) ||
+            (currentCoursesSubfilter === 'done' && done === total);
+          return matchesSearch && matchesSub;
+        };
+
         let overallDone = 0;
         let overallTotal = 0;
-        let visibleCount = 0;
-        const q = currentCoursesQuery.trim().toLowerCase();
+        let visibleCoursesCount = 0;
 
         Object.values(COURSE_TRACKS).forEach(track => {
           const { done, total, pct } = getTrackProgress(track);
@@ -641,55 +656,139 @@
             if (cardEl) {
               const bmBtn = cardEl.querySelector('.sq-card-bm-btn');
               if (bmBtn) bmBtn.textContent = courseBookmarks[track.id] ? '⭐' : '🔖';
-
-              const hay = `${track.title} ${track.desc} ${track.modules.map(m => m.title).join(' ')}`.toLowerCase();
-              const matchesSearch = !q || hay.includes(q);
-              const matchesSub =
-                currentCoursesSubfilter === 'all' ||
-                (currentCoursesSubfilter === 'in_progress' && done > 0 && done < total) ||
-                (currentCoursesSubfilter === 'saved' && !!courseBookmarks[track.id]) ||
-                (currentCoursesSubfilter === 'done' && done === total);
-              const show = matchesSearch && matchesSub;
+              const show = matchesTrackFilter(track, done, total);
               cardEl.style.display = show ? 'flex' : 'none';
-              if (show) visibleCount++;
+              if (show) visibleCoursesCount++;
             }
           }
         });
 
-        // Overall Curriculum Summary + 1-Tap Resume
-        const overallPct = overallTotal ? Math.round((overallDone / overallTotal) * 100) : 0;
-        const bonusTracks = Object.keys(tracksCompleted).filter(k => tracksCompleted[k]).length;
-        const courseXp = overallDone * 25 + bonusTracks * 50;
+        let topicsDone = 0;
+        let topicsTotal = 0;
+        let visibleTopicsCount = 0;
+        let nextTopicRec = null;
+        const topicsPanel = document.getElementById('learnTopicsListPanel');
+        if (topicsPanel) topicsPanel.innerHTML = '';
+
+        TOPICS_CATALOG.forEach(tp => {
+          const fullTopic = getTrackById(tp.id);
+          const prog = getTrackProgress(fullTopic);
+          topicsDone += prog.done;
+          topicsTotal += prog.total;
+          if (!nextTopicRec) {
+            const mIdx = fullTopic.modules.findIndex((m, i) => {
+              const unlocked = !window.SpeakQuestAuthEngine || window.SpeakQuestAuthEngine.canAccessIndex(i);
+              return unlocked && !completedCourseModules[m.id];
+            });
+            if (mIdx !== -1) nextTopicRec = { trackId: tp.id, modIdx: mIdx, title: fullTopic.modules[mIdx].title, done: false };
+          }
+          if (topicsPanel && currentLearnFilter === 'topics') {
+            const showTopic = matchesTrackFilter(fullTopic, prog.done, prog.total);
+            if (showTopic) visibleTopicsCount++;
+            const card = document.createElement('div');
+            card.className = 'course-track-card';
+            card.dataset.topic = tp.id;
+            card.style.display = showTopic ? 'flex' : 'none';
+            const metaText = isGuest ? `${tp.metaLine} • 🔓 2 Free` : tp.metaLine;
+            card.innerHTML = `
+              <div class="track-thumb-frame"><img src="${tp.heroImg}" alt="${tp.title}"></div>
+              <div class="track-info-col">
+                <div class="sq-track-title-row">
+                  <span class="track-title">${tp.title}</span>
+                  <button type="button" class="sq-card-bm-btn" data-bm-track="${tp.id}" aria-label="Bookmark ${tp.title}">${courseBookmarks[tp.id] ? '⭐' : '🔖'}</button>
+                </div>
+                <span class="track-sub">${tp.sub}</span>
+                <span class="sq-track-meta-line">${metaText}</span>
+                <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" style="width:${prog.pct}%"></div></div>
+                <span class="track-badge">${tp.badge} • ${prog.done}/${prog.total} Done</span>
+              </div>
+              <div class="track-chevron-btn">›</div>
+            `;
+            const bmBtn = card.querySelector('.sq-card-bm-btn');
+            if (bmBtn) {
+              bmBtn.onclick = (e) => {
+                e.stopPropagation();
+                courseBookmarks[tp.id] = !courseBookmarks[tp.id];
+                setJSON('sq_course_bookmarks', courseBookmarks);
+                if (window.sounds?.playBubble) window.sounds.playBubble();
+                renderLearnHub();
+                if (typeof showToast === 'function') {
+                  showToast(courseBookmarks[tp.id] ? 'Saved to My Plan ⭐' : 'Removed from bookmarks', '🔖');
+                }
+              };
+            }
+            card.onclick = () => {
+              if (window.sounds?.playBubble) window.sounds.playBubble();
+              currentTrackId = tp.id;
+              renderCourseDetail();
+              switchScreen('courseDetail');
+            };
+            topicsPanel.appendChild(card);
+          }
+        });
+
+        // Hero Summary + Search Placeholder adapt cleanly for Courses vs Topics
+        const isTopicsTab = currentLearnFilter === 'topics';
+        const activeDone = isTopicsTab ? topicsDone : overallDone;
+        const activeTotal = isTopicsTab ? topicsTotal : overallTotal;
+        const activePct = activeTotal ? Math.round((activeDone / activeTotal) * 100) : 0;
+        const bonusCount = isTopicsTab
+          ? TOPICS_CATALOG.filter(t => tracksCompleted[t.id]).length
+          : Object.keys(COURSE_TRACKS).filter(k => tracksCompleted[k]).length;
+        const activeXp = activeDone * 25 + bonusCount * 50;
+
+        const eyebrowEl = document.querySelector('#coursesHeroSummary .sq-chs-eyebrow');
         const statEl = document.getElementById('coursesOverallStat');
         const xpEl = document.getElementById('coursesEarnedXpPill');
         const barEl = document.getElementById('coursesOverallBarFill');
-        if (statEl) statEl.textContent = `${overallDone} / ${overallTotal} Modules • ${overallPct}%`;
-        if (xpEl) xpEl.textContent = `⭐ ${courseXp} Course XP`;
-        if (barEl) barEl.style.width = `${overallPct}%`;
+        if (eyebrowEl) eyebrowEl.textContent = isTopicsTab ? 'SITUATIONAL TOPICS' : 'CURRICULUM PROGRESS';
+        if (statEl) statEl.textContent = isTopicsTab
+          ? `${activeDone} / ${activeTotal} Topic Modules • ${activePct}%`
+          : `${activeDone} / ${activeTotal} Modules • ${activePct}%`;
+        if (xpEl) xpEl.textContent = isTopicsTab ? `⭐ ${activeXp} Topic XP` : `⭐ ${activeXp} Course XP`;
+        if (barEl) barEl.style.width = `${activePct}%`;
 
         const resumeBtn = document.getElementById('coursesQuickResumeBtn');
         const resumeTxt = document.getElementById('coursesQuickResumeText');
         if (resumeBtn && resumeTxt) {
-          const rec = typeof window.getNextCourseRecommendation === 'function' ? window.getNextCourseRecommendation() : null;
-          if (rec) {
-            resumeTxt.textContent = rec.done ? `🔁 Review: ${rec.title}` : `▶ Resume: ${rec.title}`;
+          if (isTopicsTab) {
+            const firstTopic = getTrackById(TOPICS_CATALOG[0].id);
+            const tRec = nextTopicRec || { trackId: firstTopic.id, modIdx: 0, title: firstTopic.modules[0].title, done: true };
+            resumeTxt.textContent = tRec.done ? `🔁 Review Topic: ${tRec.title}` : `▶ Resume Topic: ${tRec.title}`;
             resumeBtn.onclick = () => {
               if (window.sounds?.playBubble) window.sounds.playBubble();
-              if (typeof window.openRecommendedCourseModule === 'function') window.openRecommendedCourseModule();
+              currentTrackId = tRec.trackId;
+              currentModuleIndex = tRec.modIdx;
+              renderVideoLesson();
+              switchScreen('videoLesson');
             };
+          } else {
+            const rec = typeof window.getNextCourseRecommendation === 'function' ? window.getNextCourseRecommendation() : null;
+            if (rec) {
+              resumeTxt.textContent = rec.done ? `🔁 Review: ${rec.title}` : `▶ Resume: ${rec.title}`;
+              resumeBtn.onclick = () => {
+                if (window.sounds?.playBubble) window.sounds.playBubble();
+                if (typeof window.openRecommendedCourseModule === 'function') window.openRecommendedCourseModule();
+              };
+            }
           }
         }
 
         const coursesPanel = document.getElementById('learnCoursesListPanel');
-        const topicsPanel = document.getElementById('learnTopicsListPanel');
         const planPanel = document.getElementById('learnMyPlanPanel');
         const toolbar = document.getElementById('coursesToolbar');
+        const searchInputEl = document.getElementById('coursesSearchInput');
+        if (searchInputEl) {
+          searchInputEl.placeholder = isTopicsTab
+            ? '🔍 Search topics or real-life situations...'
+            : '🔍 Search courses or lessons...';
+        }
+        if (toolbar) toolbar.style.display = (currentLearnFilter === 'courses' || currentLearnFilter === 'topics') ? 'flex' : 'none';
 
-        if (toolbar) toolbar.style.display = currentLearnFilter === 'courses' ? 'flex' : 'none';
         if (coursesPanel) {
           coursesPanel.style.display = currentLearnFilter === 'courses' ? 'flex' : 'none';
           let emptyEl = document.getElementById('coursesEmptySearchNote');
-          if (visibleCount === 0) {
+          if (visibleCoursesCount === 0) {
             if (!emptyEl) {
               emptyEl = document.createElement('p');
               emptyEl.id = 'coursesEmptySearchNote';
@@ -702,35 +801,17 @@
             emptyEl.remove();
           }
         }
-        if (topicsPanel) topicsPanel.style.display = currentLearnFilter === 'topics' ? 'flex' : 'none';
-        if (planPanel) planPanel.style.display = currentLearnFilter === 'plan' ? 'flex' : 'none';
-
-        if (currentLearnFilter === 'topics' && topicsPanel) {
-          topicsPanel.innerHTML = '';
-          TOPICS_CATALOG.forEach(tp => {
-            const fullTopic = getTrackById(tp.id);
-            const prog = getTrackProgress(fullTopic);
-            const card = document.createElement('div');
-            card.className = 'course-track-card';
-            card.innerHTML = `
-              <div class="track-thumb-frame"><img src="${tp.img}" alt="${tp.title}"></div>
-              <div class="track-info-col">
-                <span class="track-title">${tp.title}</span>
-                <span class="track-sub">${tp.sub}</span>
-                <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" style="width:${prog.pct}%"></div></div>
-                <span class="track-badge">${tp.badge} • ${prog.done}/${prog.total} Done</span>
-              </div>
-              <div class="track-chevron-btn">›</div>
-            `;
-            card.onclick = () => {
-              if (window.sounds?.playBubble) window.sounds.playBubble();
-              currentTrackId = tp.id;
-              renderCourseDetail();
-              switchScreen('courseDetail');
-            };
-            topicsPanel.appendChild(card);
-          });
+        if (topicsPanel) {
+          topicsPanel.style.display = currentLearnFilter === 'topics' ? 'flex' : 'none';
+          if (currentLearnFilter === 'topics' && visibleTopicsCount === 0) {
+            const emptyTop = document.createElement('p');
+            emptyTop.className = 'sq-sheet-row-sub';
+            emptyTop.style.cssText = 'text-align:center; padding:18px 8px;';
+            emptyTop.textContent = 'No topics match that filter yet. Tap "All" or clear your search.';
+            topicsPanel.appendChild(emptyTop);
+          }
         }
+        if (planPanel) planPanel.style.display = currentLearnFilter === 'plan' ? 'flex' : 'none';
 
         if (currentLearnFilter === 'plan' && planPanel) {
           const lvl = localStorage.getItem('sq_user_level') || 'intermediate';
@@ -750,7 +831,8 @@
           const prog = getTrackProgress(recTrack);
           const secProg = getTrackProgress(secTrack);
 
-          const bookmarkedTracks = Object.values(COURSE_TRACKS).filter(t => courseBookmarks[t.id]);
+          const bookmarkedTracks = [...Object.values(COURSE_TRACKS), ...TOPICS_CATALOG.map(t => getTrackById(t.id))]
+            .filter(t => courseBookmarks[t.id]);
 
           let planHtml = `
             <div class="plan-focus-banner">
@@ -839,7 +921,7 @@
               : `🏆 Complete all ${total} modules for +50 Bonus XP!`);
         }
         if (bmBtn) {
-          bmBtn.style.display = COURSE_TRACKS[track.id] ? 'flex' : 'none';
+          bmBtn.style.display = 'flex';
           bmBtn.textContent = courseBookmarks[track.id] ? '⭐' : '🔖';
         }
 
@@ -3222,7 +3304,11 @@
           basics: 'English Basics',
           conversations: 'Everyday Conversations',
           grammar: 'Grammar Essentials',
-          vocab: 'Vocabulary Builder'
+          vocab: 'Vocabulary Builder',
+          topic_travel: 'Airport & Travel Survival',
+          topic_work: 'Office & Interviews',
+          topic_daily: 'Daily Life & Dining',
+          topic_confidence: 'Confidence & First Impressions'
         };
 
         const rowBookmarks = document.getElementById('menuRowBookmarks');
