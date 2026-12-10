@@ -403,6 +403,13 @@
       const streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
       const words = Object.keys(getJson('sq_vocab_mastered', {})).filter(Boolean).length;
       const badges = calcUnlockedBadgesCount();
+      const acctCount = Object.keys(this.getRegistry()).length;
+      const bio = localStorage.getItem('sq_user_bio') || acct?.bio || 'Practicing spoken English every day on SpeakQuest.';
+      const nativeLang = localStorage.getItem('sq_native_lang') || acct?.nativeLang || 'Hindi';
+      const targetFocus = localStorage.getItem('sq_target_focus') || acct?.targetFocus || 'Spoken English';
+      const sig = `${acct?.id || 'guest'}|${xp}|${streak}|${words}|${badges}|${acctCount}|${bio}|${nativeLang}|${targetFocus}`;
+      if (this._lastProfileSig === sig) return;
+      this._lastProfileSig = sig;
 
       const badge = document.getElementById('profileAccountBadge');
       const handleEl = document.getElementById('profileHandleDisplay');
@@ -411,10 +418,6 @@
       const guestBanner = document.getElementById('profileGuestBanner');
       const logoutLbl = document.getElementById('menuRowLogoutLabel');
       const switchLbl = document.getElementById('menuRowSwitchAcctLabel');
-
-      const bio = localStorage.getItem('sq_user_bio') || acct?.bio || 'Practicing spoken English every day on SpeakQuest.';
-      const nativeLang = localStorage.getItem('sq_native_lang') || acct?.nativeLang || 'Hindi';
-      const targetFocus = localStorage.getItem('sq_target_focus') || acct?.targetFocus || 'Spoken English';
 
       const guestGate = document.getElementById('profileGuestOnlyGate');
       const memberContent = document.getElementById('profileMemberContent');
@@ -433,7 +436,6 @@
         if (logoutLbl) logoutLbl.textContent = 'Sign In / Create Account';
       }
 
-      const acctCount = Object.keys(this.getRegistry()).length;
       if (switchLbl) {
         switchLbl.textContent = acctCount > 0 ? `Accounts & Switch Profile (${acctCount})` : 'Accounts & Switch Profile';
       }

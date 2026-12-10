@@ -98,6 +98,7 @@
 
   let selectedDayKey = dateKeyOffset(0);
   let lastComputedStats = null;
+  let lastProgressSyncSig = '';
 
   const ProgressEngine = {
     recordSession(xpAmount, label, category) {
@@ -123,6 +124,7 @@
         ts: Date.now()
       });
       setJson(LOG_KEY, cleanLog.slice(0, 25));
+      lastProgressSyncSig = '';
 
       this.sync();
       if (window.SpeakQuestAuthEngine) {
@@ -323,13 +325,23 @@
       const stats = statsOverride || getLastStats();
       lastComputedStats = stats;
 
+      const xp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
+      const streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
+      const goal = getDailyGoal();
+      const reviewCount = window.SpeakQuestReviewEngine ? window.SpeakQuestReviewEngine.getAll().length : 0;
+      const acctId = localStorage.getItem('sq_active_account_id') || '';
+      const logLen = (localStorage.getItem(LOG_KEY) || '').length;
+      const histStr = localStorage.getItem(XP_HIST_KEY) || '';
+      const sig = `${acctId}|${stats.overallPct}|${stats.totalLessons}|${stats.totalWords}|${xp}|${streak}|${goal}|${selectedDayKey}|${reviewCount}|${logLen}|${histStr}`;
+      if (sig === lastProgressSyncSig) return;
+      lastProgressSyncSig = sig;
+
       const skillsBadge = document.getElementById('progressSkillsSummaryBadge');
       if (skillsBadge) skillsBadge.textContent = `${stats.overallPct}% • Tap to practice`;
 
       const revPill = document.getElementById('progressReviewCountPill');
       if (revPill && window.SpeakQuestReviewEngine) {
-        const count = window.SpeakQuestReviewEngine.getAll().length;
-        revPill.textContent = count === 0 ? 'All caught up' : `${count} queued`;
+        revPill.textContent = reviewCount === 0 ? 'All caught up' : `${reviewCount} queued`;
       }
 
       this.renderHero(stats);

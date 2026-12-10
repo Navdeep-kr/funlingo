@@ -18400,3 +18400,61 @@
       border-color: #EF4444 !important;
       color: #FECACA !important;
     }
+
+    /* ==========================================================================
+       PERFORMANCE OPTIMIZATIONS: GPU-ONLY SCROLL/TRANSITIONS & BLUR REMOVAL
+       ========================================================================== */
+    .app-header {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(255, 255, 255, 0.96) !important;
+    }
+    [data-theme="dark"] .app-header {
+      background: rgba(15, 23, 42, 0.96) !important;
+    }
+
+    .bottom-nav {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(255, 255, 255, 0.97) !important;
+    }
+    [data-theme="dark"] .bottom-nav {
+      background: rgba(15, 23, 42, 0.97) !important;
+    }
+
+    .practice-tray,
+    .lesson-action-tray,
+    .games-banner-icon-badge,
+    .video-play-overlay-btn,
+    .sq-video-subtitle-bar,
+    .course-hero-badge,
+    .hub-pill-badge,
+    .hub-card-badge,
+    .sq-profile-hero-badge {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    /* Scope card transitions strictly to compositor properties */
+    .learning-card-3d,
+    .course-track-card,
+    .goal-streak-card,
+    .sq-live-goal-card,
+    .fluency-challenge-banner,
+    .games-banner-card,
+    .sq-topic-card,
+    .sq-course-stepper-card,
+    .sq-mod-card,
+    .nav-item {
+      transition: transform 0.16s ease, opacity 0.16s ease !important;
+    }
+
+    /* Disable offscreen / legacy mascot / hidden splash infinite animations */
+    #zippyMascot,
+    [class*="zippy-"],
+    .speakquest-splash-screen.hidden,
+    .speakquest-splash-screen.hidden *,
+    #onboardingOverlay:not(.active),
+    #onboardingOverlay:not(.active) * {
+      animation: none !important;
+    }

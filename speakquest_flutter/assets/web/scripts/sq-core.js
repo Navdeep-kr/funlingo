@@ -3382,11 +3382,18 @@ const DAILY_MOTIVATIONS = [
       if ((screenName === 'vocabBuilder' || screenName === 'grammarEasy' || screenName === 'realConversations') && typeof window.refreshMultiLevelLessons === 'function') {
         window.refreshMultiLevelLessons();
       }
-      if ((screenName === 'learnCourses' || screenName === 'courseDetail') && typeof window.refreshStep3Courses === 'function') {
+      if (screenName === 'learnCourses' && typeof window.refreshLearnHubView === 'function') {
+        window.refreshLearnHubView();
+      } else if (screenName === 'courseDetail' && typeof window.refreshCourseDetailView === 'function') {
+        window.refreshCourseDetailView();
+      } else if ((screenName === 'learnCourses' || screenName === 'courseDetail') && typeof window.refreshStep3Courses === 'function') {
         window.refreshStep3Courses();
       }
       if (screenName === 'myProgress' && typeof window.syncProgressAnalytics === 'function') {
-        window.syncProgressAnalytics();
+        window.syncProgressAnalytics(true);
+      }
+      if (screenName === 'myProfile' && window.SpeakQuestAuthEngine) {
+        window.SpeakQuestAuthEngine.refreshProfileUI();
       }
       const activeNav = document.querySelector(`.nav-item[data-nav="${screenName}"]`);
       if (activeNav) activeNav.classList.add('active');
@@ -15939,7 +15946,12 @@ const DAILY_MOTIVATIONS = [
 
         // Update countdown every second
 
-        this.midnightInterval = setInterval(() => this.updateMidnightCountdown(), 1000);
+        this.midnightInterval = setInterval(() => {
+          const qs = document.getElementById('questsScreen');
+          if (qs && qs.classList.contains('active')) {
+            this.updateMidnightCountdown();
+          }
+        }, 1000);
 
 
 

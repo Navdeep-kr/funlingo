@@ -620,9 +620,16 @@
       }
 
       // Sync Courses Hub: Hero Summary + Search/Filters + Cards + Situational Topics + Goal/Level My Plan
+      let lastLearnHubSig = '';
       function renderLearnHub() {
         const isGuest = !!(window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.isGuestTrial());
         const q = currentCoursesQuery.trim().toLowerCase();
+        const doneModsSig = Object.keys(completedCourseModules).filter(k => completedCourseModules[k]).sort().join(',');
+        const doneTracksSig = Object.keys(tracksCompleted).filter(k => tracksCompleted[k]).sort().join(',');
+        const bmSig = Object.keys(courseBookmarks).filter(k => courseBookmarks[k]).sort().join(',');
+        const learnHubSig = `${currentLearnFilter}|${q}|${currentCoursesSubfilter}|${isGuest}|${doneModsSig}|${doneTracksSig}|${bmSig}|${localStorage.getItem('sq_user_level') || ''}|${localStorage.getItem('sq_user_goal') || ''}`;
+        if (learnHubSig === lastLearnHubSig) return;
+        lastLearnHubSig = learnHubSig;
         const matchesTrackFilter = (track, done, total) => {
           const hay = `${track.title} ${track.sub || ''} ${track.desc || ''} ${track.modules.map(m => m.title).join(' ')}`.toLowerCase();
           const matchesSearch = !q || hay.includes(q);
@@ -1195,7 +1202,10 @@
         return Object.keys(completedCourseModules).filter(k => completedCourseModules[k]).length;
       };
 
+      window.refreshLearnHubView = renderLearnHub;
+      window.refreshCourseDetailView = renderCourseDetail;
       window.refreshStep3Courses = function() {
+        lastLearnHubSig = '';
         completedCourseModules = getJSON('sq_course_modules_done', {});
         tracksCompleted = getJSON('sq_tracks_completed', {});
         lessonQuizDone = getJSON('sq_lesson_quiz_done', {});
@@ -1212,7 +1222,6 @@
         // Dock Learn Tab & Home View All & Daily Lessons
         const openLearnHub = () => {
           if (sounds?.playPop) sounds.playPop();
-          renderLearnHub();
           switchScreen('learnCourses');
         };
         const navLearn = document.getElementById('navItemLearn');
@@ -2107,11 +2116,20 @@
       }
 
       // Sync Screen 13: My Progress Analytics & Screen 14 Challenge Checklist
-      function syncProgressAnalytics() {
+      let lastProgressAnalyticsSig = '';
+      function syncProgressAnalytics(readOnly = false) {
         const masteredWordsCount = Object.keys(vocabMastered).filter(k => vocabMastered[k]).length;
         const completedGrammarCount = Object.keys(grammarCompleted).filter(k => grammarCompleted[k]).length;
         const completedConvCount = Object.keys(convCompleted).filter(k => convCompleted[k]).length;
         const courseModulesCount = typeof window.getSqCompletedCourseModulesCount === 'function' ? window.getSqCompletedCourseModulesCount() : 0;
+        const userXp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
+        const claimed = localStorage.getItem('sq_challenge_claimed') === 'true';
+        const acctId = localStorage.getItem('sq_active_account_id') || '';
+        const reviewCount = window.SpeakQuestReviewEngine ? window.SpeakQuestReviewEngine.getAll().length : 0;
+        const goalKey = localStorage.getItem('sq_daily_xp_goal') || '50';
+        const progressSig = `${acctId}|${masteredWordsCount}|${completedGrammarCount}|${completedConvCount}|${courseModulesCount}|${userXp}|${claimed}|${reviewCount}|${goalKey}`;
+        if (readOnly && progressSig === lastProgressAnalyticsSig) return;
+        lastProgressAnalyticsSig = progressSig;
 
         const totalLessons = completedGrammarCount + completedConvCount + courseModulesCount;
         const totalWords = masteredWordsCount;
@@ -2147,7 +2165,6 @@
         setSkill('skillGrammarPct', 'skillGrammarFill', grammarPct);
 
         // Sync Challenge checklist circles cleanly from real progress
-        const userXp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
         const setTaskState = (id, done) => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -2165,7 +2182,6 @@
           masteredWordsCount >= 5,
           completedGrammarCount >= 1
         ].filter(Boolean).length;
-        const claimed = localStorage.getItem('sq_challenge_claimed') === 'true';
 
         const bannerPill = document.getElementById('homeChallengeStatusPill');
         if (bannerPill) {
@@ -2203,7 +2219,7 @@
             convCount: completedConvCount
           });
         }
-        if (window.SpeakQuestAuthEngine) {
+        if (!readOnly && window.SpeakQuestAuthEngine) {
           window.SpeakQuestAuthEngine.persistActiveVault();
           window.SpeakQuestAuthEngine.refreshProfileUI();
         }
@@ -2213,9 +2229,10 @@
       }
       window.syncProgressAnalytics = syncProgressAnalytics;
       window.refreshMultiLevelLessons = function() {
+        lastProgressAnalyticsSig = '';
         const storedLvl = localStorage.getItem('sq_user_level') || activeLevel;
         applyGlobalLevel(storedLvl, storedLvl !== activeLevel);
-        syncProgressAnalytics();
+        syncProgressAnalytics(true);
       };
 
       function wireMultiLevelScreens() {
