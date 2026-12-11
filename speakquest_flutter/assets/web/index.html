@@ -507,6 +507,11 @@
         <div class="sq-transcript-card" id="videoTranscriptList"></div>
         <h3 class="takeaways-title" style="margin-top: 14px; margin-bottom: 8px;">Key Phrases Spotlight</h3>
         <div class="sq-vocab-spotlight-list" id="videoVocabSpotlight"></div>
+        <div class="sq-everyday-fix-card" id="videoToneAndFixCard" style="display: none;">
+          <h3 class="takeaways-title" style="margin-top: 0; margin-bottom: 8px;">Real-Life Tone &amp; Fix</h3>
+          <div class="sq-tone-pair" id="videoTonesRow"></div>
+          <div class="sq-fix-compare" id="videoFixCompareRow"></div>
+        </div>
         <h3 class="takeaways-title" style="margin-top: 14px;">Key Takeaways</h3>
         <div class="takeaways-list" id="videoTakeawaysList">
           <div class="takeaway-item">
@@ -623,7 +628,12 @@
 
       <!-- Target Sentence Card -->
       <div class="target-sentence-card">
-        <h2 class="target-sentence-text" id="targetSentenceDisplay">Can you tell me the way to the metro station?</h2>
+        <p class="sq-speak-situation-box" id="speakingSituationBox">📍 Real-life situation: Asking a commuter or guard near the station</p>
+        <div class="sq-tone-toggle-row" id="speakingToneRow" role="group" aria-label="Speaking Tone">
+          <button type="button" class="sq-tone-btn active" data-tone="polite">🤝 Polite / Respectful</button>
+          <button type="button" class="sq-tone-btn" data-tone="casual">😊 Casual / Everyday</button>
+        </div>
+        <h2 class="target-sentence-text" id="targetSentenceDisplay">Excuse me, could you tell me the way to the metro station?</h2>
 
         <div class="speech-feedback-banner" id="speechFeedbackBanner">
           <span id="speechFeedbackText">Listening...</span>
@@ -763,6 +773,12 @@
         <div>
           <span class="grammar-pill-badge">Structure</span>
           <div class="grammar-formula-box" id="grammarFormulaBox">Have / Has + V3 (past participle)</div>
+        </div>
+
+        <!-- Everyday Mistake Fix Block -->
+        <div id="grammarFixWrapper">
+          <span class="grammar-pill-badge">❌ Don't Say → ✅ Say This</span>
+          <div class="sq-fix-compare sq-grammar-fix-box" id="grammarFixPairBox"></div>
         </div>
 
         <!-- Examples Block -->
@@ -1507,11 +1523,15 @@
 
         <div class="sq-rp-toolbar">
           <select id="rpScenarioSelect" class="sq-select-pill" aria-label="Roleplay Topic">
-            <option value="cafe">☕ Café Ordering</option>
-            <option value="airport">✈️ Airport Check-In</option>
-            <option value="interview">💼 Job Interview</option>
-            <option value="directions">🗺️ Street Directions</option>
-            <option value="free">✨ Open Conversation</option>
+            <option value="cafe">☕ Tea Stall &amp; Café</option>
+            <option value="delivery">📦 Delivery Rider Call</option>
+            <option value="bank">🏦 Bank &amp; UPI Counter</option>
+            <option value="clinic">🏥 Clinic &amp; Medical Store</option>
+            <option value="market">🛒 Market &amp; Exchange</option>
+            <option value="airport">✈️ Train &amp; Airport Check-In</option>
+            <option value="interview">💼 First Job / HR Interview</option>
+            <option value="directions">🗺️ Auto &amp; Metro Directions</option>
+            <option value="free">✨ Open Daily Talk</option>
           </select>
           <span class="sq-rp-level-chip" id="rpLevelBadge">Beginner</span>
         </div>

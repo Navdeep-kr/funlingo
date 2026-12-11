@@ -332,51 +332,87 @@
           duration: '1h 45m',
           heroImg: 'assets/speakquest/hero_banner_exact.png',
           badgeId: 'trackBadgeBasics',
-          desc: 'Build an unshakable foundation in greetings, polite numbers, daily time, and essential phrases.',
+          desc: 'Everyday greetings, polite requests at gates or counters, telling time, and real daily conversations.',
           modules: [
             {
               id: 'eb_1', title: 'Warm Greetings & Politeness', sceneImg: 'assets/speakquest/hero_banner_exact.png', durationMin: 4,
-              dialogue: 'Good morning! How are you doing today? I am doing wonderfully, thank you! Have a bright and productive day ahead. Thank you so much, you too!',
-              practice: 'Good morning! How are you doing today?',
-              tip: 'Smile subtly while greeting—your vocal tone immediately sounds warmer and clearer.',
+              situation: 'Meeting a neighbor or building watchman in the morning',
+              dialogue: 'Good morning! How is your morning going today? Going well, thank you—ready for work! Please have a safe commute today. Thanks a lot, you have a great day too!',
+              practice: 'Good morning! Have a safe and smooth day ahead.',
+              tones: {
+                polite: 'Good morning, sir! Have a wonderful day ahead.',
+                casual: 'Morning! Have a great day today!'
+              },
+              commonFix: {
+                dont: 'Good morning, how is your health going sir?',
+                doIt: 'Good morning! How is your day going?'
+              },
+              tip: 'A friendly smile plus a simple "Thank you" or "Have a good day" sounds respectful everywhere.',
               vocabSpotlight: [
-                { phrase: 'Doing wonderfully', meaning: 'A warm, enthusiastic way to say "I am very good".' },
-                { phrase: 'Have a bright day ahead', meaning: 'Polite farewell wish when parting in the morning.' }
+                { phrase: 'Safe commute', meaning: 'Daily travel to work, school, or market without trouble.' },
+                { phrase: 'Have a great day ahead', meaning: 'Warm, polite parting wish anyone appreciates.' }
               ],
-              takeaways: ['Use Good morning / Good afternoon naturally', 'Combine Thank you + Please in every request', 'Pronounce greeting endings softly without rushing']
+              takeaways: ['Greet elders, neighbors, and shop staff naturally', 'Pair "Please" and "Thank you" effortlessly', 'Choose Casual for friends vs. Polite for seniors']
             },
             {
               id: 'eb_2', title: 'Introducing Yourself With Ease', sceneImg: 'assets/speakquest/lesson_video_clean.png', durationMin: 5,
-              dialogue: 'Hello! My name is Maya, and I live in Jaipur. Nice to meet you, Maya! What do you enjoy doing? I design mobile apps and love practicing English. That sounds exciting—welcome to the group!',
-              practice: 'My name is Maya, and I enjoy learning English.',
-              tip: 'Pause briefly after your name so listeners catch every syllable clearly.',
+              situation: 'Introducing yourself at a coaching class or new neighborhood',
+              dialogue: 'Hello! I am Aarav, and I live near Sector Twelve. Nice to meet you, Aarav! What kind of work do you do? I handle accounts at a local firm and I am improving my spoken English. Welcome—it is great having you here!',
+              practice: 'I am Aarav, and I work in a local accounts team.',
+              tones: {
+                polite: 'Hello, I am Aarav. It is a pleasure to meet you.',
+                casual: 'Hi, I am Aarav! Great meeting you.'
+              },
+              commonFix: {
+                dont: 'Myself Aarav, I am belonging to Jaipur.',
+                doIt: 'I am Aarav, and I am from Jaipur.'
+              },
+              tip: 'Never start with "Myself..."—use "I am..." or "My name is..." cleanly.',
               vocabSpotlight: [
-                { phrase: 'Welcome to the group', meaning: 'Warm phrase to include someone new in a conversation.' },
-                { phrase: 'Nice to meet you', meaning: 'Standard polite response right after hearing someone’s name.' }
+                { phrase: 'I am from...', meaning: 'Natural way to say your hometown (avoid "I belong to").' },
+                { phrase: 'Nice to meet you', meaning: 'Standard polite reply right after learning someone’s name.' }
               ],
-              takeaways: ['State your name and hometown smoothly', 'Talk about hobbies and work in one short sentence', 'Ask "What do you enjoy doing?" to keep dialogue flowing']
+              takeaways: ['Drop "Myself + name" and start with "I am..."', 'Share your city and daily work in one clean line', 'Ask "And what about you?" to keep talks friendly']
             },
             {
               id: 'eb_3', title: 'Numbers, Dates & Telling Time', sceneImg: 'assets/speakquest/course_cafe_clean.png', durationMin: 5,
-              dialogue: 'Excuse me, what time does the express train leave? It leaves at half past eight from platform three. Does it arrive before quarter to ten? Yes, it gets in right at nine forty!',
-              practice: 'Excuse me, what time does the train leave?',
-              tip: 'Master "quarter past", "half past", and "quarter to" for real-world schedules.',
+              situation: 'Checking when the morning train, bus, or clinic counter opens',
+              dialogue: 'Excuse me, what time does the morning shuttle arrive? It reaches platform three at half past eight. Does the clinic desk open before quarter to ten? Yes, registration opens right at nine forty!',
+              practice: 'Excuse me, what time does the morning bus arrive?',
+              tones: {
+                polite: 'Excuse me, could you tell me what time the bus arrives?',
+                casual: 'Hey, when does the next bus come?'
+              },
+              commonFix: {
+                dont: 'What is the time in your watch?',
+                doIt: 'Excuse me, do you know what time it is?'
+              },
+              tip: 'Remember "half past eight" is 8:30 and "quarter to ten" is 9:45.',
               vocabSpotlight: [
-                { phrase: 'Half past eight', meaning: 'Means 8:30 (thirty minutes after eight).' },
-                { phrase: 'Quarter to ten', meaning: 'Means 9:45 (fifteen minutes before ten).' }
+                { phrase: 'Half past eight', meaning: 'Means 8:30 on bus, train, and clinic schedules.' },
+                { phrase: 'Quarter to ten', meaning: 'Means 9:45 (fifteen minutes before 10:00).' }
               ],
-              takeaways: ['Ask for departure and meeting times', 'Distinguish fifteen vs. fifty clearly', 'Confirm dates politely for appointments']
+              takeaways: ['Ask bus, train, and shop timings naturally', 'Say phone numbers slowly in groups of 3 or 4', 'Confirm appointment dates cleanly']
             },
             {
               id: 'eb_4', title: 'Essential Everyday Requests', sceneImg: 'assets/speakquest/conv_airport_clean.png', durationMin: 4,
-              dialogue: 'Could you please speak a little more slowly? Of course! Let me repeat the gate number clearly. Is boarding at gate twelve in ten minutes? Yes, got it—thank you so much for your help!',
-              practice: 'Could you please speak a little more slowly?',
-              tip: 'Never hesitate to ask someone to slow down—native speakers appreciate clear politeness.',
+              situation: 'Asking someone on a phone call or counter to repeat slowly',
+              dialogue: 'Excuse me, could you please speak a little more slowly? Of course! Let me repeat the address clearly. Do I turn left right after the ATM? Yes, you got it—the blue gate is right beside it!',
+              practice: 'Could you please repeat that a little more slowly?',
+              tones: {
+                polite: 'I did not catch that—could you please speak a bit slowly?',
+                casual: 'Sorry, can you say that one more time?'
+              },
+              commonFix: {
+                dont: 'Repeat again fastly, I no understand.',
+                doIt: 'Sorry, could you say that again a little more slowly?'
+              },
+              tip: 'Asking someone to slow down shows confidence—you want to get their instructions right.',
               vocabSpotlight: [
-                { phrase: 'A little more slowly', meaning: 'Polite way to ask someone to reduce their speaking speed.' },
-                { phrase: 'Got it, thank you', meaning: 'Natural way to confirm that you understood instructions.' }
+                { phrase: 'I did not catch that', meaning: 'Polite, natural way to say you missed a word.' },
+                { phrase: 'Right beside it', meaning: 'Directly next to a clear landmark.' }
               ],
-              takeaways: ['Ask people to repeat or slow down politely', 'Use "Could I have..." for items and help', 'Confirm instructions with "Got it, thank you!"']
+              takeaways: ['Ask delivery riders or clerks to slow down politely', 'Use "Could I have..." for water, change, or bills', 'Confirm clearly with "Got it, thank you!"']
             }
           ]
         },
@@ -387,51 +423,87 @@
           duration: '2h 30m',
           heroImg: 'assets/speakquest/course_cafe_clean.png',
           badgeId: 'trackBadgeConversations',
-          desc: 'Learn practical English conversations for daily life, travel, work and social situations.',
+          desc: 'Real-life English for daily commutes, delivery calls, market prices, neighbors, and everyday errands.',
           modules: [
             {
               id: 'ec_1', title: 'Greetings & Introductions', sceneImg: 'assets/speakquest/course_cafe_clean.png', durationMin: 5,
-              dialogue: 'Hi! It is great to finally meet you in person. Likewise, have you been in town long? I arrived yesterday evening and already love the cafes. Let me know if you need any local tips!',
-              practice: 'It is great to finally meet you in person.',
-              tip: 'Use enthusiastic stress on "great" and "finally" to build instant rapport.',
+              situation: 'Welcoming guests or meeting someone new in your apartment lane',
+              dialogue: 'Hi! Come on in—it is so nice to finally meet you in person. Thank you! Have you lived in this building long? Almost two years now—please have a seat while I get some tea or cold water!',
+              practice: 'Come on in—it is so nice to finally meet you in person.',
+              tones: {
+                polite: 'Welcome! Please come in and make yourself comfortable.',
+                casual: 'Hey! Come on in—want tea or cold water?'
+              },
+              commonFix: {
+                dont: 'What is your good name? Take seat.',
+                doIt: 'May I ask your name? Please have a seat.'
+              },
+              tip: 'Swap "What is your good name?" for "May I ask your name?" or "Nice to meet you, I am...".',
               vocabSpotlight: [
-                { phrase: 'Meet you in person', meaning: 'Meet face-to-face after chatting online or by phone.' },
-                { phrase: 'Likewise', meaning: 'A crisp polite reply meaning "Same for me!".' }
+                { phrase: 'Make yourself comfortable', meaning: 'Warm hospitality phrase when welcoming a guest at home.' },
+                { phrase: 'Come on in', meaning: 'Friendly phrase when opening the door for someone.' }
               ],
-              takeaways: ['Greet new friends and acquaintances naturally', 'Bridge greetings into friendly small talk', 'Respond warmly to introductions']
+              takeaways: ['Welcome guests or relatives at home warmly', 'Avoid literal translations like "good name"', 'Offer water or tea effortlessly']
             },
             {
               id: 'ec_2', title: 'Talking About Yourself', sceneImg: 'assets/speakquest/hero_banner_exact.png', durationMin: 5,
-              dialogue: 'So, what kind of work do you do? I work in technology and design helpful tools. What do you enjoy on weekends? I love traveling whenever I get a weekend break!',
-              practice: 'I enjoy traveling whenever I get a weekend break.',
-              tip: 'Connect two related ideas using "and" or "whenever" for smoother flow.',
+              situation: 'Answering "What do you do?" cleanly at family events or gatherings',
+              dialogue: 'So, what kind of work are you doing these days? I handle customer support at an electronics store and help my family on Sundays. That keeps you busy! What do you enjoy when you get free time? I enjoy cricket and practicing English every night!',
+              practice: 'I handle store support and practice English in my free time.',
+              tones: {
+                polite: 'I currently work in customer support and enjoy reading in my free time.',
+                casual: 'I work at a local shop—on Sundays I just relax with family.'
+              },
+              commonFix: {
+                dont: 'I am doing job in office from three years.',
+                doIt: 'I have been working in an office for three years.'
+              },
+              tip: 'Keep your work + hobby answer to two short sentences so people can ask follow-ups.',
               vocabSpotlight: [
-                { phrase: 'Whenever I get a break', meaning: 'Used for hobbies you do whenever free time opens up.' },
-                { phrase: 'What kind of work', meaning: 'Friendly, non-intrusive way to ask about someone’s job.' }
+                { phrase: 'What kind of work do you do?', meaning: 'Polite, warm way to ask about someone’s job.' },
+                { phrase: 'In my free time', meaning: 'Natural bridge into sharing hobbies cleanly.' }
               ],
-              takeaways: ['Describe your daily routine cleanly', 'Share passions and career interests', 'Avoid one-word yes/no replies']
+              takeaways: ['Describe your job clearly without shyness', 'Mention one hobby smoothly', 'Use "for + years" correctly when talking about experience']
             },
             {
               id: 'ec_3', title: 'Asking Questions', sceneImg: 'assets/speakquest/lesson_video_clean.png', durationMin: 5,
-              dialogue: 'Excuse me, can you tell me the way to the metro station? Sure! Walk straight ahead for two blocks. Should I turn left or right at the fountain? Turn right right past the bakery—you cannot miss it!',
+              situation: 'Asking an auto driver, traffic guard, or delivery caller for exact directions',
+              dialogue: 'Excuse me, can you tell me the way to the metro station? Sure! Walk straight past the chemist shop for two minutes. Should I cross the road at the petrol pump? Yes, take the left turn right after the petrol pump—you cannot miss it!',
               practice: 'Can you tell me the way to the metro station?',
-              tip: 'Raise your pitch slightly at the end of Yes/No questions for natural intonation.',
+              tones: {
+                polite: 'Excuse me, could you please tell me the way to the metro station?',
+                casual: 'Excuse me, is the metro station straight ahead or to the left?'
+              },
+              commonFix: {
+                dont: 'Tell me where is the station, I want go fast.',
+                doIt: 'Excuse me, how do I get to the metro station?'
+              },
+              tip: 'Always include a nearby shop or petrol pump landmark when giving or asking directions.',
               vocabSpotlight: [
-                { phrase: 'Walk straight ahead', meaning: 'Keep walking forward without turning.' },
-                { phrase: 'You cannot miss it', meaning: 'Reassuring phrase meaning a landmark is very easy to spot.' }
+                { phrase: 'Right after the petrol pump', meaning: 'Everyday landmark phrase everyone understands immediately.' },
+                { phrase: 'You cannot miss it', meaning: 'Reassuring phrase meaning the building is very easy to spot.' }
               ],
-              takeaways: ['How to ask simple questions', 'Question words: What, Where, When, Why, How', 'Real-life conversation examples']
+              takeaways: ['Guide riders or callers with real landmarks', 'Place "is" after the subject in polite questions', 'Confirm left/right turns cleanly']
             },
             {
               id: 'ec_4', title: 'Ordering Food & Coffee', sceneImg: 'assets/speakquest/course_cafe_clean.png', durationMin: 5,
-              dialogue: 'Hello! What can I get started for you today? Could I have an iced latte with oat milk, please? Certainly, would you like it for here or to go? To go, please—and could I add a warm croissant?',
-              practice: 'Could I have an iced latte, please?',
-              tip: 'Say "Could I have..." or "I would like..." instead of "Give me...".',
+              situation: 'Ordering tea, snacks, or parcel food and paying by UPI',
+              dialogue: 'Hello! What would you like to order today? Could I have one masala tea with less sugar and two samosas, please? Sure—is that to eat here or parcel to go? Parcel, please! Do you accept UPI QR payments at this counter?',
+              practice: 'Could I have one tea with less sugar, please? Do you take UPI?',
+              tones: {
+                polite: 'Could I please have one tea with less sugar, packed to go?',
+                casual: 'One less-sugar tea, please—and can I pay by UPI?'
+              },
+              commonFix: {
+                dont: 'Give me one tea and make parcel fast.',
+                doIt: 'Could I get one tea packed to go, please?'
+              },
+              tip: 'Say "packed to go" or "takeaway" politely instead of "make parcel fast".',
               vocabSpotlight: [
-                { phrase: 'For here or to go', meaning: 'Common cafe question asking dine-in vs. takeaway.' },
-                { phrase: 'Could I add...', meaning: 'Smooth way to include one extra item in your order.' }
+                { phrase: 'Packed to go / Takeaway', meaning: 'Clear way to say you are taking food home.' },
+                { phrase: 'Less sugar / mild spice', meaning: 'Everyday food customization everyone understands.' }
               ],
-              takeaways: ['Customize food and coffee orders clearly', 'Ask for the bill or takeaway bag', 'Respond politely to cashier questions']
+              takeaways: ['Customize sugar, spice, and ice cleanly', 'Ask for the bill or QR/UPI counter politely', 'Say "Could I get..." instead of "Give me..."']
             }
           ]
         },
@@ -442,51 +514,87 @@
           duration: '3h 10m',
           heroImg: 'assets/speakquest/lesson_video_clean.png',
           badgeId: 'trackBadgeGrammar',
-          desc: 'Master sentence structure, tenses, prepositions, and conditional speaking with zero confusion.',
+          desc: 'Fix common everyday translation slips cleanly using natural tenses, polite modals, and real examples.',
           modules: [
             {
               id: 'ge_1', title: 'Present Simple vs. Continuous', sceneImg: 'assets/speakquest/lesson_video_clean.png', durationMin: 5,
-              dialogue: 'Do you usually take the train to the office? Yes, I usually take the train at eight. Why are you staying home today? Today I am working quietly from home for an online workshop!',
-              practice: 'I usually take the train, but today I am working from home.',
-              tip: 'Pair "usually/every day" with Present Simple, and "today/right now" with -ing.',
+              situation: 'Explaining your daily routine vs. why your routine changed today',
+              dialogue: 'Do you usually take the bus to work? Yes, I usually catch the eight-thirty bus. Why are you taking an auto today? Today I am running ten minutes late because of heavy rain!',
+              practice: 'I usually take the bus, but today I am taking an auto.',
+              tones: {
+                polite: 'I normally travel by bus, though today I am taking a cab.',
+                casual: 'Usually I take the bus, today I am taking an auto.'
+              },
+              commonFix: {
+                dont: 'I am knowing the way and taking bus daily.',
+                doIt: 'I know the way and take the bus every day.'
+              },
+              tip: 'Pair "daily/usually" with simple verbs (take, go) and "today/right now" with -ing.',
               vocabSpotlight: [
-                { phrase: 'Usually take', meaning: 'Present Simple highlights your regular habit.' },
-                { phrase: 'Am working today', meaning: 'Present Continuous highlights a temporary change today.' }
+                { phrase: 'Running ten minutes late', meaning: 'Natural phrase meaning you are slightly behind schedule today.' },
+                { phrase: 'Usually take', meaning: 'Present Simple shows a regular everyday habit.' }
               ],
-              takeaways: ['Contrast daily habits vs. current actions', 'Avoid overusing -ing on state verbs like know/like', 'Build crisp contrasting sentences']
+              takeaways: ['Contrast daily habits vs. right-now changes', 'Never add -ing to know, like, understand', 'Explain delays clearly to family or managers']
             },
             {
               id: 'ge_2', title: 'Past Tense Storytelling', sceneImg: 'assets/speakquest/course_cafe_clean.png', durationMin: 6,
-              dialogue: 'How was your evening yesterday? Yesterday evening I met an old friend at a cozy cafe. Did you stay out late? We talked for two hours and caught up on everything!',
-              practice: 'Yesterday evening I met an old friend and talked.',
-              tip: 'Practice irregular past verbs like went, met, spoke, and saw aloud.',
+              situation: 'Telling a friend what happened yesterday (without did + V2 mistakes)',
+              dialogue: 'How was your Sunday trip to the market? Yesterday I went with my cousin to buy school shoes. Did you find a good pair? Yes, we saw a great discount and came back before dinner!',
+              practice: 'Yesterday I went to the market and found a great discount.',
+              tones: {
+                polite: 'Yesterday evening I visited the market with my cousin.',
+                casual: 'Yesterday I went to the market and got shoes on sale!'
+              },
+              commonFix: {
+                dont: 'Yesterday I did not went to the shop.',
+                doIt: 'Yesterday I did not go to the shop.'
+              },
+              tip: 'Once you say "did" (Did you go? / did not go), always keep the second verb simple!',
               vocabSpotlight: [
-                { phrase: 'Caught up on everything', meaning: 'Past tense of "catch up"—sharing recent life news.' },
-                { phrase: 'Met an old friend', meaning: 'Note the irregular past verb met (not "meeted").' }
+                { phrase: 'Found a great discount', meaning: 'Natural past-tense shopping phrase (find → found).' },
+                { phrase: 'Did not go', meaning: 'After "did", always use base verb "go" (not "went").' }
               ],
-              takeaways: ['Tell clear stories about yesterday or last weekend', 'Master common irregular verb pairs', 'Use time markers smoothly']
+              takeaways: ['Avoid "did not went" forever', 'Tell clear yesterday stories in 3 short sentences', 'Use went, saw, bought, and came smoothly']
             },
             {
               id: 'ge_3', title: 'Present Perfect Connections', sceneImg: 'assets/speakquest/conv_airport_clean.png', durationMin: 6,
-              dialogue: 'Have you traveled much this year? She has traveled to four countries this year already! What has she enjoyed the most? She has learned many phrases and made friends everywhere.',
-              practice: 'I have finished all my important tasks today.',
-              tip: 'Use "have/has + V3" when an action connects the past to right now.',
+              situation: 'Confirming bills paid, forms submitted, or tasks already done today',
+              dialogue: 'Have you paid the electricity bill for this month yet? Yes, I have just paid it through UPI! Did you save the receipt? I have saved a screenshot on my phone already.',
+              practice: 'I have just paid the bill and saved the receipt.',
+              tones: {
+                polite: 'I have already submitted the form and saved the receipt.',
+                casual: 'Done! I just paid it on UPI and took a screenshot.'
+              },
+              commonFix: {
+                dont: 'I am having two tickets already.',
+                doIt: 'I already have two tickets.'
+              },
+              tip: 'Say "I have paid / have finished" when checking off daily errands that matter right now.',
               vocabSpotlight: [
-                { phrase: 'Has traveled already', meaning: 'Present Perfect links ongoing timeframe ("this year") to now.' },
-                { phrase: 'Have finished today', meaning: 'Shows an action completed with relevance right now.' }
+                { phrase: 'Have just paid', meaning: 'Something completed moments ago that resolves an errand.' },
+                { phrase: 'Not yet, almost done', meaning: 'Polite status reply when a bill or task is still pending.' }
               ],
-              takeaways: ['Link completed tasks to the present', 'Use "already", "yet", and "just" cleanly', 'Distinguish Simple Past vs. Present Perfect']
+              takeaways: ['Confirm completed payments and chores cleanly', 'Use "just", "already", and "yet" accurately', 'Keep phone and utility updates crystal clear']
             },
             {
               id: 'ge_4', title: 'Modal Verbs for Politeness', sceneImg: 'assets/speakquest/topic_work_clean.png', durationMin: 5,
-              dialogue: 'Would you mind sharing the quarterly report before five? Not at all, I will send it across within ten minutes. Could we also review the slides briefly tomorrow? Sure, I should have everything ready by ten!',
-              practice: 'Would you mind sharing the report before five?',
-              tip: 'Use "Could" and "Would" to elevate everyday workplace politeness.',
+              situation: 'Asking neighbors, bank clerks, or bosses for a small favor respectfully',
+              dialogue: 'Would you mind turning down the TV volume slightly after ten? Not at all, sorry about that! Could we also check the water pump switch tomorrow? Sure, I should have time right before office.',
+              practice: 'Would you mind helping me check this form for a minute?',
+              tones: {
+                polite: 'Excuse me, would you mind checking this detail for me?',
+                casual: 'Hey, can you quickly check this for me?'
+              },
+              commonFix: {
+                dont: 'Please revert back me same-to-same by evening.',
+                doIt: 'Please get back to me with an update by evening.'
+              },
+              tip: 'Never say "revert back"—just say "reply" or "get back to me".',
               vocabSpotlight: [
-                { phrase: 'Would you mind + -ing', meaning: 'Softest, most polite way to ask a busy colleague for help.' },
-                { phrase: 'Not at all', meaning: 'Polite affirmative reply to "Would you mind...?" (means happy to help!).' }
+                { phrase: 'Would you mind + -ing', meaning: 'Polite, calm way to ask someone for help or quiet.' },
+                { phrase: 'Get back to me', meaning: 'Natural replacement for the common error "revert back".' }
               ],
-              takeaways: ['Choose between Can, Could, May, and Would', 'Offer helpful advice with Should', 'Express ability and certainty accurately']
+              takeaways: ['Ask neighbors or coworkers calmly without friction', 'Replace "revert back" with "reply" / "get back"', 'Use Could & Would for respectful tone']
             }
           ]
         },
@@ -497,51 +605,87 @@
           duration: '2h 00m',
           heroImg: 'assets/speakquest/conv_airport_clean.png',
           badgeId: 'trackBadgeVocab',
-          desc: 'Unlock high-impact everyday, travel, and career words with clear examples and natural collocations.',
+          desc: 'Practical words for banks, pharmacies, transit stations, family events, and everyday work calls.',
           modules: [
             {
               id: 'vb_1', title: 'Power Adjectives for Confidence', sceneImg: 'assets/speakquest/welcome_hero_clean.png', durationMin: 5,
-              dialogue: 'How did Priya handle the client Q&A so well? Staying calm, curious, and articulate makes every presentation memorable. I want my speaking style to feel more versatile too! Practice one thoughtful adjective each day.',
-              practice: 'Staying curious and articulate builds lasting confidence.',
-              tip: 'Learn adjectives in pairs with real example sentences instead of isolated lists.',
+              situation: 'Praising service, explaining yourself calmly, or describing reliable people',
+              dialogue: 'Why did everyone trust Ramesh at the store desk? He stays calm, helpful, and reliable even during rush hour! I want customers to find me trustworthy too. Just stay patient and explain prices clearly.',
+              practice: 'Staying calm, honest, and helpful builds lasting trust.',
+              tones: {
+                polite: 'Thank you for being so patient and helpful today.',
+                casual: 'You were super helpful—really appreciate it!'
+              },
+              commonFix: {
+                dont: 'I am having very tension today.',
+                doIt: 'I am feeling a little stressed today.'
+              },
+              tip: 'Upgrade "good/nice" to specific words like helpful, reliable, patient, and affordable.',
               vocabSpotlight: [
-                { phrase: 'Articulate', meaning: 'Able to express thoughts clearly, fluently, and persuasively.' },
-                { phrase: 'Versatile', meaning: 'Adaptable across different topics or situations.' }
+                { phrase: 'Reliable & trustworthy', meaning: 'Words that describe people others can depend on.' },
+                { phrase: 'Reasonable / Affordable', meaning: 'Better everyday words than "cheap" when praising fair pricing.' }
               ],
-              takeaways: ['Upgrade "good/nice" to vibrant words like articulate/versatile', 'Place adjectives before nouns cleanly', 'Express positive emotions naturally']
+              takeaways: ['Replace "having tension" with "feeling stressed"', 'Use positive everyday adjectives accurately', 'Describe service and people naturally']
             },
             {
               id: 'vb_2', title: 'Travel & Transit Vocabulary', sceneImg: 'assets/speakquest/conv_airport_clean.png', durationMin: 5,
-              dialogue: 'Excuse me, where is international baggage check-in? Right at aisle B, then take your boarding pass upstairs. Which gate should I watch for departure? Please proceed to departure gate twelve before noon!',
-              practice: 'Please proceed to departure gate twelve with your luggage.',
-              tip: 'Picture airport signs—departure, luggage claim, boarding—as visual memory anchors.',
+              situation: 'Handling railway platforms, metro tokens, and airport check-in boards',
+              dialogue: 'Excuse me, where is the ticket counter and luggage drop? Counter B is right ahead, then take your boarding pass upstairs. Which platform or gate should I watch? Please proceed to platform four before noon!',
+              practice: 'Please check the departure board before walking to your platform.',
+              tones: {
+                polite: 'Could you direct me to the luggage drop and platform four?',
+                casual: 'Hey, where is platform four from here?'
+              },
+              commonFix: {
+                dont: 'My train missed because traffic was jam.',
+                doIt: 'I missed my train because of heavy traffic.'
+              },
+              tip: 'You say "I missed the bus/train" — never "the train missed".',
               vocabSpotlight: [
-                { phrase: 'Proceed to gate twelve', meaning: 'Formal airport term meaning "walk over to gate 12".' },
-                { phrase: 'Boarding pass & luggage', meaning: 'Core travel pair for flight ticket and bags.' }
+                { phrase: 'I missed my bus/train', meaning: 'Correct grammar when you arrive too late for transport.' },
+                { phrase: 'Platform & Boarding pass', meaning: 'Essential signs at railway stations and airports.' }
               ],
-              takeaways: ['Master check-in, boarding, and itinerary terms', 'Ask clearly about delays and transfers', 'Understand public announcements easily']
+              takeaways: ['Say "I missed the train" instead of "train missed"', 'Read departure boards and platform numbers fast', 'Ask about luggage and delays politely']
             },
             {
               id: 'vb_3', title: 'Office & Collaboration Phrases', sceneImg: 'assets/speakquest/topic_work_clean.png', durationMin: 5,
-              dialogue: 'Are we still on track for this week’s sprint launch? Let us collaborate closely with colleagues to meet Friday’s milestone. Should I align with the design team this afternoon? Yes, quick alignment will keep everyone moving smoothly!',
-              practice: 'Let us collaborate closely with colleagues on this milestone.',
-              tip: 'Collocations like "meet a deadline" and "reach consensus" sound effortlessly native.',
+              situation: 'Discussing tasks with teammates, store owners, or supervisors',
+              dialogue: 'Are we ready for Saturday’s stock delivery? Let us double-check the supplier list so nothing is missing. Should we discuss the delivery timing now? Yes, let us confirm the schedule before five!',
+              practice: 'Let us discuss the delivery schedule and confirm the checklist.',
+              tones: {
+                polite: 'Could we discuss the schedule briefly before five o’clock?',
+                casual: 'Let us quickly talk about tomorrow’s plan.'
+              },
+              commonFix: {
+                dont: 'Let us discuss about the salary issue.',
+                doIt: 'Let us discuss the salary question.'
+              },
+              tip: 'Remember: never put "about" right after "discuss" (discuss the plan, not discuss about).',
               vocabSpotlight: [
-                { phrase: 'Meet Friday’s milestone', meaning: 'Collocation meaning "hit our scheduled target on time".' },
-                { phrase: 'Align with the team', meaning: 'Confirm shared understanding and next steps with coworkers.' }
+                { phrase: 'Discuss the schedule', meaning: 'Say "discuss + topic" with NO "about" after it.' },
+                { phrase: 'Double-check', meaning: 'Check something a second time carefully to avoid mistakes.' }
               ],
-              takeaways: ['Use professional action verbs in meetings', 'Speak clearly about timelines and feedback', 'Avoid overly stiff textbook phrasing']
+              takeaways: ['Drop extra "about" after discuss', 'Confirm shop or office checklists smoothly', 'Ask teammates for status calmly']
             },
             {
               id: 'vb_4', title: 'Everyday Idioms & Phrasal Verbs', sceneImg: 'assets/speakquest/lesson_video_clean.png', durationMin: 5,
-              dialogue: 'Long time no see—how have things been going? Everything is busy, and I am looking forward to catching up with you this Friday! Let us figure out a quiet spot near the park. Perfect, I cannot wait!',
-              practice: 'I am looking forward to catching up with you soon.',
-              tip: '"Look forward to" is always followed by verb-ing (e.g., seeing, catching up).',
+              situation: 'Catching up with neighbors, fixing home problems, or meeting relatives',
+              dialogue: 'Long time no see—how has family life been? Everyone is well, and I am looking forward to catching up with you over tea this Sunday! Let us figure out an easy time around five. Sounds perfect!',
+              practice: 'I am looking forward to catching up with you this Sunday.',
+              tones: {
+                polite: 'I am looking forward to meeting your family this weekend.',
+                casual: 'Can’t wait to catch up over tea on Sunday!'
+              },
+              commonFix: {
+                dont: 'I am looking forward to meet you soon.',
+                doIt: 'I am looking forward to meeting you soon.'
+              },
+              tip: 'After "looking forward to", always add -ing (meeting, seeing, speaking).',
               vocabSpotlight: [
-                { phrase: 'Looking forward to + -ing', meaning: 'Warmly excited about an upcoming plan.' },
-                { phrase: 'Catching up', meaning: 'Chatting with a friend to share life updates.' }
+                { phrase: 'Catching up', meaning: 'Sitting together to share updates after some time apart.' },
+                { phrase: 'Figure out', meaning: 'Solve a small everyday puzzle or schedule.' }
               ],
-              takeaways: ['Use "catch up", "figure out", and "look forward to"', 'Keep conversational tone relaxed and warm', 'Recognize idioms in movies and podcasts']
+              takeaways: ['Use "looking forward to + -ing" accurately', 'Talk warmly with friends and relatives', 'Understand common everyday phrasal verbs']
             }
           ]
         }
@@ -552,45 +696,72 @@
           id: 'topic_travel',
           title: 'Airport & Travel Survival',
           level: 'intermediate',
-          sub: 'Check-in, directions & hotel requests',
+          sub: 'Trains, autos, airport desks & room stays',
           badge: '✈️ 3 Modules • Travel',
           metaLine: '✈️ Travel • ⏱ 45m • +125 XP',
           duration: '45m',
           heroImg: 'assets/speakquest/conv_airport_clean.png',
-          desc: 'Original real-world dialogues for check-in counters, city transit directions, and smooth hotel stays.',
+          desc: 'Practical everyday English for train/airport check-in, auto or metro rides, and budget hotel counters.',
           modules: [
             {
               id: 'tt_1', title: 'Airport Check-In & Boarding', sceneImg: 'assets/speakquest/conv_airport_clean.png', durationMin: 5,
-              dialogue: 'Good morning! May I see your passport and booking code? Here you go—could I request a window seat if available? Let me check... yes, seat fourteen A is open for you! Thank you! Which way is security screening?',
+              situation: 'Checking baggage and asking politely for an aisle or window seat',
+              dialogue: 'Good morning! May I see your ID and ticket? Here you go—could I request a window seat if one is free? Let me check... seat fourteen A is open! Thank you—where is security screening?',
               practice: 'Could I request a window seat if one is available?',
-              tip: 'Pair "Could I request..." with "if available" so agents happily help when seats are open.',
+              tones: {
+                polite: 'Excuse me, could I request a window seat if available?',
+                casual: 'Any chance there is a window seat free?'
+              },
+              commonFix: {
+                dont: 'Give me window seat, how many luggage allowed?',
+                doIt: 'Could I have a window seat? How much luggage is allowed?'
+              },
+              tip: 'Use "How much luggage" (uncountable), never "how many luggages".',
               vocabSpotlight: [
-                { phrase: 'If available', meaning: 'Soft, polite qualifier for seat or room upgrade requests.' },
-                { phrase: 'Security screening', meaning: 'Airport bag and passenger X-ray checkpoint.' }
+                { phrase: 'How much luggage', meaning: 'Always treat "luggage/baggage" as singular—never add "s".' },
+                { phrase: 'If available', meaning: 'Friendly phrase that makes agents eager to help.' }
               ],
-              takeaways: ['Present documents confidently at check-in', 'Request window or aisle seats politely', 'Locate security lanes and boarding gates fast']
+              takeaways: ['Present ID and tickets calmly at desks', 'Say "luggage" without -s cleanly', 'Locate gates and railway platforms fast']
             },
             {
               id: 'tt_2', title: 'Asking Directions & City Transit', sceneImg: 'assets/speakquest/lesson_video_clean.png', durationMin: 5,
-              dialogue: 'Excuse me, does this shuttle go straight to Central Terminal? It stops two blocks away, near City Plaza. Should I transfer to the green line there? Yes, just follow the overhead metro signs downstairs!',
-              practice: 'Does this shuttle go straight to Central Terminal?',
-              tip: 'Confirm direction + stop count right away so you never miss your transfer stop.',
+              situation: 'Confirming fare, route, and exact drop-off stop with a cab or auto driver',
+              dialogue: 'Excuse me, will you go to the Main Railway Station by meter? Yes, hop in—two-fifty round trip or meter rate. Could you stop right outside Gate Two near the footbridge? No problem, I will drop you right at the gate!',
+              practice: 'Could you please drop me right outside Station Gate Two?',
+              tones: {
+                polite: 'Excuse me, could you stop near the main gate footbridge?',
+                casual: 'Bhaiya, stop right here near Gate Two, please!'
+              },
+              commonFix: {
+                dont: 'Make me drop at station front side.',
+                doIt: 'Please drop me off in front of the station.'
+              },
+              tip: 'Always say "drop me off" or "stop near..." — clear and natural in any city.',
               vocabSpotlight: [
-                { phrase: 'Two blocks away', meaning: 'Common distance measure in cities (~200 meters).' },
-                { phrase: 'Transfer to the green line', meaning: 'Switch trains or buses onto another route.' }
+                { phrase: 'Drop me off at...', meaning: 'Standard phrase when telling a cab or auto where to stop.' },
+                { phrase: 'Hop in', meaning: 'Friendly driver phrase meaning "get inside the vehicle".' }
               ],
-              takeaways: ['Ask clearly about direct routes vs. transfers', 'Follow street landmarks and overhead signs', 'Confirm fare or ticket rules politely']
+              takeaways: ['Agree on meter or fare upfront calmly', 'Use clear street landmarks for drop-off', 'Ask about metro token or card counters']
             },
             {
               id: 'tt_3', title: 'Hotel Check-In & Room Requests', sceneImg: 'assets/speakquest/course_cafe_clean.png', durationMin: 5,
-              dialogue: 'Welcome! Do you have a reservation under your name? Yes, I booked a quiet room for two nights under Aarav. You are all set in room four zero two—breakfast starts at seven! Wonderful, could I also have an extra towel sent up?',
-              practice: 'I booked a quiet room for two nights under my name.',
-              tip: 'Always confirm breakfast hours and Wi-Fi password smoothly right at reception.',
+              situation: 'Checking into a lodge or family hotel and asking about Wi-Fi & hot water',
+              dialogue: 'Welcome! Do you have a booking under your name? Yes, I booked a family room for two nights under Sharma. You are all set in room two zero five—checkout is eleven AM! Thank you—what is the Wi-Fi password and geyser switch location?',
+              practice: 'I have a booking for two nights—what time is checkout?',
+              tones: {
+                polite: 'Hello, I have a booking under my name. Could you share the Wi-Fi password?',
+                casual: 'Hi, checking in under Sharma! What is the Wi-Fi password?'
+              },
+              commonFix: {
+                dont: 'My luggage is staying in room, give hot water.',
+                doIt: 'Could you help me with my bags and turn on the hot water?'
+              },
+              tip: 'Check checkout time, breakfast timing, and Wi-Fi login together at the desk once.',
               vocabSpotlight: [
-                { phrase: 'Under my name', meaning: 'How you identify a hotel or restaurant booking.' },
-                { phrase: 'All set', meaning: 'Friendly phrase meaning everything is confirmed and ready.' }
+                { phrase: 'Under my name', meaning: 'Shows whose name was used to reserve the room.' },
+                { phrase: 'Checkout time', meaning: 'Hour when guests must hand back room keys.' }
               ],
-              takeaways: ['Check in smoothly using booking names', 'Ask politely for quiet rooms or extra amenities', 'Confirm breakfast timings and check-out rules']
+              takeaways: ['Confirm room bookings cleanly by name', 'Ask politely about hot water, AC, or extra towels', 'Check checkout timing to avoid extra charges']
             }
           ]
         },
@@ -598,45 +769,72 @@
           id: 'topic_work',
           title: 'Office & Interviews',
           level: 'advanced',
-          sub: 'Interviews, Zoom updates & clear deadlines',
+          sub: 'First interviews, reception & bank/admin tasks',
           badge: '💼 3 Modules • Career',
           metaLine: '💼 Career • ⏱ 50m • +125 XP',
           duration: '50m',
           heroImg: 'assets/speakquest/topic_work_clean.png',
-          desc: 'Dedicated workplace modules to ace interviews, run crisp video meetings, and align on project deadlines.',
+          desc: 'Practical English for first-time job interviews, polite work calls, and handling bank or government counters.',
           modules: [
             {
               id: 'tw_1', title: 'Self-Intro in Job Interviews', sceneImg: 'assets/speakquest/topic_work_clean.png', durationMin: 6,
-              dialogue: 'Tell me briefly about your background and recent work. Over the past three years, I have led customer support workflows and reduced response times by thirty percent. What motivates you most in a team? Solving real user problems collaboratively and keeping communication transparent!',
-              practice: 'Over the past three years, I have improved key team workflows.',
-              tip: 'Keep interview intros under 45 seconds using Present -> Result -> Motivation.',
+              situation: 'Answering "Tell me about yourself" in your first retail, support, or office interview',
+              dialogue: 'Please sit down—tell me briefly about your background and skills. Thank you for this opportunity! I completed my graduation last year and worked part-time helping customers with billing and stock. What are your main strengths? I stay punctual, learn new billing apps quickly, and speak politely with every customer.',
+              practice: 'Thank you for this opportunity—I am punctual and learn quickly.',
+              tones: {
+                polite: 'Thank you for meeting me today. I am reliable and eager to learn.',
+                casual: 'Thanks for calling me in! I learn fast and love helping customers.'
+              },
+              commonFix: {
+                dont: 'Myself Rohit, I passed out in 2024 from college.',
+                doIt: 'I am Rohit, and I graduated from college in 2024.'
+              },
+              tip: 'Remember: "passed out" means fainted! Always say "graduated" or "completed my studies".',
               vocabSpotlight: [
-                { phrase: 'Over the past three years', meaning: 'Natural opening anchor paired with Present Perfect ("I have led...").' },
-                { phrase: 'Transparent communication', meaning: 'Clear, honest updates shared across teammates.' }
+                { phrase: 'Graduated in 2024', meaning: 'Correct replacement for "passed out" when talking about school/college.' },
+                { phrase: 'Eager to learn', meaning: 'Positive way to show openness to training even as a fresher.' }
               ],
-              takeaways: ['Structure confident 30-second interview intros', 'Highlight measurable outcomes cleanly', 'Explain why the role excites you']
+              takeaways: ['Replace "Myself..." and "passed out" smoothly', 'Highlight punctuality and fast learning', 'Stay calm during HR follow-up questions']
             },
             {
               id: 'tw_2', title: 'Polite Video Meeting Updates', sceneImg: 'assets/speakquest/topic_work_clean.png', durationMin: 5,
-              dialogue: 'Can everyone hear me clearly on this call? Yes, loud and clear—please go ahead with your update! Today I wrapped up user testing and will share insights this afternoon. Quick question before we wrap: do we need final sign-off by Thursday?',
-              practice: 'Can everyone hear me clearly? Let me share a quick update.',
-              tip: 'Signal transitions ("Quick update", "Before we wrap") so remote calls stay crisp.',
+              situation: 'Giving a short daily status update or checking phone/mic audio calmly',
+              dialogue: 'Am I audible clearly on this call? Yes, loud and clear—please go ahead! Today I verified all twenty customer receipts and resolved two pending UPI refunds. Do you need help from anyone else? Just a quick approval from accounts before five.',
+              practice: 'Today I verified all customer receipts and resolved two refunds.',
+              tones: {
+                polite: 'Can everyone hear me clearly? Here is my quick update for today.',
+                casual: 'Quick update from my side—all receipts are verified!'
+              },
+              commonFix: {
+                dont: 'Am I audible or voice is cracking-cracking?',
+                doIt: 'Can you hear me clearly, or is my audio breaking up?'
+              },
+              tip: 'Say "breaking up" instead of "voice is cracking"—every remote team understands it cleanly.',
               vocabSpotlight: [
-                { phrase: 'Loud and clear', meaning: 'Polite confirmation that someone’s microphone audio is crisp.' },
-                { phrase: 'Wrapped up', meaning: 'Idiomatic way to say "completed" a task cleanly.' }
+                { phrase: 'Audio is breaking up', meaning: 'Natural way to report poor mobile or internet sound.' },
+                { phrase: 'Pending approval', meaning: 'Waiting for a manager or clerk to sign off.' }
               ],
-              takeaways: ['Check audio politely on remote calls', 'Give concise 3-sentence standup updates', 'Ask clarifying questions before hanging up']
+              takeaways: ['Check call clarity professionally', 'Share what you finished in 2 clean sentences', 'Mention blockers politely without blaming']
             },
             {
               id: 'tw_3', title: 'Asking for Deadline Clarity', sceneImg: 'assets/speakquest/topic_work_clean.png', durationMin: 5,
-              dialogue: 'I want to make sure I prioritize this deck properly—is Friday morning our firm deadline? Aiming for Thursday end of day would help us review early. Got it! Would you prefer a quick outline first tomorrow afternoon? That would be super helpful, thank you!',
-              practice: 'I want to prioritize this properly—when is our target deadline?',
-              tip: 'Offer an early draft or outline—managers love proactive communication.',
+              situation: 'Clarifying bank KYC timing, salary date, or when a supervisor expects a file',
+              dialogue: 'I want to finish this customer file properly—do you need it before lunch or end of day? Aiming for four PM would let us double-check everything. Got it! Should I leave a printed copy on your desk? Yes, that works best—thank you!',
+              practice: 'I want to finish this accurately—is four PM okay for submission?',
+              tones: {
+                polite: 'Could you please confirm whether we need this finalized by four PM?',
+                casual: 'Just checking—is four PM good for sending this over?'
+              },
+              commonFix: {
+                dont: 'Tell exact time when you want, hurry is too much.',
+                doIt: 'Could you let me know what time you need this by?'
+              },
+              tip: 'Always propose a concrete time ("Is 4 PM okay?") so managers only need a quick yes.',
               vocabSpotlight: [
-                { phrase: 'Prioritize properly', meaning: 'Focus on the most urgent deliverables first.' },
-                { phrase: 'End of day (EOD)', meaning: 'Standard workplace phrase for closing business hours (~5–6 PM).' }
+                { phrase: 'By four PM / End of day', meaning: 'Sets an unmistakable deadline with zero confusion.' },
+                { phrase: 'Double-check', meaning: 'Verify spelling, amounts, and account numbers carefully.' }
               ],
-              takeaways: ['Clarify priorities calmly without sounding stressed', 'Propose early draft checkpoints', 'Confirm expectations in writing politely']
+              takeaways: ['Clarify deadlines without sounding stressed', 'Offer printed or digital confirmation cleanly', 'Confirm timings politely']
             }
           ]
         },
@@ -644,45 +842,72 @@
           id: 'topic_daily',
           title: 'Daily Life & Dining',
           level: 'beginner',
-          sub: 'Cafes, friendly neighbors & smart shopping',
+          sub: 'Delivery calls, kirana/market prices & neighbor chats',
           badge: '☕ 3 Modules • Daily',
           metaLine: '☕ Daily • ⏱ 45m • +125 XP',
           duration: '45m',
           heroImg: 'assets/speakquest/course_cafe_clean.png',
-          desc: 'Original everyday situations for ordering food naturally, chatting with neighbors, and handling shop exchanges.',
+          desc: 'Everyday English for talking to delivery riders, asking market prices politely, and chatting with neighbors.',
           modules: [
             {
               id: 'td_1', title: 'Ordering Custom Meals at Cafes', sceneImg: 'assets/speakquest/course_cafe_clean.png', durationMin: 4,
-              dialogue: 'Hi there! Ready to order, or do you need a moment? I would love the grilled veggie wrap, please—could you hold the spicy sauce? No problem at all, we will keep it mild! Thank you, and could I also get a glass of water?',
-              practice: 'Could you make that mild and hold the spicy sauce, please?',
-              tip: 'Use "hold the..." or "on the side" for effortless customization anywhere.',
+              situation: 'Handling a delivery rider at your gate OR ordering mild, less-oily food cleanly',
+              dialogue: 'Hello, I am waiting at the main apartment gate with your food order! Thanks—please leave it with the security guard or ring Flat 3B! Sure, could you share the delivery PIN please? The code is four eight two—thank you for riding in this rain!',
+              practice: 'Please leave the parcel at the gate—here is the delivery code.',
+              tones: {
+                polite: 'Hello! Please pass the gate—I will come down to collect it right away.',
+                casual: 'Hey! Just leave it with the guard—thanks a lot!'
+              },
+              commonFix: {
+                dont: 'Come fast near building, put parcel down side.',
+                doIt: 'Please wait by the main gate—you can hand it to the guard.'
+              },
+              tip: 'Give delivery callers a gate color or shop name plus your 4-digit PIN cleanly.',
               vocabSpotlight: [
-                { phrase: 'Hold the sauce / on the side', meaning: '"Leave it out" vs. "serve it separately in a small cup".' },
-                { phrase: 'Do you need a moment?', meaning: 'Waiter asking if you want more time reading the menu.' }
+                { phrase: 'Hand it to the guard', meaning: 'Clear instruction for apartment or office deliveries.' },
+                { phrase: 'Less spicy / Less oil', meaning: 'Simple customization phrases for tiffin or street food.' }
               ],
-              takeaways: ['Ask servers for extra time politely', 'Customize spice levels and ingredients cleanly', 'Thank staff warmly after ordering']
+              takeaways: ['Guide parcel riders on phone without confusion', 'Say PIN digits clearly one by one', 'Customize food cleanly with "less spicy / on the side"']
             },
             {
               id: 'td_2', title: 'Friendly Small Talk With Neighbors', sceneImg: 'assets/speakquest/lesson_video_clean.png', durationMin: 4,
-              dialogue: 'Lovely breezy weather we are having today! Yes, it feels wonderful after all that rain yesterday. Did you try that new bakery around the corner yet? Not yet, though their fresh bread smells amazing every morning!',
-              practice: 'Lovely weather today! Have you tried the new bakery nearby?',
-              tip: 'Observations about local weather or neighborhood spots make effortless icebreakers.',
+              situation: 'Meeting a neighbor on the stairs, lift, or clinic waiting room',
+              dialogue: 'How has your week been—feeling better after that mild fever? Much better now, thank you for asking! How are the kids doing with school exams? Everything is going smoothly, though we are all ready for Sunday rest!',
+              practice: 'Much better now, thank you so much for asking!',
+              tones: {
+                polite: 'We are all doing well, thank you kindly for asking.',
+                casual: 'Much better now—thanks for checking in!'
+              },
+              commonFix: {
+                dont: 'I am having cold and fever from yesterday.',
+                doIt: 'I have had a cold and fever since yesterday.'
+              },
+              tip: 'Notice: say "I have a cold" (never "I am having a cold") and "since yesterday" for start time.',
               vocabSpotlight: [
-                { phrase: 'Around the corner', meaning: 'Very close by on the next street.' },
-                { phrase: 'Not yet, though...', meaning: 'Natural two-part answer keeping small talk warm.' }
+                { phrase: 'Thank you for checking in', meaning: 'Warm reply when someone asks about your health or family.' },
+                { phrase: 'Have a cold / fever', meaning: 'Natural phrasing without -ing.' }
               ],
-              takeaways: ['Start light chats in elevators or hallways', 'Ask friendly neighborhood questions', 'Keep replies upbeat without awkward silences']
+              takeaways: ['Answer health & family questions warmly', 'Say "I have a cold" without -ing', 'Start friendly chats in waiting rooms or elevators']
             },
             {
               id: 'td_3', title: 'Smart Shopping & Polite Returns', sceneImg: 'assets/speakquest/course_cafe_clean.png', durationMin: 5,
-              dialogue: 'Excuse me, do you carry this jacket in a medium? Let me check our back shelf for you right now. Actually, I bought a large yesterday with the receipt—may I exchange sizes? Of course! I will swap that right away for you.',
-              practice: 'I have the receipt—may I exchange this for a medium?',
-              tip: 'Mentioning "I have the receipt" upfront makes retail exchanges fast and smooth.',
+              situation: 'Bargaining politely at a local market or exchanging an item at a shop counter',
+              dialogue: 'Excuse me, how much is this cotton shirt? Six hundred rupees—it is pure cotton. That looks nice, could you offer a small discount for two shirts? Since you are buying two, I can give both for eleven hundred—and keep the bill in case you need a size swap!',
+              practice: 'Could you offer a better price if I buy two? Please keep the receipt.',
+              tones: {
+                polite: 'Excuse me, is there any discount available, or may I exchange sizes with the bill?',
+                casual: 'Bhaiya, what is your best price for two?'
+              },
+              commonFix: {
+                dont: 'This cloth cost too high, make cheap rate.',
+                doIt: 'That is a bit above my budget—could you give your best price?'
+              },
+              tip: 'Saying "a bit above my budget" keeps bargaining polite and respectful for both sides.',
               vocabSpotlight: [
-                { phrase: 'Do you carry this in...', meaning: 'Natural retail phrase to ask if a store stocks a size/color.' },
-                { phrase: 'Exchange / swap sizes', meaning: 'Trade an unworn item for a better fit.' }
+                { phrase: 'A bit above my budget', meaning: 'Respectful way to say an item feels too expensive.' },
+                { phrase: 'Size swap / with the bill', meaning: 'Clear retail phrase for exchanging unworn clothes.' }
               ],
-              takeaways: ['Ask clearly for sizes and stock checks', 'Handle returns or exchanges confidently', 'Understand store refund questions']
+              takeaways: ['Ask for discounts respectfully without rudeness', 'Check exchange policies before paying', 'Use UPI or exact change smoothly']
             }
           ]
         },
@@ -690,45 +915,72 @@
           id: 'topic_confidence',
           title: 'Confidence & First Impressions',
           level: 'intermediate',
-          sub: 'Icebreakers, stories & polite opinions',
+          sub: 'Doctor visits, school PTMs & speaking up calmly',
           badge: '🗣️ 3 Modules • Fluency',
           metaLine: '🗣️ Fluency • ⏱ 45m • +125 XP',
           duration: '45m',
           heroImg: 'assets/speakquest/welcome_hero_clean.png',
-          desc: 'Practical fluency lessons to start natural conversations, tell engaging short stories, and share views tactfully.',
+          desc: 'Build everyday courage for doctor consultations, bank help desks, parent-teacher talks, and calm disagreements.',
           modules: [
             {
               id: 'tc_1', title: 'Breaking the Ice Naturally', sceneImg: 'assets/speakquest/welcome_hero_clean.png', durationMin: 5,
-              dialogue: 'Hi! Is this your first time attending this workshop too? Yes, it is—how did you hear about the speaker? A colleague recommended her podcast last month! Oh nice, I would love the link after the session!',
-              practice: 'Is this your first time here too? How did you hear about it?',
-              tip: 'Shared context questions ("first time here?", "great talk!") feel 100% natural.',
+              situation: 'Talking clearly with your child’s teacher or an apartment committee member',
+              dialogue: 'Hello ma’am! How is Ananya doing in class this month? She is attentive and finishes her homework, though she feels shy reading aloud. Thank you for letting me know—we will practice ten minutes daily at home! Please message me anytime if she misses anything.',
+              practice: 'Thank you for letting me know—we will practice together at home.',
+              tones: {
+                polite: 'Thank you for your feedback, ma’am. How can we support her better at home?',
+                casual: 'Thanks for telling me—we will definitely work on that at home!'
+              },
+              commonFix: {
+                dont: 'What complaint is coming from my child?',
+                doIt: 'What areas can my child improve on this term?'
+              },
+              tip: 'Frame parent-teacher or bank questions positively ("How can we improve?" instead of "What complaint?").',
               vocabSpotlight: [
-                { phrase: 'How did you hear about...', meaning: 'Easy conversation starter at events, classes, or meetups.' },
-                { phrase: 'I would love the link', meaning: 'Friendly way to keep a new connection going.' }
+                { phrase: 'Thank you for letting me know', meaning: 'Calm, cooperative reply to feedback at school or work.' },
+                { phrase: 'Areas to improve', meaning: 'Respectful phrase when asking for constructive advice.' }
               ],
-              takeaways: ['Open conversations cleanly at events', 'Find shared interests in two questions', 'Wrap up introductions memorably']
+              takeaways: ['Speak calmly at school PTMs or society meetings', 'Ask positive follow-up questions', 'Close conversations warmly']
             },
             {
               id: 'tc_2', title: 'Telling Short Weekend Stories', sceneImg: 'assets/speakquest/lesson_video_clean.png', durationMin: 5,
-              dialogue: 'Do anything fun over the weekend? Yes! We drove up to the lake early Saturday morning. Sounds peaceful—how was the drive back? Smooth on the way there, though we got caught in a quick rain shower later!',
-              practice: 'We drove up early Saturday and had a relaxing afternoon.',
-              tip: 'Use "First...", "Then...", "On the way back..." to give mini-stories crisp structure.',
+              situation: 'Explaining what happened over the weekend OR describing symptoms to a doctor',
+              dialogue: 'How did your Saturday turn out? Earlier we planned a picnic, then it started drizzling around noon! So what did you do instead? We picked up hot samosas on the way home and played carrom indoors!',
+              practice: 'We planned to go out, but heavy rain kept us indoors.',
+              tones: {
+                polite: 'Earlier we planned to visit the park, though rain kept us at home.',
+                casual: 'It started pouring around noon, so we just had tea and snacks indoors!'
+              },
+              commonFix: {
+                dont: 'From morning I am waiting for bus stop.',
+                doIt: 'I have been waiting at the bus stop since morning.'
+              },
+              tip: 'Use "since" for a starting point ("since morning / since Monday") and "for" for hours ("for 20 minutes").',
               vocabSpotlight: [
-                { phrase: 'Got caught in a rain shower', meaning: 'Unexpectedly experienced rain while outside.' },
-                { phrase: 'On the way there', meaning: 'During the journey to your destination.' }
+                { phrase: 'Since morning / Since Monday', meaning: 'Always use "since" for when an action started.' },
+                { phrase: 'Ended up staying indoors', meaning: 'Handy phrase when plans changed unexpectedly.' }
               ],
-              takeaways: ['Share weekend highlights with clear sequence', 'Use vivid time connectors smoothly', 'React warmly to friends’ stories']
+              takeaways: ['Tell everyday stories cleanly in order', 'Use "since" vs "for" naturally', 'Describe unexpected plan changes smoothly']
             },
             {
               id: 'tc_3', title: 'Expressing Opinions Politely', sceneImg: 'assets/speakquest/topic_work_clean.png', durationMin: 5,
-              dialogue: 'What did you think of the new schedule layout? In my view, starting half an hour later helps commuters. I see your point, though some teams prefer quiet mornings. That makes sense—maybe we could pilot it for two weeks!',
-              practice: 'I see your point, and from my perspective mornings work well.',
-              tip: 'Validate the other person ("I see your point") before offering a contrasting idea.',
+              situation: 'Checking a wrong bill, UPI failure, or polite disagreement without raising your voice',
+              dialogue: 'Excuse me, there seems to be a small mistake in this bill—two items were scanned twice. Let me check the receipt right away! Yes, see line three—my UPI already debited once, so I only need that duplicate removed. Sorry for the trouble, we will fix it in one minute!',
+              practice: 'Excuse me, there seems to be a small error on this receipt.',
+              tones: {
+                polite: 'Excuse me, could we kindly check this line? I believe it was billed twice.',
+                casual: 'Hey, I think this item got added twice—can you check once?'
+              },
+              commonFix: {
+                dont: 'Why you cheated me, extra money cut on bill!',
+                doIt: 'Excuse me, there seems to be an extra charge on this bill.'
+              },
+              tip: 'Saying "There seems to be..." softens billing corrections so clerks fix them fast.',
               vocabSpotlight: [
-                { phrase: 'I see your point, though...', meaning: 'Respectful way to acknowledge another idea before sharing yours.' },
-                { phrase: 'Pilot it for two weeks', meaning: 'Suggest a small, low-risk trial period.' }
+                { phrase: 'There seems to be...', meaning: 'Polite way to point out a mistake without accusing anyone.' },
+                { phrase: 'Billed / debited twice', meaning: 'Exact phrase for double charges at shops or banks.' }
               ],
-              takeaways: ['Agree or disagree respectfully without bluntness', 'Use "In my view" and "From my perspective"', 'Propose constructive compromises']
+              takeaways: ['Point out billing or bank errors calmly', 'Avoid blaming language that causes arguments', 'Verify refunds and receipts smoothly']
             }
           ]
         }
@@ -1618,6 +1870,42 @@
           });
         }
 
+        const toneFixCard = document.getElementById('videoToneAndFixCard');
+        const tonesRow = document.getElementById('videoTonesRow');
+        const fixCompareRow = document.getElementById('videoFixCompareRow');
+        if (toneFixCard && tonesRow && fixCompareRow) {
+          const hasTones = !!(mod.tones && (mod.tones.polite || mod.tones.casual));
+          const hasFix = !!(mod.commonFix && (mod.commonFix.dont || mod.commonFix.doIt));
+          toneFixCard.style.display = (hasTones || hasFix) ? 'flex' : 'none';
+          if (hasTones) {
+            tonesRow.innerHTML = [
+              { label: '🤝 Polite / Respectful (Seniors, Strangers, Office)', text: mod.tones.polite || '' },
+              { label: '😊 Casual / Everyday (Friends, Neighbors, Market)', text: mod.tones.casual || '' }
+            ].filter(t => t.text).map((t, tIdx) => `
+              <button type="button" class="sq-tone-chip-btn" data-tone-say="${tIdx}">
+                <span class="sq-tone-chip-head"><span>${t.label}</span><span>🔊</span></span>
+                <span class="sq-tone-chip-text">${t.text}</span>
+              </button>
+            `).join('');
+            tonesRow.querySelectorAll('[data-tone-say]').forEach((btn, i) => {
+              const phrase = i === 0 ? mod.tones.polite : mod.tones.casual;
+              btn.onclick = () => speakShortPhrase(phrase);
+            });
+          } else {
+            tonesRow.innerHTML = '';
+          }
+          if (hasFix) {
+            fixCompareRow.innerHTML = `
+              <div class="sq-fix-pill dont"><span>❌ Don't say:</span><span>"${mod.commonFix.dont}"</span></div>
+              <button type="button" class="sq-fix-pill say" id="videoSayBetterBtn"><span>✅ Say this:</span><span>"${mod.commonFix.doIt}" 🔊</span></button>
+            `;
+            const betterBtn = document.getElementById('videoSayBetterBtn');
+            if (betterBtn) betterBtn.onclick = () => speakShortPhrase(mod.commonFix.doIt);
+          } else {
+            fixCompareRow.innerHTML = '';
+          }
+        }
+
         renderInlinePracticePanel(mod);
 
         // Render synchronized interactive dialogue transcript
@@ -2007,8 +2295,12 @@
           pStudioBtn.onclick = () => {
             const track = getTrackById(currentTrackId);
             const mod = track.modules[currentModuleIndex] || track.modules[0];
-            const prompt = document.getElementById('targetSentenceDisplay');
-            if (prompt) prompt.textContent = mod.practice;
+            if (typeof window.setSpeakStudioPrompt === 'function') {
+              window.setSpeakStudioPrompt(mod);
+            } else {
+              const prompt = document.getElementById('targetSentenceDisplay');
+              if (prompt) prompt.textContent = mod.practice;
+            }
             switchScreen('practiceSpeaking');
           };
         }
@@ -2097,8 +2389,12 @@
             markCurrentModuleComplete(true);
             const track = getTrackById(currentTrackId);
             const mod = track.modules[currentModuleIndex] || track.modules[0];
-            const prompt = document.getElementById('targetSentenceDisplay');
-            if (prompt) prompt.textContent = mod.practice;
+            if (typeof window.setSpeakStudioPrompt === 'function') {
+              window.setSpeakStudioPrompt(mod);
+            } else {
+              const prompt = document.getElementById('targetSentenceDisplay');
+              if (prompt) prompt.textContent = mod.practice;
+            }
             switchScreen('practiceSpeaking');
           };
         }
@@ -2254,206 +2550,221 @@
         beginner: [
           {
             id: 'gb1', title: 'Present Simple Tense',
-            desc: 'Used for daily habits, routines, general truths, and permanent facts.',
+            desc: 'Used for daily habits, routines, general truths, and everyday schedules.',
             formula: 'Subject + Base Verb (+ s/es for He/She/It)',
-            examples: ['I <strong>drink</strong> coffee every morning.', 'She <strong>speaks</strong> English clearly.', 'Trains <strong>arrive</strong> at 9 AM.'],
-            practice: 'She speaks English clearly.'
+            commonFix: { dont: 'I am waking up at 6 AM daily.', doIt: 'I wake up at 6 AM every day.' },
+            examples: ['I <strong>drink</strong> masala tea every morning.', 'She <strong>speaks</strong> clearly with customers.', 'The morning bus <strong>arrives</strong> at 8:30 AM.'],
+            practice: 'She speaks politely with every customer.'
           },
           {
             id: 'gb2', title: 'Present Continuous Tense',
             desc: 'Describes actions happening right now at the moment of speaking.',
             formula: 'Subject + am / is / are + Verb-ing',
-            examples: ['I <strong>am learning</strong> new words today.', 'They <strong>are waiting</strong> at the station.', 'He <strong>is writing</strong> a message.'],
-            practice: 'I am learning new words today.'
+            commonFix: { dont: 'I am having a cold since yesterday.', doIt: 'I have a cold (never add -ing to have/know).' },
+            examples: ['I <strong>am waiting</strong> near the main gate.', 'They <strong>are checking</strong> the delivery receipt.', 'He <strong>is paying</strong> at the UPI counter.'],
+            practice: 'I am waiting outside the main gate right now.'
           },
           {
             id: 'gb3', title: 'Articles: A, An & The',
-            desc: 'Use "a/an" for general singular nouns and "the" for specific known nouns.',
+            desc: 'Use "a/an" for general singular nouns and "the" for specific known places or things.',
             formula: 'a + consonant sound | an + vowel sound | the + specific',
-            examples: ['I need <strong>an</strong> umbrella today.', 'Please open <strong>the</strong> front window.', 'She bought <strong>a</strong> ticket.'],
-            practice: 'I need an umbrella today.'
+            commonFix: { dont: 'I need umbrella because rain started.', doIt: 'I need an umbrella because it started raining.' },
+            examples: ['Please give me <strong>a</strong> printed bill.', 'Wait right outside <strong>the</strong> green gate.', 'Take <strong>an</strong> auto if you are running late.'],
+            practice: 'Please take an umbrella and keep the receipt.'
           },
           {
             id: 'gb4', title: 'Simple Past Tense',
-            desc: 'Used for completed actions that happened at a definite time in the past.',
+            desc: 'Used for completed actions that happened yesterday or at a definite past time.',
             formula: 'Subject + Past Verb (V2) / did + Base Verb',
-            examples: ['We <strong>visited</strong> the museum yesterday.', 'Did you <strong>call</strong> your friend?', 'He <strong>finished</strong> breakfast early.'],
-            practice: 'We visited the museum yesterday.'
+            commonFix: { dont: 'Yesterday I did not went to the bank.', doIt: 'Yesterday I did not go to the bank.' },
+            examples: ['We <strong>bought</strong> vegetables at the morning market.', 'Did you <strong>receive</strong> the OTP message?', 'He <strong>paid</strong> the electricity bill last night.'],
+            practice: 'Did you receive the delivery OTP yesterday?'
           },
           {
             id: 'gb5', title: 'Polite Requests with Can',
-            desc: 'Ask for help or permission politely in everyday situations.',
-            formula: 'Can + Subject + Base Verb + please?',
-            examples: ['<strong>Can you help</strong> me carry this?', '<strong>Can I sit</strong> beside the window?', '<strong>Can we meet</strong> at five?'],
-            practice: 'Can you help me carry this?'
+            desc: 'Ask strangers, neighbors, or clerks for help politely without sounding bossy.',
+            formula: 'Can / Could + Subject + Base Verb + please?',
+            commonFix: { dont: 'Give me one glass water fast.', doIt: 'Can I please have a glass of water?' },
+            examples: ['<strong>Can you check</strong> this UPI payment once?', '<strong>Can I sit</strong> beside the window please?', '<strong>Can we speak</strong> after my work shift at five?'],
+            practice: 'Can you help me check this form, please?'
           }
         ],
         intermediate: [
           {
             id: 'gi1', title: 'Present Perfect Tense',
-            desc: 'Used for actions completed at an unspecified past time linked to the present.',
+            desc: 'Used for completed errands, bills, or life updates connected to right now.',
             formula: 'Have / Has + V3 (past participle)',
-            examples: ['I <strong>have finished</strong> my work.', 'She <strong>has visited</strong> Delhi.', 'We <strong>have seen</strong> this movie.'],
-            practice: 'I have finished my work.'
+            commonFix: { dont: 'Myself finished the KYC form already.', doIt: 'I have finished the KYC form already.' },
+            examples: ['I <strong>have paid</strong> the shopkeeper by UPI.', 'She <strong>has submitted</strong> her college application.', 'We <strong>have spoken</strong> to the plumber already.'],
+            practice: 'I have paid the bill and saved the receipt.'
           },
           {
             id: 'gi2', title: 'Modal Verbs (Could / Should)',
-            desc: 'Express polite requests, possibilities, and helpful advice naturally.',
+            desc: 'Make respectful requests at banks/clinics and give friendly advice naturally.',
             formula: 'Subject + Could / Should + Base Verb',
-            examples: ['<strong>Could you tell</strong> me the way?', 'You <strong>should practice</strong> for ten minutes.', 'We <strong>could take</strong> the metro.'],
-            practice: 'Could you tell me the way?'
+            commonFix: { dont: 'Please revert back me same today.', doIt: 'Could you please reply to me by evening?' },
+            examples: ['<strong>Could you tell</strong> me which counter is for KYC?', 'You <strong>should keep</strong> the receipt for seven days.', 'We <strong>could take</strong> the metro to save time.'],
+            practice: 'Could you tell me which counter handles passbooks?'
           },
           {
             id: 'gi3', title: 'Since vs. For',
-            desc: 'Use "since" with a starting point in time, and "for" with a duration.',
-            formula: 'for + duration (3 years) | since + start point (2022)',
-            examples: ['I have lived here <strong>for</strong> five years.', 'She has studied English <strong>since</strong> Monday.', 'We stayed <strong>for</strong> two hours.'],
-            practice: 'I have lived here for five years.'
+            desc: 'Use "since" with a start point (since morning / 2022) and "for" with total time (for 20 minutes / 3 years).',
+            formula: 'for + duration (2 hours) | since + start time (8 AM)',
+            commonFix: { dont: 'I am waiting here from two hours.', doIt: 'I have been waiting here for two hours.' },
+            examples: ['We have waited at the clinic <strong>for</strong> forty minutes.', 'She has worked at the store <strong>since</strong> Monday.', 'It has been raining <strong>since</strong> early morning.'],
+            practice: 'I have lived in this neighborhood for five years.'
           },
           {
             id: 'gi4', title: 'Future: Will vs. Going To',
-            desc: 'Use "going to" for prior plans, and "will" for instant decisions or promises.',
+            desc: 'Use "going to" for existing plans, and "will" for quick promises or spontaneous help.',
             formula: 'am/is/are going to + Verb | will + Verb',
-            examples: ['I <strong>am going to call</strong> him tonight.', 'Wait, I <strong>will open</strong> the door.', 'It <strong>is going to rain</strong> soon.'],
-            practice: 'I am going to call him tonight.'
+            commonFix: { dont: 'I will call you back within five minute.', doIt: 'I will call you right back in five minutes.' },
+            examples: ['I <strong>am going to visit</strong> the bank tomorrow morning.', 'Wait—I <strong>will hold</strong> the door for you!', 'We <strong>are going to buy</strong> school books this evening.'],
+            practice: 'I am going to pay the electric bill tomorrow morning.'
           },
           {
             id: 'gi5', title: 'First Conditional',
-            desc: 'Express real and likely future results based on a condition.',
+            desc: 'Plan real everyday backup steps when schedules, traffic, or weather change.',
             formula: 'If + Present Simple, Subject + will + Verb',
-            examples: ['If you practice daily, fluency <strong>will grow</strong>.', 'If the train is late, we <strong>will take</strong> a taxi.', 'She <strong>will help</strong> if you ask.'],
-            practice: 'If you practice daily, fluency will grow.'
+            commonFix: { dont: 'If it will rain, we will take auto.', doIt: 'If it rains, we will take an auto.' },
+            examples: ['If the bus is delayed, I <strong>will take</strong> a shared auto.', 'If you ask politely, the clerk <strong>will explain</strong> clearly.', 'We <strong>will save</strong> time if we go before noon.'],
+            practice: 'If the bus is late, I will take an auto.'
           }
         ],
         advanced: [
           {
             id: 'ga1', title: 'Third Conditional',
-            desc: 'Discuss imaginary past outcomes that did not actually happen.',
+            desc: 'Explain what would have happened differently in past work, travel, or bill issues.',
             formula: 'If + had + V3, Subject + would have + V3',
-            examples: ['If we <strong>had left</strong> earlier, we <strong>would have caught</strong> it.', 'She <strong>would have agreed</strong> had you explained clearly.', 'Had I known, I <strong>would have called</strong>.'],
-            practice: 'If we had left earlier, we would have caught the flight.'
+            commonFix: { dont: 'If I would have left early, train would catch.', doIt: 'If I had left earlier, I would have caught the train.' },
+            examples: ['If we <strong>had left</strong> ten minutes earlier, we <strong>would have caught</strong> it.', 'They <strong>would have refunded</strong> it if you had kept the bill.', 'Had I checked the PIN, it <strong>would have gone</strong> through.'],
+            practice: 'If we had left earlier, we would have caught the train.'
           },
           {
             id: 'ga2', title: 'Negative Inversion',
-            desc: 'Place negative adverbs at the start for dramatic executive emphasis.',
+            desc: 'Highlight dedication or rare problems cleanly during formal complaints or interviews.',
             formula: 'Not only / Scarcely + Auxiliary + Subject + Verb',
-            examples: ['<strong>Not only was</strong> he fluent, he was persuasive.', '<strong>Rarely have we</strong> seen such steady progress.', '<strong>Never have I</strong> missed a session.'],
-            practice: 'Not only was he fluent, he was persuasive.'
+            commonFix: { dont: 'Not only he helped me, he did not took extra.', doIt: 'Not only did he help me, he charged a fair price.' },
+            examples: ['<strong>Not only did</strong> she solve the billing error, she apologized politely.', '<strong>Rarely have we</strong> received such quick delivery service.', '<strong>Never have I</strong> missed an important work shift.'],
+            practice: 'Not only was the staff polite, they resolved it fast.'
           },
           {
             id: 'ga3', title: 'Passive Reporting Structures',
-            desc: 'Present formal information and consensus objectively in business contexts.',
-            formula: 'It is believed / expected that + Clause',
-            examples: ['It <strong>is widely accepted</strong> that practice builds confidence.', 'The proposal <strong>is expected to be</strong> approved.', 'Results <strong>are projected to</strong> double.'],
-            practice: 'It is widely accepted that practice builds confidence.'
+            desc: 'State official rules, bank notices, and school guidelines calmly and clearly.',
+            formula: 'It is advised / expected that + Clause',
+            commonFix: { dont: 'Bank telling that OTP must not share.', doIt: 'Customers are advised not to share their OTP.' },
+            examples: ['It <strong>is widely recommended</strong> to verify receipts before leaving.', 'Two ID copies <strong>are expected to be</strong> attached.', 'Water supply <strong>is scheduled to</strong> resume by six PM.'],
+            practice: 'Customers are requested to carry one valid ID proof.'
           },
           {
             id: 'ga4', title: 'Cleft Sentences for Focus',
-            desc: 'Emphasize a specific part of a sentence to make your argument stand out.',
+            desc: 'Emphasize what matters most when explaining a problem to a manager, doctor, or teacher.',
             formula: 'What + Subject + Verb + is / was + Focus',
-            examples: ['<strong>What matters most</strong> is consistent daily speaking.', '<strong>It was her confidence</strong> that won the pitch.', '<strong>What we need</strong> is consensus.'],
-            practice: 'What matters most is consistent daily speaking.'
+            commonFix: { dont: 'Only timing is main problem for my duty.', doIt: 'What matters most is keeping our shift timing steady.' },
+            examples: ['<strong>What matters most</strong> is speaking clearly step by step.', '<strong>It was the broken card reader</strong> that delayed payment.', '<strong>What we need</strong> is one written confirmation.'],
+            practice: 'What matters most is speaking calmly and clearly.'
           },
           {
             id: 'ga5', title: 'Subjunctive Mood',
-            desc: 'Express formal recommendations, urgency, or hypothetical demands.',
-            formula: 'recommend / insist that + Subject + Base Verb',
-            examples: ['I recommend that she <strong>lead</strong> the briefing.', 'It is essential that everyone <strong>be</strong> present.', 'The board insisted that he <strong>clarify</strong>.'],
-            practice: 'I recommend that she lead the briefing.'
+            desc: 'Make clear formal requests at hospitals, apartments, or HR desks politely.',
+            formula: 'recommend / suggest that + Subject + Base Verb',
+            commonFix: { dont: 'Doctor told me that I should must rest.', doIt: 'The doctor recommended that I rest for two days.' },
+            examples: ['The doctor suggested that she <strong>take</strong> medicine after lunch.', 'It is important that everyone <strong>carry</strong> exact change.', 'The manager asked that he <strong>submit</strong> forms before noon.'],
+            practice: 'The doctor advised that I rest after evening meals.'
           }
         ]
       };
 
-      // 4. Real-Life Conversations (4 Categories × 3 Levels = 12 Scenarios)
+      // 4. Real-Life Conversations (4 Categories × 3 Levels = 12 Everyday Scenarios)
       const CONV_SCENARIOS = {
         beginner: {
           travel: {
             id: 'cb_travel', img: 'assets/speakquest/conv_airport_clean.png',
-            title: 'At the Bus Stop',
-            sub: 'Simple phrases to ask about routes, tickets, and stops.',
-            dialogue: 'Excuse me, does this bus go to Central Park? Yes, please step right on. How much is one ticket?',
-            phrases: ['Does this bus go to Central Park?', 'How much is a one-way ticket?', 'Please tell me when we arrive.']
+            title: 'Bus & Auto Stand',
+            sub: 'Simple phrases to confirm routes, fares, and exact stops.',
+            dialogue: 'Excuse me, does this bus go to the Main Market? Yes, please step right on. How much is one ticket to Gate Two?',
+            phrases: ['Does this bus stop near the Main Market?', 'How much is one ticket, please?', 'Please tell me when Gate Two arrives.']
           },
           shopping: {
             id: 'cb_shopping', img: 'assets/speakquest/course_cafe_clean.png',
-            title: 'At the Grocery Store',
-            sub: 'Friendly everyday words for buying food and paying at the counter.',
-            dialogue: 'Hello! Where can I find fresh apples? They are right over in aisle two. Can I pay by card?',
-            phrases: ['Where can I find fresh fruit?', 'How much does this bag cost?', 'Can I pay by card, please?']
+            title: 'Kirana & Vegetable Shop',
+            sub: 'Friendly everyday words for checking fresh items, weights, and UPI pay.',
+            dialogue: 'Hello! How much are fresh apples per kilo today? Hundred rupees a kilo—very fresh! Can I pay through UPI QR code?',
+            phrases: ['How much is half a kilo of tomatoes?', 'Are these onions fresh today?', 'Can I scan the UPI QR code, please?']
           },
           work: {
             id: 'cb_work', img: 'assets/speakquest/lesson_video_clean.png',
-            title: 'First Day at Office',
-            sub: 'Warm introductions and polite greetings with coworkers.',
-            dialogue: 'Hi, I am Alex! Welcome to our office team. Nice to meet you, where is my desk?',
-            phrases: ['Hi, nice to meet you!', 'I just joined the team today.', 'Could you show me where the break room is?']
+            title: 'First Day at Work',
+            sub: 'Warm introductions and polite questions with supervisors and coworkers.',
+            dialogue: 'Hello! I am Kabir, I joined today at the front desk. Welcome Kabir! Let me show you where our customer registers are kept.',
+            phrases: ['Hello! Nice to meet you—I joined today.', 'Could you show me where the staff counter is?', 'Please let me know if you need any help.']
           },
           daily: {
             id: 'cb_daily', img: 'assets/speakquest/course_cafe_clean.png',
-            title: 'Ordering at a Café',
-            sub: 'Order your favorite coffee and snacks with confidence.',
-            dialogue: 'Good morning! I would like a hot coffee and a muffin, please. Would you like milk with that?',
-            phrases: ['I would like a hot coffee, please.', 'Can I get a glass of water too?', 'Thank you, keep the change!']
+            title: 'Tea Stall & Snacks',
+            sub: 'Order tea, coffee, or parcel snacks naturally with confidence.',
+            dialogue: 'Good evening! Could I have one masala tea with less sugar and a sandwich, please? Sure—to eat here or parcel?',
+            phrases: ['Could I have one tea with less sugar, please?', 'Please pack this as a takeaway parcel.', 'Here is exact change—thank you!']
           }
         },
         intermediate: {
           travel: {
             id: 'ci_travel', img: 'assets/speakquest/conv_airport_clean.png',
-            title: 'At the Airport',
-            sub: 'Learn useful English phrases for check-in, security and boarding.',
-            dialogue: 'Good morning! Where is the check-in counter? Counter B4 is right here. Can I have my boarding pass please?',
-            phrases: ['Where is the check-in counter?', 'Can I have my boarding pass?', 'What time does the flight board?']
+            title: 'At the Train & Airport Desk',
+            sub: 'Smooth phrases for ID checks, luggage weight, and platform/gate info.',
+            dialogue: 'Good morning! May I see your ticket and ID proof please? Here you go—which platform or gate is boarding from?',
+            phrases: ['Which platform or gate does this depart from?', 'Is my luggage weight within the limit?', 'What time do passengers start boarding?']
           },
           shopping: {
             id: 'ci_shopping', img: 'assets/speakquest/course_cafe_clean.png',
-            title: 'Exchanging a Jacket',
-            sub: 'Polite phrases for sizes, fitting rooms, and receipts.',
-            dialogue: 'Excuse me, could I exchange this jacket for a medium size? Certainly, do you have your receipt with you?',
-            phrases: ['Do you have this in a medium size?', 'Where are the fitting rooms located?', 'Could I exchange this item with my receipt?']
+            title: 'Exchanging Size With Bill',
+            sub: 'Polite phrases for sizes, fitting rooms, and swapping with a receipt.',
+            dialogue: 'Excuse me, could I exchange this shirt for a medium size? Certainly, do you have the original bill with you?',
+            phrases: ['Do you have this cotton shirt in medium?', 'I have the bill—could I exchange sizes please?', 'Where is the billing and exchange counter?']
           },
           work: {
             id: 'ci_work', img: 'assets/speakquest/track_conv_clean.png',
-            title: 'Team Sync Meeting',
-            sub: 'Share progress updates and schedule follow-up calls clearly.',
-            dialogue: 'Good afternoon team. Let us review our weekly targets first. Shall we schedule a follow-up call tomorrow?',
-            phrases: ['Let us review our targets for this week.', 'Could you share the presentation slides?', 'Shall we schedule a follow-up call tomorrow?']
+            title: 'Supervisor & Team Check-In',
+            sub: 'Give clear daily updates and clarify timings politely.',
+            dialogue: 'Good morning team! Have all morning delivery orders been packed? Almost done—we will finish the last two within ten minutes.',
+            phrases: ['All morning customer calls are completed.', 'Could you confirm whether four PM is our deadline?', 'I have sent the updated file to your inbox.']
           },
           daily: {
             id: 'ci_daily', img: 'assets/speakquest/lesson_video_clean.png',
-            title: 'Asking Street Directions',
-            sub: 'Navigate any new neighborhood naturally and politely.',
-            dialogue: 'Excuse me, can you tell me the way to the metro station? Walk two blocks straight and turn left at the signal.',
-            phrases: ['Can you tell me the way to the metro station?', 'Is it within walking distance from here?', 'Thank you so much for guiding me!']
+            title: 'Delivery Call & Directions',
+            sub: 'Guide parcel riders, cab drivers, or guests clearly using real landmarks.',
+            dialogue: 'Excuse me, can you tell me the way to Metro Gate Two? Walk straight past the chemist shop and turn left after the petrol pump.',
+            phrases: ['Walk straight past the petrol pump and turn left.', 'Please leave the delivery parcel with the gate guard.', 'Thank you so much for guiding me clearly!']
           }
         },
         advanced: {
           travel: {
             id: 'ca_travel', img: 'assets/speakquest/conv_airport_clean.png',
-            title: 'Flight Rebooking Lounge',
-            sub: 'Handle unexpected travel delays calmly and professionally.',
-            dialogue: 'My connecting flight was delayed due to weather. Could you rebook me on the earliest alternative departure?',
-            phrases: ['Could you accommodate me on an earlier departure?', 'Are lounge vouchers provided during this layover?', 'Would my luggage transfer automatically to Gate twelve?']
+            title: 'Missed Train & Rebooking Desk',
+            sub: 'Handle unexpected travel delays calmly and ask about next options.',
+            dialogue: 'My morning train was delayed due to fog. Could you guide me on booking the next available seat today?',
+            phrases: ['Could you check the earliest alternative departure?', 'Will this ticket remain valid for the next train?', 'Where can I collect a delay slip for reimbursement?']
           },
           shopping: {
             id: 'ca_shopping', img: 'assets/speakquest/course_cafe_clean.png',
-            title: 'Warranty & Refund Claim',
-            sub: 'Assert your consumer rights politely and persuasively.',
-            dialogue: 'This laptop developed a hardware fault within thirty days. Under your warranty policy, I would appreciate a replacement.',
-            phrases: ['This device is still covered under warranty.', 'I would prefer a full refund or direct replacement.', 'Could I speak briefly with the store supervisor?']
+            title: 'Failed UPI & Store Refund',
+            sub: 'Resolve double charges or warranty replacements politely and firmly.',
+            dialogue: 'Excuse me, my UPI account was debited twice for this receipt. Here is the transaction ID—could we initiate a refund?',
+            phrases: ['My account was debited twice—here is the transaction ID.', 'This mixer is under one-year warranty—may I request a repair?', 'Could I please get a written refund reference number?']
           },
           work: {
             id: 'ca_work', img: 'assets/speakquest/track_conv_clean.png',
-            title: 'Client Contract Pitch',
-            sub: 'Negotiate deliverables and reach consensus with stakeholders.',
-            dialogue: 'Thank you for reviewing our proposal. If we finalize the timeline today, we can launch phase one immediately.',
-            phrases: ['We need to reach consensus on the timeline.', 'What additional data would substantiate this projection?', 'Let us outline the key deliverables before signing.']
+            title: 'HR Salary & Shift Clarification',
+            sub: 'Discuss shift timings, leave requests, or appraisals professionally.',
+            dialogue: 'Thank you for meeting with me. Since I completed all Q1 targets early, could we discuss my shift preference and next appraisal step?',
+            phrases: ['Could we review my leave balance for next month?', 'I wanted to clarify the overtime calculation politely.', 'What additional skills would help me grow into a senior role?']
           },
           daily: {
             id: 'ca_daily', img: 'assets/speakquest/lesson_video_clean.png',
-            title: 'Doctor Consultation',
-            sub: 'Explain detailed symptoms and understand prescriptions accurately.',
-            dialogue: 'Good morning Doctor. I have had mild fatigue for three days. How often should I take these prescribed vitamins?',
-            phrases: ['I have noticed mild symptoms over the past three days.', 'Are there any dietary precautions I should follow?', 'How soon should I schedule a follow-up checkup?']
+            title: 'Clinic & Medical Store',
+            sub: 'Explain symptoms clearly to a doctor and double-check medicine dosages.',
+            dialogue: 'Good morning Doctor. I have had a sore throat and mild fever since Tuesday. Should I take these tablets before or after meals?',
+            phrases: ['I have had a mild fever and cough since Tuesday evening.', 'Should this syrup be taken before or after meals?', 'Could you please write the dosage timing on the strip?']
           }
         }
       };
@@ -2490,6 +2801,7 @@
           renderVocabCard(0);
           renderGrammarLesson(0);
           renderConversationScenario(convCategory);
+          if (typeof window._sqRefreshSpeakingDeck === 'function') window._sqRefreshSpeakingDeck();
         }
       }
 
@@ -2562,6 +2874,22 @@
         if (titleEl) titleEl.textContent = lesson.title;
         if (descEl) descEl.textContent = lesson.desc;
         if (formulaEl) formulaEl.textContent = lesson.formula;
+
+        const fixBox = document.getElementById('grammarFixPairBox');
+        const fixWrap = document.getElementById('grammarFixWrapper');
+        if (fixBox && fixWrap) {
+          if (lesson.commonFix) {
+            fixWrap.style.display = 'block';
+            fixBox.innerHTML = `
+              <div class="sq-fix-pill dont"><span>❌ Don't say:</span><span>"${lesson.commonFix.dont}"</span></div>
+              <button type="button" class="sq-fix-pill say" id="grammarSayFixBtn"><span>✅ Say this:</span><span>"${lesson.commonFix.doIt}" 🔊</span></button>
+            `;
+            const sayFixBtn = document.getElementById('grammarSayFixBtn');
+            if (sayFixBtn) sayFixBtn.onclick = () => speakShortPhrase(lesson.commonFix.doIt);
+          } else {
+            fixWrap.style.display = 'none';
+          }
+        }
 
         if (listEl) {
           listEl.innerHTML = lesson.examples.map(ex => `
@@ -3039,37 +3367,147 @@
           };
         }
 
-        // Screen 9 Multi-Prompt Speaking Deck & Mic Permission Recovery
+        // Screen 9 Multi-Prompt Speaking Deck (Situational Prompts + Polite / Casual Tones)
         const SPEAKING_PROMPTS = {
           beginner: [
-            'Good morning! How are you doing today?',
-            'Could you help me find the nearest station?',
-            'I would like a cup of hot tea, please.',
-            'My favorite hobby is reading and listening to music.'
+            {
+              situation: '📦 Delivery rider calling from outside your gate',
+              polite: 'Excuse me, please wait near the main gate—I am coming down.',
+              casual: 'Hey! Just leave the parcel with the guard, thanks!',
+              hint: 'Keep gate landmarks short and stress numbers cleanly.'
+            },
+            {
+              situation: '🏪 Checking fruit prices & UPI at the local shop',
+              polite: 'Excuse me, how much are these apples per kilo? Can I pay by UPI?',
+              casual: 'Bhaiya, what is the rate per kilo? Taking UPI?',
+              hint: 'Raise your voice slightly at the end when asking prices.'
+            },
+            {
+              situation: '🤝 Introducing yourself cleanly without saying "Myself..."',
+              polite: 'Hello, I am Aarav, and I live near Sector Twelve. Nice to meet you.',
+              casual: 'Hi, I am Aarav! Great to meet you.',
+              hint: 'Always use "I am + your name", never "Myself...".'
+            },
+            {
+              situation: '☕ Ordering tea or snacks with less sugar',
+              polite: 'Could I please have one masala tea with less sugar?',
+              casual: 'One less-sugar tea please, and pack it to go!',
+              hint: 'Say "Could I have..." cleanly instead of "Give me...".'
+            }
           ],
           intermediate: [
-            'Can you tell me the way to the metro station?',
-            'I usually take the train, but today I am working from home.',
-            'Could we reschedule tomorrow’s meeting for eleven?',
-            'Staying calm and curious makes every presentation memorable.'
+            {
+              situation: '🚇 Asking a guard or commuter for metro directions',
+              polite: 'Excuse me, could you tell me the way to the metro station?',
+              casual: 'Hey, is the metro station straight past the petrol pump?',
+              hint: 'Pair "Excuse me" calmly with one clear question.'
+            },
+            {
+              situation: '🏦 Asking at a bank desk about a failed UPI / KYC update',
+              polite: 'Excuse me, my UPI payment failed but money got debited—which counter helps?',
+              casual: 'Hi, my money got cut on UPI without going through—can you check once?',
+              hint: 'Stay calm and say "debited twice" or "failed transaction".'
+            },
+            {
+              situation: '👕 Exchanging a shirt size with your store receipt',
+              polite: 'I have the receipt—could I exchange this shirt for a medium size?',
+              casual: 'Hey, can I swap this for a medium? I brought the bill.',
+              hint: 'Mention "receipt" or "bill" right at the start.'
+            },
+            {
+              situation: '🚕 Confirming drop-off point with an auto or cab driver',
+              polite: 'Could you please drop me right outside Station Gate Two?',
+              casual: 'Drop me right here near the medical store, please!',
+              hint: 'Pick one easy landmark shop or gate everyone spots.'
+            }
           ],
           advanced: [
-            'Could you accommodate me on the earliest alternative departure?',
-            'We need to reach a practical consensus before finalizing the contract.',
-            'What additional data would best substantiate this quarterly projection?',
-            'She handled the complex negotiation with remarkable diplomacy.'
+            {
+              situation: '💼 Answering "Tell me about yourself" in an office or HR interview',
+              polite: 'Thank you for this opportunity—I am reliable, punctual, and learn fast.',
+              casual: 'Thanks for calling me in! I pick up new tools fast and enjoy helping people.',
+              hint: 'Deliver slowly—clarity beats rushing every single time.'
+            },
+            {
+              situation: '🏥 Explaining symptoms & checking medicine timing with a doctor',
+              polite: 'I have had a sore throat since Tuesday—should I take this after meals?',
+              casual: 'Doc, my throat has been sore since Tuesday—before or after food?',
+              hint: 'Remember "since Tuesday" for when it started.'
+            },
+            {
+              situation: '🏫 Talking calmly with your child’s teacher at a PTM',
+              polite: 'Thank you for your feedback—what areas can we practice together at home?',
+              casual: 'Thanks for letting me know—we will practice ten minutes daily at home!',
+              hint: 'Keep tone collaborative with "Thank you for letting me know".'
+            },
+            {
+              situation: '📊 Correcting a billing error or schedule politely without arguing',
+              polite: 'Excuse me, there seems to be a small mistake—could we check this bill?',
+              casual: 'Hey, I think this item got billed twice—mind checking once?',
+              hint: '"There seems to be..." softens mistakes so staff fix them fast.'
+            }
           ]
         };
         let speakingPromptIdx = 0;
+        let speakingToneMode = 'polite';
+        let currentSpeakItem = null;
+
+        const renderSpeakingCard = (item) => {
+          if (!item) return;
+          currentSpeakItem = item;
+          const sitEl = document.getElementById('speakingSituationBox');
+          const display = document.getElementById('targetSentenceDisplay');
+          const toneRow = document.getElementById('speakingToneRow');
+          if (sitEl) {
+            sitEl.textContent = item.situation || '📍 Real-life speaking practice';
+          }
+          const chosenText = (speakingToneMode === 'casual' && item.casual) ? item.casual : (item.polite || item.casual || '');
+          if (display && chosenText) display.textContent = chosenText;
+          if (toneRow) {
+            toneRow.querySelectorAll('.sq-tone-btn').forEach(btn => {
+              btn.classList.toggle('active', btn.dataset.tone === speakingToneMode);
+              btn.disabled = (btn.dataset.tone === 'casual' && !item.casual);
+            });
+          }
+        };
+
+        window.setSpeakStudioPrompt = function(objOrText) {
+          if (!objOrText) return;
+          if (typeof objOrText === 'string') {
+            renderSpeakingCard({
+              situation: '📍 Real-life phrase practice',
+              polite: objOrText,
+              casual: objOrText,
+              hint: 'Speak slowly, clearly, and stress the key noun or verb.'
+            });
+          } else {
+            renderSpeakingCard({
+              situation: objOrText.situation || '📍 Real-life lesson phrase',
+              polite: (objOrText.tones && objOrText.tones.polite) || objOrText.polite || objOrText.practice || '',
+              casual: (objOrText.tones && objOrText.tones.casual) || objOrText.casual || objOrText.practice || '',
+              hint: objOrText.tip || objOrText.hint || 'Speak slowly, clearly, and stress the key action word.'
+            });
+          }
+        };
+
+        document.querySelectorAll('#speakingToneRow .sq-tone-btn').forEach(btn => {
+          btn.onclick = () => {
+            speakingToneMode = btn.dataset.tone || 'polite';
+            if (currentSpeakItem) renderSpeakingCard(currentSpeakItem);
+            if (sounds?.playPop) sounds.playPop();
+          };
+        });
 
         const updateSpeakingPrompt = () => {
           const deck = SPEAKING_PROMPTS[activeLevel] || SPEAKING_PROMPTS.intermediate;
-          const display = document.getElementById('targetSentenceDisplay');
-          if (display) display.textContent = deck[speakingPromptIdx % deck.length];
+          const item = deck[speakingPromptIdx % deck.length];
+          renderSpeakingCard(item);
           document.querySelectorAll('#speakingLevelPills .sq-level-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.level === activeLevel);
           });
         };
+        window._sqRefreshSpeakingDeck = updateSpeakingPrompt;
+        updateSpeakingPrompt();
         document.querySelectorAll('#speakingLevelPills .sq-level-btn').forEach(btn => {
           btn.onclick = () => {
             const targetLvl = btn.dataset.level;
@@ -3176,7 +3614,8 @@
             if (sounds?.playPop) sounds.playPop();
             if (feedback && feedbackText) {
               feedback.className = 'speech-feedback-banner listening';
-              feedbackText.textContent = '💡 Speak slowly, clearly, and stress the key noun or verb.';
+              const customHint = (currentSpeakItem && currentSpeakItem.hint) || 'Speak slowly, clearly, and stress the key noun or verb.';
+              feedbackText.textContent = `💡 ${customHint}`;
             }
           };
         }
@@ -3277,8 +3716,17 @@
           grammarPracticeBtn.onclick = () => {
             if (sounds?.playBubble) sounds.playBubble();
             const lesson = (GRAMMAR_DECKS[activeLevel] || GRAMMAR_DECKS.intermediate)[grammarIdx];
-            const target = document.getElementById('targetSentenceDisplay');
-            if (target) target.textContent = lesson.practice;
+            if (typeof window.setSpeakStudioPrompt === 'function') {
+              window.setSpeakStudioPrompt({
+                situation: `📘 Grammar Practice: ${lesson.title}`,
+                polite: lesson.practice,
+                casual: lesson.practice,
+                hint: lesson.commonFix ? `Avoid "${lesson.commonFix.dont}" — say "${lesson.commonFix.doIt}".` : lesson.formula
+              });
+            } else {
+              const target = document.getElementById('targetSentenceDisplay');
+              if (target) target.textContent = lesson.practice;
+            }
             switchScreen('practiceSpeaking');
           };
         }
@@ -3338,8 +3786,17 @@
           practiceConvBtn.onclick = () => {
             if (sounds?.playBubble) sounds.playBubble();
             const sc = (CONV_SCENARIOS[activeLevel] || CONV_SCENARIOS.intermediate)[convCategory];
-            const target = document.getElementById('targetSentenceDisplay');
-            if (target && sc.phrases[0]) target.textContent = sc.phrases[0];
+            if (typeof window.setSpeakStudioPrompt === 'function') {
+              window.setSpeakStudioPrompt({
+                situation: `💬 ${sc.title}: ${sc.sub}`,
+                polite: sc.phrases[0] || '',
+                casual: sc.phrases[1] || sc.phrases[0] || '',
+                hint: 'Say the key question or request clearly at a natural pace.'
+              });
+            } else {
+              const target = document.getElementById('targetSentenceDisplay');
+              if (target && sc.phrases[0]) target.textContent = sc.phrases[0];
+            }
             switchScreen('practiceSpeaking');
           };
         }

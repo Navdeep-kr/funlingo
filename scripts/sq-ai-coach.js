@@ -258,69 +258,121 @@
   // --------------------------------------------------------------------------
   const SCENARIOS = {
     cafe: {
-      title: 'Café Ordering',
+      title: 'Tea Stall & Café',
       openers: {
-        beginner: 'Hi there! Welcome to SpeakQuest Café. What would you like to drink today?',
-        intermediate: 'Good morning! Welcome in. Would you like our house espresso or something iced today?',
-        advanced: 'Good morning! We just pulled a fresh single-origin roast. What can I craft for you today?'
+        beginner: 'Namaste! Welcome in. Would you like hot masala tea, coffee, or a quick snack today?',
+        intermediate: 'Good morning! What can I get for you—less-sugar tea, black coffee, or something packed to go?',
+        advanced: 'Good morning! We just made fresh ginger tea and hot samosas. Would you like it here or packed to take away?'
       },
       followups: [
-        'Great choice! Would you prefer regular milk, oat milk, or black?',
-        'Got it! Would you like anything to eat with that, like a warm muffin or croissant?',
-        'Perfect—your order will be ready at the counter in two minutes. Will you be paying by card or cash?',
-        'Awesome chatting with you! Have a wonderful rest of your day!'
+        'Got it! Would you prefer less sugar, normal sweetness, or sugar on the side?',
+        'Sure thing! Would you like to eat here or should I pack it nicely as a takeaway parcel?',
+        'Your order is ready—you can scan our UPI QR code on the desk or pay cash. Will you need a small carry bag?',
+        'Thank you so much! Enjoy your tea and have a wonderful rest of your day!'
+      ]
+    },
+    delivery: {
+      title: 'Delivery Rider Call',
+      openers: {
+        beginner: 'Hello! I am outside the petrol pump with your food parcel. Which gate is your building?',
+        intermediate: 'Hi! I am calling from your delivery app near Sector Twelve—how do I reach your apartment gate cleanly?',
+        advanced: 'Good afternoon! I have arrived at your street with two parcels, one requiring your 4-digit PIN. Where should I park?'
+      },
+      followups: [
+        'Okay, I see the green gate right beside the chemist shop! Should I bring it to your door or hand it to the guard?',
+        'Got it! Could you please read out your 4-digit delivery PIN slowly so I can close the order?',
+        'Verified! Thank you for guiding me clearly—your parcel is delivered. Have a great day!'
+      ]
+    },
+    bank: {
+      title: 'Bank & UPI Counter',
+      openers: {
+        beginner: 'Good morning! How can I help you at Counter Three today—passbook update, cash, or UPI help?',
+        intermediate: 'Hello! Welcome to the customer help desk. Are you here for a KYC update or a failed UPI transaction?',
+        advanced: 'Good morning! Please share your request clearly—was your account debited for a failed payment, or do you need a formal letter?'
+      },
+      followups: [
+        'Sure, I can check that immediately. Do you have your registered phone number and one valid ID card with you?',
+        'Let me verify the transaction reference number—usually failed UPI debits reverse automatically within 48 hours. Would you like a printed complaint slip?',
+        'All set! Here is your acknowledgement slip—please keep this reference number safe until the refund reflects.'
+      ]
+    },
+    clinic: {
+      title: 'Clinic & Medical Store',
+      openers: {
+        beginner: 'Hello! Have a seat. How are you feeling today, and since when did the trouble start?',
+        intermediate: 'Good morning! Please tell me your main symptoms—fever, cold, body ache, or stomach upset—and since which day?',
+        advanced: 'Good afternoon! Walk me through what you have noticed over the last few days, and mention if you have any allergies.'
+      },
+      followups: [
+        'Thank you for explaining clearly! Have you already taken any medicine for this since yesterday?',
+        'I will write two simple tablets for three days. Remember to take the fever pill only after meals, never on an empty stomach—okay?',
+        'Take plenty of warm water and rest for two days. Come back for a quick follow-up if fever stays past Friday!'
+      ]
+    },
+    market: {
+      title: 'Market & Exchange',
+      openers: {
+        beginner: 'Welcome! Are you looking for fresh shirts, school bags, or daily groceries today?',
+        intermediate: 'Hello! Looking to buy something fresh or exchange an item you bought earlier?',
+        advanced: 'Good afternoon! Let me know your size or budget—I will show you our best cotton collection or help check your receipt.'
+      },
+      followups: [
+        'This pure cotton piece is very durable for summer. What size or color would suit you best?',
+        'If you already bought this yesterday with the original bill, we can gladly swap sizes for you right here! Do you have the bill?',
+        'Here is your fresh bag and updated receipt—thank you for shopping with us calmly!'
       ]
     },
     airport: {
-      title: 'Airport Check-In',
+      title: 'Train & Airport Check-In',
       openers: {
-        beginner: 'Hello! Welcome to the check-in desk. Where are you flying today?',
-        intermediate: 'Good afternoon! May I see your passport and booking confirmation, please?',
-        advanced: 'Good afternoon! Let us get your luggage checked right through. Do you prefer a window or aisle seat?'
+        beginner: 'Hello! Welcome to the travel desk. May I see your ticket and ID card please?',
+        intermediate: 'Good afternoon! May I check your ID proof and booking code? Do you prefer a window or aisle seat?',
+        advanced: 'Good afternoon! Let us get your luggage weighed and checked right through. Are you connecting to another route today?'
       },
       followups: [
-        'Thank you! Are you checking in any heavy suitcases today, or just carry-on?',
-        'Everything looks great. Gate twelve starts boarding in thirty minutes—do you need directions to security?',
-        'Here is your boarding pass! Have a smooth and pleasant flight!'
+        'Thank you! Are you carrying one main suitcase plus a small handbag today?',
+        'Everything is verified. Platform or Gate twelve starts boarding in thirty minutes—do you know the way from here?',
+        'Here is your pass! Wishing you a safe, smooth, and comfortable journey!'
       ]
     },
     interview: {
-      title: 'Job Interview',
+      title: 'First Job / HR Interview',
       openers: {
-        beginner: 'Thanks for coming today! Could you tell me your name and what work you enjoy?',
-        intermediate: 'Thanks for joining us! Can you tell me a little about your background and strengths?',
-        advanced: 'Great to meet you! Walk me through a challenging project you led and what impact it achieved.'
+        beginner: 'Welcome! Thanks for coming in today. Could you tell me your name, education, and why you want this job?',
+        intermediate: 'Thanks for joining us! Please tell me briefly about your background, skills, and what keeps you reliable.',
+        advanced: 'Great to meet you! Walk me through a busy day you handled well in school, work, or family business.'
       },
       followups: [
-        'That sounds very promising! What motivates you most when working with a team?',
-        'Good answer! How do you usually handle tight deadlines when priorities shift?',
-        'Thank you for sharing—you expressed yourself clearly! Do you have any questions for our team?'
+        'That sounds very genuine! What strengths make customers or teammates trust you easily?',
+        'Good answer! If a customer is upset about a delayed delivery or wrong bill, how would you speak with them calmly?',
+        'Thank you—you spoke clearly and politely without rushing! Do you have any questions about shift hours or training?'
       ]
     },
     directions: {
-      title: 'Street Directions',
+      title: 'Auto & Metro Directions',
       openers: {
-        beginner: 'Hi! You look like you are searching for a place. Where do you want to go?',
-        intermediate: 'Excuse me—are you trying to find the metro station or the city museum nearby?',
-        advanced: 'Hello! Looking for somewhere in the neighborhood? I would be happy to point you in the right direction.'
+        beginner: 'Hi! Need help finding a metro gate, bus stand, or clinic nearby? Where do you want to go?',
+        intermediate: 'Excuse me—are you looking for the metro station or the main railway stop nearby?',
+        advanced: 'Hello! Looking for an address around Sector Twelve? Tell me the landmark on your message and I will guide you cleanly.'
       },
       followups: [
-        'Easy! Walk straight for two blocks, then turn left at the traffic signal. Does that sound clear?',
-        'You will see the big glass entrance right next to a coffee shop. Do you need to catch a specific bus?',
-        'You are very welcome! Enjoy exploring the city!'
+        'Easy! Walk straight past the chemist shop for two minutes, then turn left right after the petrol pump. Does that make sense?',
+        'You will see the big blue metro board right above the footbridge—an auto usually takes 30 rupees from here too!',
+        'You are very welcome! Safe travels today!'
       ]
     },
     free: {
-      title: 'Open Conversation',
+      title: 'Open Daily Talk',
       openers: {
-        beginner: 'Hello friend! How has your day been so far? Tell me one thing you did today.',
-        intermediate: 'Hey! Let us chat naturally in English. What topic or hobby are you excited about lately?',
-        advanced: 'Welcome to Open Fluency Talk! What is an interesting idea, book, or goal on your mind this week?'
+        beginner: 'Hello friend! How has your day been so far? Tell me one thing you did this morning.',
+        intermediate: 'Hey! Let us chat in relaxed everyday English. What busy errand or hobby is on your plan this week?',
+        advanced: 'Welcome to Open Daily Talk! Share anything on your mind—work, family plans, travel, or an everyday challenge.'
       },
       followups: [
-        'That is really interesting! Why do you enjoy that, or how did you get started?',
-        'I like how you explained that! What would you like to achieve next with your English?',
-        'Great conversational flow—keep practicing every day and watch your confidence soar!'
+        'That sounds relatable! How did that go, or what do you enjoy most about it?',
+        'I like how clearly you explained that in full sentences! What would you like to feel more confident speaking about next?',
+        'Great conversational flow—ten minutes of speaking like this every day builds real fluency fast!'
       ]
     }
   };
@@ -330,7 +382,28 @@
     const words = clean.split(/\s+/).filter(Boolean);
     const tips = [];
     if (words.length <= 2) {
-      tips.push('Try expanding into a full sentence (5+ words) for stronger speaking flow.');
+      tips.push('Try expanding into a short full sentence (5+ words) for stronger speaking flow.');
+    }
+    if (/^\s*myself\b/i.test(clean) || /\bmyself\s+[a-z]{2,}/i.test(clean)) {
+      tips.push('Everyday fix: Say "I am [Name]" instead of "Myself [Name]".');
+    }
+    if (/\brevert\s+back\b/i.test(clean)) {
+      tips.push('Everyday fix: Say "reply" or "get back to me" instead of "revert back".');
+    }
+    if (/\bgood\s+name\b/i.test(clean)) {
+      tips.push('Polite phrasing: Ask "May I ask your name?" instead of "What is your good name?".');
+    }
+    if (/\bdiscuss\s+about\b/i.test(clean)) {
+      tips.push('Grammar tip: Drop "about" after discuss — say "discuss the plan".');
+    }
+    if (/\bi\s+am\s+having\s+(a\s+)?(cold|fever|headache|cough|tension)\b/i.test(clean)) {
+      tips.push('Natural phrasing: Say "I have a cold/fever" (avoid "I am having...").');
+    }
+    if (/\bpassed\s+out\b/i.test(clean) && /\b(college|school|20\d{2}|degree|year)\b/i.test(clean)) {
+      tips.push('Interview tip: Say "graduated" or "completed my degree" instead of "passed out" (which means fainted!).');
+    }
+    if (/\bdid\s+(not\s+)?went\b/i.test(clean)) {
+      tips.push('Grammar fix: Use base verb after "did" — say "did not go" instead of "did not went".');
     }
     if (/\bi\s+wants\b/i.test(clean) || /\bi\s+want\b/i.test(clean)) {
       tips.push('Polite upgrade: Try "I would like..." or "Could I get..." instead of "I want".');
@@ -339,7 +412,7 @@
       tips.push('Tense tip: With "yesterday", use the past tense "went" instead of "go".');
     }
     if (!tips.length) {
-      tips.push(`Nice natural phrasing! (${words.length} words • Clear & polite response)`);
+      tips.push(`Nice natural phrasing! (${words.length} words • Clear & relatable English)`);
     }
     return tips[0];
   }
