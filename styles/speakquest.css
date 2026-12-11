@@ -18762,3 +18762,316 @@
       box-shadow: 0 4px 14px rgba(124, 58, 237, 0.32);
       white-space: nowrap;
     }
+
+    /* ==========================================================================
+       LEARN HUB QUALITY UPGRADES: LEVEL CHIPS, LESSON SEARCH, DAILY ROUTINE,
+       KEY PHRASES SPOTLIGHT & TRACK MASTERY QUIZ (LIGHT & DARK MODES)
+       ========================================================================== */
+    .sq-lvlchip {
+      border: 1.5px solid #DDD6FE;
+      background: #FFFFFF;
+      color: #4C1D95;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sq-lvlchip.active {
+      background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+      border-color: #7C3AED;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    }
+    [data-theme="dark"] .sq-lvlchip {
+      background: #202232;
+      border-color: #343750;
+      color: #E2E8F0;
+    }
+    [data-theme="dark"] .sq-lvlchip.active {
+      background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%);
+      border-color: #A855F7;
+      color: #FFFFFF;
+    }
+
+    .sq-matching-lessons-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 12px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 1.5px solid #DDD6FE;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.08);
+    }
+    [data-theme="dark"] .sq-matching-lessons-box {
+      background: #202232;
+      border-color: #343750;
+    }
+    .sq-ml-header {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #5B21B6;
+      letter-spacing: 0.01em;
+    }
+    [data-theme="dark"] .sq-ml-header {
+      color: #C4B5FD;
+    }
+    .sq-ml-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: #FAF7FF;
+      border: 1px solid #EDE8FC;
+      cursor: pointer;
+      text-align: left;
+    }
+    [data-theme="dark"] .sq-ml-row {
+      background: #2A2D40;
+      border-color: #3E425D;
+    }
+    .sq-ml-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .sq-ml-left strong {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #1E1B4B;
+    }
+    .sq-ml-left span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #64748B;
+    }
+    [data-theme="dark"] .sq-ml-left strong { color: #F8FAFC; }
+    [data-theme="dark"] .sq-ml-left span { color: #A3A7C2; }
+    .sq-ml-go {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #7C3AED;
+    }
+    [data-theme="dark"] .sq-ml-go { color: #C4B5FD; }
+
+    /* My Plan Daily 3-Step Routine & Chips */
+    .sq-plan-routine-card,
+    .sq-plan-chips-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E4DBFC;
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.08);
+    }
+    [data-theme="dark"] .sq-plan-routine-card,
+    [data-theme="dark"] .sq-plan-chips-card {
+      background: #202232;
+      border-color: #343750;
+    }
+    .sq-plan-routine-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: #1E1B4B;
+    }
+    [data-theme="dark"] .sq-plan-routine-head { color: #F8FAFC; }
+    .sq-plan-routine-pill {
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #5B21B6;
+      background: #EDE8FC;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    [data-theme="dark"] .sq-plan-routine-pill {
+      background: #2B2446;
+      color: #DDD6FE;
+    }
+    .sq-routine-step-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #FAF7FF;
+      border: 1px solid #EDE8FC;
+      cursor: pointer;
+      text-align: left;
+    }
+    [data-theme="dark"] .sq-routine-step-btn {
+      background: #2A2D40;
+      border-color: #3E425D;
+    }
+    .sq-rs-check {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 50%;
+      background: #EDE8FC;
+      color: #5B21B6;
+      font-size: 0.76rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sq-rs-check.done {
+      background: #10B981;
+      color: #FFFFFF;
+    }
+    .sq-rs-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-width: 0;
+    }
+    .sq-rs-copy strong {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #1E1B4B;
+    }
+    .sq-rs-copy span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #64748B;
+    }
+    [data-theme="dark"] .sq-rs-copy strong { color: #F8FAFC; }
+    [data-theme="dark"] .sq-rs-copy span { color: #A3A7C2; }
+    .sq-rs-go {
+      font-weight: 900;
+      color: #7C3AED;
+      font-size: 0.88rem;
+    }
+    .sq-pc-label {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #5B21B6;
+    }
+    [data-theme="dark"] .sq-pc-label { color: #C4B5FD; }
+    .sq-pc-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sq-pc-chip {
+      border: 1.5px solid #DDD6FE;
+      background: #FAF7FF;
+      color: #4C1D95;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sq-pc-chip.active {
+      background: #7C3AED;
+      border-color: #7C3AED;
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .sq-pc-chip {
+      background: #2A2D40;
+      border-color: #3E425D;
+      color: #E2E8F0;
+    }
+    [data-theme="dark"] .sq-pc-chip.active {
+      background: #7C3AED;
+      border-color: #A855F7;
+      color: #FFFFFF;
+    }
+
+    /* Per-Lesson Submeta, Vocab Spotlight & Mastery Check CTA */
+    .sq-mod-title-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .sq-lesson-submeta {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #64748B;
+    }
+    [data-theme="dark"] .sq-lesson-submeta { color: #A3A7C2; }
+
+    .sq-vocab-spotlight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sq-vocab-spotlight-card {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #FAF7FF;
+      border: 1px solid #E4DBFC;
+      cursor: pointer;
+    }
+    [data-theme="dark"] .sq-vocab-spotlight-card {
+      background: #2A2D40;
+      border-color: #3E425D;
+    }
+    .sq-vs-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .sq-vs-phrase {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #5B21B6;
+    }
+    [data-theme="dark"] .sq-vs-phrase { color: #DDD6FE; }
+    .sq-vs-meaning {
+      margin: 0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.35;
+    }
+    [data-theme="dark"] .sq-vs-meaning { color: #CBD5E1; }
+
+    .sq-mastery-quiz-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #7C3AED;
+      background: #FAF7FF;
+      color: #5B21B6;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+    }
+    .sq-mastery-quiz-btn.earned {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: #10B981;
+      color: #065F46;
+    }
+    [data-theme="dark"] .sq-mastery-quiz-btn {
+      background: #2B2446;
+      border-color: #A855F7;
+      color: #EDE9FE;
+    }
+    [data-theme="dark"] .sq-mastery-quiz-btn.earned {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10B981;
+      color: #A7F3D0;
+    }
