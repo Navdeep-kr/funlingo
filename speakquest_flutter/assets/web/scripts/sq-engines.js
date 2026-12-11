@@ -1290,13 +1290,33 @@
         }
         const masteryBtn = document.getElementById('courseMasteryQuizBtn');
         if (masteryBtn) {
+          const isGuest = !!(window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.isGuestTrial());
           const badgeEarned = !!trackMasteryBadges[track.id];
+          const isReady = !isGuest && done === total;
           masteryBtn.style.display = 'block';
           masteryBtn.classList.toggle('earned', badgeEarned);
-          masteryBtn.textContent = badgeEarned
-            ? `🏆 Track Mastery Badge Earned (${track.title})`
-            : `🎯 Take ${track.title} Mastery Check (+30 XP Badge)`;
-          masteryBtn.onclick = () => openTrackMasteryModal(track);
+          masteryBtn.classList.toggle('locked', !isReady && !badgeEarned);
+          if (isGuest) {
+            masteryBtn.textContent = '🔒 Sign Up Free to Unlock Mastery Check (+30 XP Badge)';
+            masteryBtn.onclick = () => {
+              if (window.SpeakQuestAuthEngine) {
+                window.SpeakQuestAuthEngine.promptUpgrade(`Sign up free and finish all ${total} lessons to earn the ${track.title} Mastery Badge!`);
+              }
+            };
+          } else if (!isReady && !badgeEarned) {
+            masteryBtn.textContent = `🔒 Complete All ${total} Lessons for Mastery Check (${done}/${total})`;
+            masteryBtn.onclick = () => {
+              if (window.sounds?.playPop) window.sounds.playPop();
+              if (typeof showToast === 'function') {
+                showToast(`Complete all ${total} lessons in ${track.title} first (${done}/${total} done)!`, '🔒');
+              }
+            };
+          } else {
+            masteryBtn.textContent = badgeEarned
+              ? `🏆 Track Mastery Badge Earned (${track.title})`
+              : `🎯 Take ${track.title} Mastery Check (+30 XP Badge)`;
+            masteryBtn.onclick = () => openTrackMasteryModal(track);
+          }
         }
         if (bmBtn) {
           bmBtn.style.display = 'flex';
@@ -1446,7 +1466,9 @@
                   trackMasteryBadges[track.id] = { title: track.title, score, total: qs.length, date: new Date().toISOString().slice(0, 10) };
                   setJSON('sq_track_mastery_badges', trackMasteryBadges);
                   lastLearnHubSig = '';
+                  lastProgressAnalyticsSig = '';
                   renderCourseDetail();
+                  if (typeof window.syncProgressAnalytics === 'function') window.syncProgressAnalytics();
                   if (resBar) resBar.innerHTML = `🏆 Mastery Badge Unlocked (${score}/${qs.length})!`;
                   if (firstWin && typeof window.awardLearningXP === 'function') {
                     window.awardLearningXP(30, `🏆 ${track.title} Mastery Badge Earned (+30 XP)!`);
@@ -2619,7 +2641,8 @@
         const acctId = localStorage.getItem('sq_active_account_id') || '';
         const reviewCount = window.SpeakQuestReviewEngine ? window.SpeakQuestReviewEngine.getAll().length : 0;
         const goalKey = localStorage.getItem('sq_daily_xp_goal') || '50';
-        const progressSig = `${acctId}|${masteredWordsCount}|${completedGrammarCount}|${completedConvCount}|${courseModulesCount}|${userXp}|${claimed}|${reviewCount}|${goalKey}`;
+        const masterySig = localStorage.getItem('sq_track_mastery_badges') || '';
+        const progressSig = `${acctId}|${masteredWordsCount}|${completedGrammarCount}|${completedConvCount}|${courseModulesCount}|${userXp}|${claimed}|${reviewCount}|${goalKey}|${masterySig}`;
         if (readOnly && progressSig === lastProgressAnalyticsSig) return;
         lastProgressAnalyticsSig = progressSig;
 
@@ -3791,6 +3814,14 @@
                 switchScreen('gamesArena');
               };
             }
+          };
+        }
+
+        const goalStreakPill = document.getElementById('goalStreakPill');
+        if (goalStreakPill && headerBell) {
+          goalStreakPill.onclick = (e) => {
+            e.stopPropagation();
+            headerBell.click();
           };
         }
 

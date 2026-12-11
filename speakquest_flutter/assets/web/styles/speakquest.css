@@ -19065,10 +19065,20 @@
       border-color: #10B981;
       color: #065F46;
     }
+    .sq-mastery-quiz-btn.locked {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+      color: #64748B;
+    }
     [data-theme="dark"] .sq-mastery-quiz-btn {
       background: #2B2446;
       border-color: #A855F7;
       color: #EDE9FE;
+    }
+    [data-theme="dark"] .sq-mastery-quiz-btn.locked {
+      background: #1E293B;
+      border-color: #475569;
+      color: #94A3B8;
     }
     [data-theme="dark"] .sq-mastery-quiz-btn.earned {
       background: rgba(16, 185, 129, 0.2);

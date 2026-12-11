@@ -269,13 +269,23 @@
 
       const xp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
       const streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
+      const trackBadges = getJson('sq_track_mastery_badges', {});
+      const masteryTiles = Object.values(trackBadges)
+        .filter(tb => tb && tb.title)
+        .map(tb => ({
+          icon: '🎓',
+          title: `${tb.title} Master`,
+          sub: `Mastery Check (${tb.score}/${tb.total}) • ${tb.date || 'Completed'}`,
+          unlocked: true
+        }));
       const badges = [
         { icon: '🗣️', title: 'First Words', sub: 'Earn 10+ XP speaking', unlocked: xp >= 10 || stats.convCount >= 1 },
         { icon: '📚', title: 'Word Collector', sub: `${Math.min(stats.totalWords, 5)} / 5 words mastered`, unlocked: stats.totalWords >= 5 },
         { icon: '✍️', title: 'Grammar Ace', sub: `${Math.min(stats.grammarCount, 3)} / 3 grammar drills`, unlocked: stats.grammarCount >= 3 },
         { icon: '🔥', title: 'Streak Keeper', sub: `${Math.min(streak, 3)} / 3 day streak`, unlocked: streak >= 3 },
         { icon: '🏆', title: 'Century Club', sub: `${Math.min(xp, 100)} / 100 XP earned`, unlocked: xp >= 100 },
-        { icon: '👑', title: 'Fluency Champ', sub: `${Math.min(xp, 500)} / 500 XP earned`, unlocked: xp >= 500 }
+        { icon: '👑', title: 'Fluency Champ', sub: `${Math.min(xp, 500)} / 500 XP earned`, unlocked: xp >= 500 },
+        ...masteryTiles
       ];
 
       const unlockedCount = badges.filter(b => b.unlocked).length;
@@ -332,7 +342,8 @@
       const acctId = localStorage.getItem('sq_active_account_id') || '';
       const logLen = (localStorage.getItem(LOG_KEY) || '').length;
       const histStr = localStorage.getItem(XP_HIST_KEY) || '';
-      const sig = `${acctId}|${stats.overallPct}|${stats.totalLessons}|${stats.totalWords}|${xp}|${streak}|${goal}|${selectedDayKey}|${reviewCount}|${logLen}|${histStr}`;
+      const masteryStr = localStorage.getItem('sq_track_mastery_badges') || '';
+      const sig = `${acctId}|${stats.overallPct}|${stats.totalLessons}|${stats.totalWords}|${xp}|${streak}|${goal}|${selectedDayKey}|${reviewCount}|${logLen}|${histStr}|${masteryStr}`;
       if (sig === lastProgressSyncSig) return;
       lastProgressSyncSig = sig;
 
