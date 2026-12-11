@@ -79,8 +79,12 @@
       </div>
 
       <div class="header-actions-group">
-        <div class="header-action-icon-btn" id="headerNotifyBtn" title="Streak & Notifications">
-          <img src="assets/speakquest/header_bell_exact.png" alt="Notifications">
+        <div class="header-action-icon-btn sq-bell-btn" id="headerNotifyBtn" title="Streak & Notifications" aria-label="Streak & Notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="sq-bell-dot" aria-hidden="true"></span>
         </div>
 
         <div class="header-action-icon-btn" id="headerProfileAvatarBtn" title="Profile & Settings">
@@ -105,9 +109,15 @@
 
     <main id="learnScreen" class="screen active">
 
-            <!-- 1. 3D HERO WELCOME BANNER (EXACT MASTER ARTWORK) -->
-      <div class="speakquest-hero-banner" id="speakquestHeroBanner" title="Welcome to SpeakQuest">
+            <!-- 1. 3D HERO WELCOME BANNER (HD ARTWORK + CRISP VECTOR TYPOGRAPHY) -->
+      <div class="speakquest-hero-banner sq-hero-banner-v2" id="speakquestHeroBanner" title="Welcome to SpeakQuest">
         <img decoding="async" src="assets/speakquest/hero_banner_exact.png" alt="Welcome to SpeakQuest! Learn, Practice and Speak English Confidently!">
+        <div class="sq-hero-scrim" aria-hidden="true"></div>
+        <div class="sq-hero-copy">
+          <span class="sq-hero-badge">✨ DAILY SPOKEN ENGLISH</span>
+          <h2>Welcome to<br><span>SpeakQuest!</span> 👋</h2>
+          <p>Learn, Practice &amp; Speak English Confidently!</p>
+        </div>
       </div>
 
       <!-- 2. YOUR LEARNING GOAL & DAY STREAK WIDGET (LIVE DYNAMIC CARD + 1-TAP NEXT STEP) -->
@@ -149,36 +159,43 @@
         </button>
       </div>
 
-      <!-- 4. 6-CARD 3D INTERACTIVE LEARNING GRID (EXACT MASTER ARTWORK) -->
+      <!-- 4. 6-CARD 3D INTERACTIVE LEARNING GRID (HD 3D ICONS + CRISP LABELS) -->
       <div class="learning-grid-3x2" id="learningGridCards">
         <!-- Card 1: Daily Lessons -->
-        <div class="learning-card-3d" id="cardDailyLessons" title="Daily Lessons">
+        <div class="learning-card-3d sq-card-v2" id="cardDailyLessons" title="Daily Lessons">
           <img decoding="async" src="assets/speakquest/card1_daily_lessons.png" alt="Daily Lessons">
+          <span class="sq-card-check-badge" aria-hidden="true">✓</span>
+          <div class="sq-card-title-chip">Daily Lessons</div>
         </div>
 
         <!-- Card 2: Listen & Learn -->
-        <div class="learning-card-3d" id="cardListenLearn" title="Listen & Learn">
+        <div class="learning-card-3d sq-card-v2" id="cardListenLearn" title="Listen & Learn">
           <img decoding="async" src="assets/speakquest/card2_listen_learn.png" alt="Listen & Learn">
+          <div class="sq-card-title-chip">Listen &amp; Learn</div>
         </div>
 
         <!-- Card 3: Practice Speaking -->
-        <div class="learning-card-3d" id="cardPracticeSpeaking" title="Practice Speaking">
+        <div class="learning-card-3d sq-card-v2" id="cardPracticeSpeaking" title="Practice Speaking">
           <img decoding="async" src="assets/speakquest/card3_practice_speaking.png" alt="Practice Speaking">
+          <div class="sq-card-title-chip">Practice Speaking</div>
         </div>
 
         <!-- Card 4: Build Vocabulary -->
-        <div class="learning-card-3d" id="cardBuildVocab" title="Build Vocabulary">
+        <div class="learning-card-3d sq-card-v2" id="cardBuildVocab" title="Build Vocabulary">
           <img decoding="async" src="assets/speakquest/card4_build_vocab.png" alt="Build Vocabulary">
+          <div class="sq-card-title-chip">Build Vocabulary</div>
         </div>
 
         <!-- Card 5: Grammar Made Easy -->
-        <div class="learning-card-3d" id="cardGrammarEasy" title="Grammar Made Easy">
+        <div class="learning-card-3d sq-card-v2" id="cardGrammarEasy" title="Grammar Made Easy">
           <img decoding="async" src="assets/speakquest/card5_grammar_easy.png" alt="Grammar Made Easy">
+          <div class="sq-card-title-chip">Grammar Made Easy</div>
         </div>
 
         <!-- Card 6: Real-Life Conversations -->
-        <div class="learning-card-3d" id="cardRealConversations" title="Real-Life Conversations">
+        <div class="learning-card-3d sq-card-v2" id="cardRealConversations" title="Real-Life Conversations">
           <img decoding="async" src="assets/speakquest/card6_real_conversations.png" alt="Real-Life Conversations">
+          <div class="sq-card-title-chip">Real-Life Conversations</div>
         </div>
       </div>
 
@@ -199,11 +216,17 @@
         </div>
       </div>
 
-      <!-- 5. ENGLISH FLUENCY CHALLENGE BANNER (EXACT MASTER ARTWORK) -->
-      <div class="fluency-challenge-banner" id="fluencyChallengeBanner" title="English Fluency Challenge">
-        <img decoding="async" src="assets/speakquest/fluency_challenge_exact.png" alt="English Fluency Challenge - Complete daily tasks and earn rewards!">
-        <span class="sq-challenge-live-pill" id="homeChallengeStatusPill">0/4 Tasks</span>
-        <div class="challenge-join-hitbox" id="challengeJoinBtn" title="Join Now"></div>
+      <!-- 5. ENGLISH FLUENCY CHALLENGE BANNER (CRISP HD TROPHY + CLEAN LAYOUT) -->
+      <div class="fluency-challenge-banner sq-challenge-v2" id="fluencyChallengeBanner" title="English Fluency Challenge">
+        <div class="sq-challenge-v2-left">
+          <img decoding="async" class="sq-challenge-v2-trophy" src="assets/speakquest/trophy_challenge_clean.png" alt="English Fluency Challenge Trophy">
+          <div class="sq-challenge-v2-text">
+            <span class="sq-challenge-live-pill sq-challenge-pill-inline" id="homeChallengeStatusPill">0/4 Tasks</span>
+            <h3>English Fluency Challenge</h3>
+            <p>Complete daily tasks &amp; earn XP rewards!</p>
+          </div>
+        </div>
+        <button type="button" class="sq-challenge-v2-cta" id="challengeJoinBtn">Join Now ➔</button>
       </div>
 
       

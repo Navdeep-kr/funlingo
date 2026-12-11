@@ -431,7 +431,7 @@
               takeaways: ['Link completed tasks to the present', 'Use "already", "yet", and "just" cleanly', 'Distinguish Simple Past vs. Present Perfect']
             },
             {
-              id: 'ge_4', title: 'Modal Verbs for Politeness', sceneImg: 'assets/speakquest/track_conv_clean.png',
+              id: 'ge_4', title: 'Modal Verbs for Politeness', sceneImg: 'assets/speakquest/topic_work_clean.png',
               dialogue: 'Would you mind sharing the report before five? Not at all, I will send it soon.',
               practice: 'Would you mind sharing the report before five?',
               tip: 'Use "Could" and "Would" to elevate everyday workplace politeness.',
@@ -448,7 +448,7 @@
           desc: 'Unlock high-impact everyday, travel, and career words with clear examples and natural collocations.',
           modules: [
             {
-              id: 'vb_1', title: 'Power Adjectives for Confidence', sceneImg: 'assets/speakquest/hero_banner_exact.png',
+              id: 'vb_1', title: 'Power Adjectives for Confidence', sceneImg: 'assets/speakquest/welcome_hero_clean.png',
               dialogue: 'Staying calm, curious, and articulate makes every presentation memorable.',
               practice: 'Staying curious and articulate builds lasting confidence.',
               tip: 'Learn adjectives in pairs with real example sentences instead of isolated lists.',
@@ -462,7 +462,7 @@
               takeaways: ['Master check-in, boarding, and itinerary terms', 'Ask clearly about delays and transfers', 'Understand public announcements easily']
             },
             {
-              id: 'vb_3', title: 'Office & Collaboration Phrases', sceneImg: 'assets/speakquest/track_conv_clean.png',
+              id: 'vb_3', title: 'Office & Collaboration Phrases', sceneImg: 'assets/speakquest/topic_work_clean.png',
               dialogue: 'Let us collaborate closely with our colleagues to meet Friday’s milestone.',
               practice: 'Let us collaborate closely with colleagues on this milestone.',
               tip: 'Collocations like "meet a deadline" and "reach consensus" sound effortlessly native.',
@@ -498,7 +498,7 @@
           badge: '💼 3 Modules • Career',
           metaLine: '💼 Career • ⏱ 50m • +125 XP',
           duration: '50m',
-          heroImg: 'assets/speakquest/track_conv_clean.png',
+          heroImg: 'assets/speakquest/topic_work_clean.png',
           desc: 'Speak clearly and politely with colleagues, managers, and interviewers.',
           moduleRefs: [['grammar', 'ge_4'], ['vocab', 'vb_3'], ['conversations', 'ec_2']]
         },
