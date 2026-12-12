@@ -2991,6 +2991,7 @@
       let grammarIdx = 0;
       let convCategory = 'travel';
       let convStreamIdx = 0;
+      let convFromPool = false;
       let convCustomTopic = '';
       let isPlayingConvAudio = false;
 
@@ -3177,7 +3178,7 @@
         if (convCustomTopic && window.SpeakQuestContentData?.generateInfinityConversation) {
           return window.SpeakQuestContentData.generateInfinityConversation(convCategory, convStreamIdx, convCustomTopic);
         }
-        if (convStreamIdx > 0 && window.SpeakQuestContentData?.generateInfinityConversation) {
+        if ((convStreamIdx > 0 || convFromPool) && window.SpeakQuestContentData?.generateInfinityConversation) {
           return window.SpeakQuestContentData.generateInfinityConversation(convCategory, convStreamIdx, null);
         }
         const levelGroup = CONV_SCENARIOS[activeLevel] || CONV_SCENARIOS.intermediate;
@@ -3189,6 +3190,7 @@
         if (cat && cat !== convCategory) {
           convCategory = cat;
           convStreamIdx = 0;
+          convFromPool = false;
           convCustomTopic = '';
           const customInp = document.getElementById('convCustomTopicInput');
           if (customInp) customInp.value = '';
@@ -3203,10 +3205,13 @@
 
         const badgeEl = document.getElementById('convStreamBadge');
         const prevInfBtn = document.getElementById('convPrevInfinityBtn');
+        const browseBtn = document.getElementById('convBrowseAllBtn');
+        const totalCurated = window.SpeakQuestContentData?.getInfinityPoolCount ? window.SpeakQuestContentData.getInfinityPoolCount() : 72;
+        if (browseBtn) browseBtn.textContent = `📋 ${totalCurated}+`;
         if (badgeEl) {
           badgeEl.textContent = convCustomTopic
             ? `✨ Custom Live Scenario`
-            : `♾️ Scenario #${convStreamIdx + 1} • Unlimited`;
+            : `♾️ Scenario #${convStreamIdx + 1} / ${totalCurated}+ • Endless`;
         }
         if (prevInfBtn) prevInfBtn.disabled = !convCustomTopic && convStreamIdx <= 0;
 
@@ -4049,6 +4054,63 @@
             convCustomTopic = '';
             convStreamIdx++;
             renderConversationScenario();
+          };
+        }
+        const convBrowseBtn = document.getElementById('convBrowseAllBtn');
+        if (convBrowseBtn) {
+          convBrowseBtn.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            if (typeof window.openSqSheet !== 'function' || !window.SpeakQuestContentData?.listInfinityScenarios) return;
+            const allItems = window.SpeakQuestContentData.listInfinityScenarios();
+            const catNames = { travel: '🚕 Travel & Transit', shopping: '🛒 Market & Shopping', work: '🏦 Bank & Office', daily: '🏠 Daily Life & Home' };
+            const isGuest = !!(window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.isGuestTrial());
+            const sheetHtml = `
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <input type="search" id="convModalSearchInp" class="sq-input-field" placeholder="Search ${allItems.length} everyday situations (e.g. bank, bus, tailor)..." style="margin:0 0 4px;">
+                <div id="convModalListWrap" style="display:flex; flex-direction:column; gap:6px; max-height:54vh; overflow-y:auto;"></div>
+              </div>
+            `;
+            window.openSqSheet(`📋 ${allItems.length} Everyday Scenarios`, sheetHtml);
+            const listWrap = document.getElementById('convModalListWrap');
+            const searchInp = document.getElementById('convModalSearchInp');
+            const drawList = (q = '') => {
+              if (!listWrap) return;
+              const needle = q.trim().toLowerCase();
+              const filtered = allItems.filter(it => !needle || it.title.toLowerCase().includes(needle) || it.sub.toLowerCase().includes(needle) || it.cat.includes(needle));
+              listWrap.innerHTML = filtered.map(it => {
+                const locked = isGuest && !['travel', 'shopping'].includes(it.cat);
+                return `
+                  <button type="button" class="sq-ml-row" data-pick-cat="${it.cat}" data-pick-idx="${it.idx}" style="width:100%; text-align:left; ${locked ? 'opacity:0.65;' : ''}">
+                    <div>
+                      <strong>${locked ? '🔒 ' : ''}${it.title}</strong>
+                      <div class="sq-sheet-row-sub">${catNames[it.cat] || it.cat} • ${it.sub}</div>
+                    </div>
+                    <span>➔</span>
+                  </button>
+                `;
+              }).join('') || '<p class="sq-sheet-row-sub">No matching scenario—try typing it in Custom Create!</p>';
+              listWrap.querySelectorAll('[data-pick-cat]').forEach(btn => {
+                btn.onclick = () => {
+                  const pCat = btn.dataset.pickCat;
+                  const pIdx = parseInt(btn.dataset.pickIdx || '0', 10);
+                  if (isGuest && !['travel', 'shopping'].includes(pCat)) {
+                    if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+                    window.SpeakQuestAuthEngine.promptUpgrade('Work & Daily scenarios unlock free when you create an account!');
+                    return;
+                  }
+                  convCategory = pCat;
+                  convStreamIdx = pIdx;
+                  convFromPool = true;
+                  convCustomTopic = '';
+                  if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+                  document.getElementById('sqSheetOverlay')?.classList.remove('active');
+                  renderConversationScenario();
+                  if (sounds?.playCorrect) sounds.playCorrect();
+                };
+              });
+            };
+            drawList('');
+            if (searchInp) searchInp.oninput = () => drawList(searchInp.value);
           };
         }
         const convCustomInput = document.getElementById('convCustomTopicInput');

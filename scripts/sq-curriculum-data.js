@@ -1000,8 +1000,110 @@
     };
   }
 
-  // ==========================================================================
-  // PRACTICE SPEAKING: EXPANDED & DEEPLY DETAILED REAL-LIFE STUDIO DECK
+  // Append 56 more deeply relatable everyday scenarios (+14 per category = 72 curated distinct templates)
+  const EXTRA_INF_SPECS = {
+    travel: [
+      ['Luggage Locker & Cloakroom Deposit', 'Keep bags safely at station cloakroom while exploring town.', 3, ['Platform 1 cloakroom', 'Main Hall locker', 'Gate 3 luggage counter'], ['40 rupees', '50 rupees', '30 rupees'], ['7:30 PM', '8:00 PM', '6:45 PM']],
+      ['Confirming Waiting List / RAC Ticket', 'Ask the train ticket examiner politely if any berth cleared.', 3, ['Coach B3', 'Coach S5', 'Coach A2'], ['RAC 14', 'WL 3', 'RAC 8'], ['next major junction', 'dinner time', 'the first stop']],
+      ['Cab Pickup Point & Toll Clarification', 'Confirm exact pickup gate and whether highway toll is extra.', 2, ['Metro Exit Gate 2', 'Flyover Bus Shelter', 'City Mall Gate'], ['highway toll', 'parking slip', 'airport entry fee'], ['red jacket', 'blue backpack', 'grey bag']],
+      ['Two-Wheeler Petrol & Free Tire Air', 'Request exact fuel amount by UPI and check front tire pressure.', 1, ['500 rupees', '300 rupees', 'full tank'], ['front wheel', 'rear tire', 'both tires'], ['32 PSI', '36 PSI', 'normal level']],
+      ['Metro Lost & Found Desk Report', 'Report a forgotten lunchbox, specs, or umbrella politely.', 3, ['black folding umbrella', 'grey tiffin bag', 'reading glasses case'], ['Rajiv Chowk', 'Kashmere Gate', 'Central Park'], ['yellow line coach', 'second compartment', 'ticket hall']],
+      ['Swapping Bus Seat So Family Sits Together', 'Ask a fellow traveler kindly to switch aisle or window seats.', 3, ['seat 14', 'seat 21', 'window seat 9'], ['my elderly mother', 'my younger son', 'my grandmother'], ['right across the aisle', 'two rows back', 'next to the window']],
+      ['Checking Last Shared Shuttle to Town', 'Confirm morning and night shared jeep/tempo departure timings.', 2, ['Sector 22 stand', 'Old Bridge chowk', 'Hospital corner'], ['30 rupees', '40 rupees', '25 rupees'], ['twenty minutes', 'fifteen minutes', 'thirty minutes']],
+      ['Checking Highway Bus Tea-Stop Minutes', 'Ask the conductor how long the highway dhaba stop will last.', 1, ['ten minutes', 'fifteen minutes', 'twelve minutes'], ['tea stall', 'washroom', 'water booth'], ['Seat No. 8', 'Seat No. 19', 'the front row']],
+      ['Fixing Porter / Coolie Rate Fairly', 'Agree price upfront before lifting heavy family trunks upstairs.', 3, ['two heavy trunks', 'three bags', 'one large suitcase'], ['Platform 4', 'taxi stand outside', 'main footbridge'], ['150 rupees', '120 rupees', '200 rupees']],
+      ['Getting Local Travel SIM With ID', 'Ask kiosk clerk which ID activates a prepaid travel SIM fast.', 2, ['Aadhaar card', 'Passport ID', 'Voter ID'], ['two hours', 'half an hour', 'by evening'], ['299 plan', '349 pack', '199 starter']],
+      ['Renting Raincoat / Jacket in Sudden Rain', 'Check clean rain gear prices safely outside hill bus stands.', 1, ['poncho raincoat', 'waterproof umbrella', 'plastic shoe cover'], ['80 rupees', '120 rupees', '100 rupees'], ['torn zip', 'leaking seam', 'broken clip']],
+      ['Requesting 5 AM Hotel Wake-Up Call', 'Ask night desk nicely to ring room phone before early train.', 2, ['5:15 AM', '4:45 AM', '5:30 AM'], ['Room 108', 'Room 212', 'Room 304'], ['airport shuttle', 'express train', 'early bus']],
+      ['Reporting Stuck Fan / Switch in Lodge Room', 'Notify front desk calmly about a noisy fan or dead socket.', 4, ['charging socket', 'ceiling fan regulator', 'bath light'], ['Room 207', 'Room 315', 'Room 102'], ['ten minutes', 'someone free', 'another room']],
+      ['Museum / Park Entry & Camera Ticket Rules', 'Ask about student discount, camera fee, and closing bell.', 5, ['student ID card', 'senior citizen ID', 'family pass'], ['5:00 PM', '5:30 PM', '6:00 PM'], ['still photography', 'water bottle', 'cloak locker']]
+    ],
+    shopping: [
+      ['Returning Expired Bread / Dairy Packet', 'Point out expiry date calmly at your neighborhood shop.', 1, ['bread loaf', 'milk pouch', 'yogurt cup'], ['yesterday’s date', 'torn seal', 'sour smell'], ['fresh packet', 'morning stock', 'UPI refund']],
+      ['Testing Phone Charger & Earphones First', 'Ask clerk gently to plug in and check before paying.', 4, ['Type-C cable', 'wired earphones', 'extension board'], ['six-month warranty', 'three-month stamp', '7-day swap'], ['fast charging', 'clear mic', 'tight grip']],
+      ['Explaining Sleeve & Trouser Hem to Tailor', 'Give exact inch measurement and confirm Friday pickup.', 2, ['shirt sleeves', 'pant bottom', 'kurta side seam'], ['half an inch', 'one inch', 'two fingers'], ['Friday evening', 'Saturday noon', 'tomorrow night']],
+      ['Mobile Tempered Glass Clean Fitting', 'Ask shop staff cleanly to align matte guard with zero bubbles.', 4, ['matte glass guard', 'transparent cover', 'camera lens ring'], ['dust bubbles', 'fingerprint edge', 'speaker cutout'], ['150 rupees', '120 rupees', '200 rupees']],
+      ['Checking Grain Sack MRP & Expiry Weight', 'Verify net kilo weight and discount offer at local supermarket.', 1, ['5kg rice bag', '2L mustard oil', '3kg wheat flour'], ['printed MRP', 'combo discount', 'sealed seam'], ['exact 5 kg', 'fresh batch', 'counter weigh']],
+      ['Ordering Eggless Birthday Cake Spelling', 'Confirm pure eggless sponge and verify exact name spelling.', 1, ['Happy Birthday Mom', 'Best Wishes Aarav', 'Happy Anniversary'], ['pure eggless', 'less sweet cream', 'chocolate truffle'], ['4:00 PM pickup', 'candles & knife', 'sturdy box']],
+      ['Barber Trim Instructions Without Cutting Short', 'Tell barber clearly how much length to keep on top.', 5, ['just a neat trim', 'medium taper', 'side clean only'], ['top length', 'around the ears', 'beard line'], ['not too short', 'even blend', 'quick neck clean']],
+      ['Pointing Out Stains at Dry Cleaner', 'Show curry/ink spot upfront and confirm festival pickup date.', 2, ['wedding saree', 'white shirt collar', 'winter blazer'], ['curry stain', 'ink mark', 'collar dust'], ['Thursday afternoon', 'Saturday morning', 'in two days']],
+      ['Checking LED Bulb Wattage & Replacement Stamp', 'Confirm 9W cool-daylight tone and 1-year bill stamp.', 4, ['12W LED bulb', 'modular switch', '3-pin heavy plug'], ['warm white', 'cool daylight', 'voltage surge'], ['one-year stamp', 'dated bill', 'quick test socket']],
+      ['Joining Monthly Home-Style Tiffin Meal', 'Request less oil, extra phulka rotis, and clean delivery timing.', 1, ['lunch tiffin at one', 'dinner dabba at eight', 'both meals daily'], ['less spicy curry', 'extra whole-wheat rotis', 'separate curd cup'], ['five-day trial', 'Sunday off', 'weekly UPI']],
+      ['Cobbler Sole Stitch & Heel Fix', 'Settle quick repair cost and pickup time for favorite shoes.', 2, ['running shoes', 'leather sandals', 'school shoes'], ['both soles stitched', 'heel grip added', 'broken strap'], ['60 rupees', '80 rupees', '50 rupees']],
+      ['Removing Price Tag & Gift Wrapping', 'Ask cashier politely to tear off MRP and wrap neatly.', 1, ['dinner set box', 'cotton bedsheet', 'steel flask'], ['wedding gift', 'housewarming', 'birthday'], ['gold ribbon', 'clean gift bag', 'gift slip']],
+      ['Tightening Loose Specs Frame at Optician', 'Ask nicely to tighten hinge screw and swap nose pads.', 5, ['nose pads', 'left hinge screw', 'reading lenses'], ['sliding down', 'slightly crooked', 'scratch check'], ['anti-glare spray', 'microfiber cloth', 'five minutes']],
+      ['Fixing Mismatched Online Parcel Item', 'Explain gently at pickup desk that wrong item arrived in box.', 2, ['size M received instead of L', 'color black instead of blue', 'one piece missing'], ['unboxing video', 'order invoice slip', 'sealed label'], ['pickup return', 'instant replacement', 'wallet refund']]
+    ],
+    work: [
+      ['Getting Duplicate Passbook or Statement', 'Ask bank desk about printed 6-month stamped bank statement.', 4, ['stamped 6-month statement', 'new passbook copy', 'balance certificate'], ['home loan check', 'college scholarship', 'visa file'], ['50 rupees fee', 'Counter 4', 'within twenty minutes']],
+      ['Updating Aadhaar Phone / Address at Kendra', 'Ask token counter which original address proof qualifies.', 4, ['electricity bill', 'bank passbook', 'rent agreement'], ['biometric token', 'SMS alert number', 'photocopy'], ['morning 9:30 slot', 'fifteen days', 'receipt slip']],
+      ['Cooling Down an Upset Store Customer', 'Stay calm, acknowledge wait frustration, and resolve error fast.', 4, ['missing warranty stamp', 'wrong delivery flavor', 'delayed refund SMS'], ['apologize sincerely', 'check the system now', 'offer instant solution'], ['manager copy', 'written slip', 'five minutes']],
+      ['Asking Senior Coworker to Show Billing Software', 'Request 5 minutes calmly to learn shortcuts cleanly.', 4, ['evening billing sheet', 'inventory barcode tool', 'GST invoice export'], ['right after lunch', 'in five free minutes', 'step by step'], ['note down steps', 'avoid repeat mistakes', 'thank you']],
+      ['Informing Boss Honestly About Heavy Traffic Jam', 'Call before shift starts with exact realistic arrival time.', 3, ['waterlogging near bridge', 'highway signal jam', 'metro technical hold'], ['twenty minutes late', 'fifteen minutes late', 'around 9:25 AM'], ['staying extra evening', 'asked Rohan to open', 'updates on phone']],
+      ['Checking Missing Attendance / Overtime Entry', 'Ask HR politely to fix a missed biometric thumb scan.', 4, ['October 14 punch-out', 'Sunday extra shift', 'night allowance hours'], ['supervisor approval sign', 'CCTV/register check', 'this month payroll'], ['polite correction', 'screenshot', 'thank you']],
+      ['Borrowing Office Stapler / Laptop Charger Safely', 'Ask politely and promise exact return time at work.', 4, ['USB-C laptop charger', 'heavy stapler', 'gate pass lanyard'], ['for twenty minutes', 'until lunch break', 'before 3 PM'], ['keep safe on desk', 'hand straight back', 'much appreciated']],
+      ['Confirming Day-1 Onboarding ID Documents', 'Call HR before joining day to bring right originals & photos.', 4, ['two passport photos', 'PAN & Aadhaar copies', 'cancelled bank cheque'], ['9:30 AM reception', 'ask for Meera', 'casual smart shirt'], ['originals for check', 'signed copy', 'ready on time']],
+      ['Refusing an Unsafe Task Calmly at Site', 'Insist respectfully on safety helmet, gloves, or power cut.', 4, ['insulated safety gloves', 'cutting main breaker first', 'sturdy ladder helper'], ['live wire risk', 'wet workshop floor', 'loose railing'], ['five minutes safer', 'prevent injury', 'proper safety']],
+      ['Transferring Bank Account to New City Branch', 'Ask clerk if netbanking handles branch code transfer easily.', 4, ['home branch code', 'IFSC update', 'new cheque book'], ['passbook request form', 'new local rent copy', 'mobile banking app'], ['keeps same account no.', 'zero closure needed', 'three working days']],
+      ['Correcting Name Mismatch on PF / Insurance', 'Check how small spelling gaps between Aadhaar and PF fix.', 4, ['missing middle letter', 'father name typo', 'date-of-birth slip'], ['joint declaration form', '10th marksheet ID', 'employer sign'], ['15 working days', 'online portal status', 'verified']],
+      ['Reporting Jammed Office Printer / Scanner', 'Describe blinking error light calmly to shop owner or IT.', 4, ['paper jam in Tray 2', 'blinking orange toner light', 'scanner not connecting'], ['urgent bills waiting', 'restart didn’t clear it', 'loose USB wire'], ['printed manually', 'technician called', 'clear note left']],
+      ['Confirming Weekend Staff Training Details', 'Ask organizer time, dress code, and certificate completion.', 4, ['Saturday 10 AM hall', 'notebooks & pen provided', 'lunch break included'], ['10:00 AM to 2:00 PM', 'attendance sheet', 'completion certificate'], ['smart casuals', 'share location pin', 'count me in']],
+      ['Asking Respectfully About Probation Review', 'Check growth targets calmly after completing 3 months.', 4, ['90-day probation review', 'morning shift roster', 'customer target score'], ['zero late marks', 'handled rush shifts', 'eager to take more'], ['specific feedback', 'next salary cycle', 'thank you']]
+    ],
+    daily: [
+      ['Reporting Cooking Gas Regulator Washer Leak', 'Call agency calmly if faint smell appears near cylinder pin.', 2, ['rubber O-ring washer', 'loose regulator clip', 'stove knob pipe'], ['windows opened wide', 'safety cap placed', 'switched off electric switches'], ['emergency mechanic van', 'Consumer No. 412', 'wait outside gate']],
+      ['Confirming Late-Night Gate Open Rule With Guard', 'Let night security know calmly when catching a late train.', 0, ['around 11:45 PM', 'around 12:15 AM', 'early 4:30 AM'], ['Flat 3B', 'House No. 9', 'Block B-104'], ['ring main bell softly', 'intercom call', 'much obliged']],
+      ['Joining Neighborhood Library / Study Hall', 'Inquire about monthly card, quiet desk hours, and ID rules.', 5, ['6 AM to 10 PM pass', 'afternoon study slot', 'weekend reading card'], ['500 rupees monthly', 'silent AC hall', 'Wi-Fi access'], ['bring Aadhaar copy', 'one photo', 'receipt']],
+      ['Checking Blood Test Fasting Water Rule at Lab', 'Ask clearly whether morning water or BP tablet is allowed.', 5, ['thyroid & sugar fasting', 'lipid profile test', 'routine full body check'], ['plain water only', 'no milk tea or coffee', 'take BP pill after sample'], ['7:30 AM home pickup', 'evening WhatsApp PDF', '12 hours fast']],
+      ['Inviting Neighbor Warmly for Festival Tea', 'Invite next-door family warmly with zero formality.', 1, ['Sunday evening around five', 'Saturday afternoon chai', 'Diwali sweets at home'], ['homemade snacks', 'fresh ginger tea', 'bring the kids too'], ['just drop by', 'whenever convenient', 'looking forward!']],
+      ['Reporting Dark Streetlight Pole to Municipal Desk', 'Share exact pole number and lane landmark cleanly.', 2, ['Pole No. K-48', 'corner outside Primary School', 'lane behind Post Office'], ['pitch dark after seven', 'safe walk for elders', 'flickering wire'], ['complaint ID', 'fixed in 48 hours', 'thank you']],
+      ['Handling a Wrongly Dialed Phone Call Politely', 'Tell confused callers kindly they have a wrong number.', 2, ['checking courier company', 'looking for Dr. Gupta', 'calling Ramesh Ji'], ['wrong number dialed', 'check last two digits', 'no problem at all'], ['hope you find them', 'safe day', 'goodbye']],
+      ['Declining Peanuts / Spicy Food Politely as Guest', 'Refuse certain dishes gently without offending kind hosts.', 1, ['less spicy option', 'allergic to peanuts', 'avoiding fried snacks tonight'], ['everything smells delicious', 'doctor advised light meals', 'just one small piece'], ['so thoughtful', 'thank you', 'warm tea instead']],
+      ['Explaining Bike Brake Squeak to Mechanic', 'Describe sound cleanly and ask service estimate upfront.', 2, ['sharp squeak on front brake', 'chain rattling at speed', 'slow morning self-start'], ['check brake pads', 'engine oil change', 'wash & polish'], ['approximate bill', 'ready by five PM', 'call if parts needed']],
+      ['Reporting Red Blinking Light on Wi-Fi Router', 'Guide helpline agent smoothly using exact LED colors.', 4, ['LOS light blinking red', 'no internet light', 'power adapter loose'], ['restarted router twice', 'wire pulled outside', 'fiber cut nearby'], ['engineer slot tomorrow', 'ticket number SMS', 'work from home']],
+      ['Calling School Bus Ma’am About 10-Min Traffic', 'Notify coordinator cleanly when stuck at railway crossing.', 3, ['railway gate closed', 'stuck near flyover jam', 'running ten mins behind'], ['grandfather waiting at stop', 'white gate corner', 'keep child inside bus'], ['thank you for waiting', 'so relieved', 'reaching shortly']],
+      ['Asking Milkman / Paper Vendor About Missed Drop', 'Mention one missed morning drop gently without anger.', 0, ['one liter toned milk', 'morning English daily', 'Sunday supplement'], ['outside door hook', 'left with watchman', 'missed yesterday'], ['just adjust on monthly bill', 'all okay', 'thanks bhaiya']],
+      ['Applying for Society Vehicle Parking Sticker', 'Ask apartment office nicely for car/bike sticker slot.', 2, ['two-wheeler slot', 'compact car bay', 'guest parking permit'], ['RC photocopy', 'Flat 2A nameplate', 'vehicle plate number'], ['sticky windscreen tag', 'thank you', 'entry gate smooth']],
+      ['Checking Senior Citizen Discount on Lab Tests', 'Ask politely if Mom/Dad’s age ID gives senior concessions.', 5, ['15% senior concession', 'free home blood drop', 'pensioner clinic discount'], ['Aadhaar age proof', 'reports on WhatsApp', 'printed hard copy'], ['helpful savings', 'kind staff', 'appointment fixed']]
+    ]
+  };
+
+  Object.keys(EXTRA_INF_SPECS).forEach((cat) => {
+    if (!INF_POOL[cat]) return;
+    EXTRA_INF_SPECS[cat].forEach(([title, sub, imgIdx, aList, bList, cList]) => {
+      INF_POOL[cat].push({
+        title,
+        sub,
+        img: SCENE_IMGS[imgIdx % SCENE_IMGS.length],
+        slots: [aList, bList, cList],
+        build: (a, b, c) => ({
+          dialogue: `Excuse me, I need quick help regarding ${title.toLowerCase()}—specifically about ${a} (${b}). Sure! Let me double-check ${c} for you right away so everything stays clear. Thank you so much—really appreciate your patience!`,
+          phrases: [
+            `Excuse me, could you help me with ${a}?`,
+            `Could you confirm how ${b} works in this situation?`,
+            `Should I keep ${c} ready or save a confirmation slip?`,
+            `Could you explain that one step more slowly so I get it right?`,
+            `Thank you very much—everything is crystal clear now!`
+          ]
+        })
+      });
+    });
+  });
+
+  function getInfinityPoolCount(catKey) {
+    if (catKey && INF_POOL[catKey]) return INF_POOL[catKey].length;
+    return Object.values(INF_POOL).reduce((acc, arr) => acc + arr.length, 0);
+  }
+
+  function listInfinityScenarios() {
+    const out = [];
+    Object.keys(INF_POOL).forEach((cat) => {
+      INF_POOL[cat].forEach((tpl, idx) => {
+        out.push({ cat, idx, title: tpl.title, sub: tpl.sub });
+      });
+    });
+    return out;
+  }
   // ==========================================================================
   const SPEAKING_STUDIO_DECK = {
     beginner: [
@@ -1429,6 +1531,8 @@
     SPEAKING_STUDIO_DECK,
     generateExtraSpeakingCard,
     generateInfinityConversation,
+    getInfinityPoolCount,
+    listInfinityScenarios,
     buildTrackModules
   };
 })();
