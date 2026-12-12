@@ -1024,6 +1024,7 @@
       let currentTrackId = 'conversations';
       let currentModuleIndex = 0;
       let activeStageByTrack = {};
+      let lastMascotIdxByTrack = {};
       let currentLearnFilter = 'courses';
       let currentCoursesLevelFilter = 'all';
       let currentCoursesSubfilter = 'all';
@@ -1624,37 +1625,214 @@
         }
 
         if (modulesList) {
-          modulesList.innerHTML = track.modules.map((mod, idx) => {
+          modulesList.classList.add('sq-saga-mode');
+          const visibleMods = [];
+          track.modules.forEach((mod, idx) => {
             const modStage = mod.stage || (Math.floor(idx / perStage) + 1);
-            if (chosenStage !== 'all' && modStage !== chosenStage) return '';
+            if (chosenStage !== 'all' && modStage !== chosenStage) return;
+            visibleMods.push({ mod, idx, modStage });
+          });
+
+          const SVG_W = 360;
+          const X_CYCLE = [108, 252, 114, 246]; // Smooth Candy Crush S-curve columns (in 360px SVG viewBox)
+          const TOP_PAD = 114;
+          const ROW_STEP = 132;
+          const totalVis = visibleMods.length;
+          const canvasH = Math.max(270, TOP_PAD + Math.max(0, totalVis - 1) * ROW_STEP + 96);
+
+          const nodeCoords = visibleMods.map((entry, vIdx) => {
+            const svgX = X_CYCLE[vIdx % X_CYCLE.length];
+            const xPct = (svgX / SVG_W) * 100;
+            const yPx = TOP_PAD + vIdx * ROW_STEP;
+            const side = svgX < 180 ? 'right' : 'left';
+            return { ...entry, vIdx, svgX, xPct, yPx, side };
+          });
+
+          // Build continuous S-curve road SVG + glowing completed path overlay
+          let fullRoadPath = '';
+          const completedSegPaths = [];
+          for (let i = 0; i < nodeCoords.length; i++) {
+            const cur = nodeCoords[i];
+            if (i === 0) {
+              fullRoadPath += `M ${cur.svgX} ${cur.yPx}`;
+            } else {
+              const prev = nodeCoords[i - 1];
+              const cy1 = prev.yPx + 66;
+              const cy2 = cur.yPx - 66;
+              const seg = `M ${prev.svgX} ${prev.yPx} C ${prev.svgX} ${cy1}, ${cur.svgX} ${cy2}, ${cur.svgX} ${cur.yPx}`;
+              fullRoadPath += ` C ${prev.svgX} ${cy1}, ${cur.svgX} ${cy2}, ${cur.svgX} ${cur.yPx}`;
+              if (completedCourseModules[prev.mod.id]) {
+                completedSegPaths.push(seg);
+              }
+            }
+          }
+
+          // Floating stage milestone dividers when viewing All modules
+          const bannersHtml = chosenStage === 'all'
+            ? nodeCoords.filter(n => n.idx % perStage === 0).map(n => `
+                <div class="sq-saga-chapter-banner" style="top: ${Math.max(10, n.yPx - 102)}px;">
+                  🏁 Level ${n.modStage}${n.mod.stageLabel ? ' • ' + n.mod.stageLabel.replace(/^Level \d+:\s*/i, '') : ''}
+                </div>
+              `).join('')
+            : '';
+
+          // Decorative floating landscape clouds & stars safely inside edges
+          const decoHtml = nodeCoords.map((n, i) => {
+            if (i % 2 === 1) return '';
+            const icon = ['☁️', '✨', '🌟', '🎈'][i % 4];
+            const decLeft = n.side === 'left' ? '82%' : '8%';
+            return `<span class="sq-saga-deco" style="left:${decLeft}; top:${n.yPx - 28}px; animation-delay:${(i * 0.6).toFixed(1)}s;">${icon}</span>`;
+          }).join('');
+
+          // Pick target node for Pip the Animated Mascot (first incomplete inside visible list, or last done)
+          let targetVis = nodeCoords.find(n => n.idx === firstIncompleteIdx);
+          if (!targetVis) {
+            targetVis = nodeCoords.find(n => !completedCourseModules[n.mod.id]) || nodeCoords[nodeCoords.length - 1];
+          }
+          const prevTrackedIdx = lastMascotIdxByTrack[track.id];
+          const prevVis = (typeof prevTrackedIdx === 'number' && prevTrackedIdx !== targetVis?.idx)
+            ? nodeCoords.find(n => n.idx === prevTrackedIdx)
+            : null;
+          if (targetVis) lastMascotIdxByTrack[track.id] = targetVis.idx;
+
+          const startMascotPos = prevVis || targetVis || { xPct: 50, yPx: TOP_PAD };
+          const endMascotPos = targetVis || { xPct: 50, yPx: TOP_PAD };
+          const mascotTopPx = (p) => Math.max(82, p.yPx - 26);
+          const mascotBubbleText = prevVis ? 'Next! 🎉' : (done === total ? 'Champion! 👑' : 'Let’s Go!');
+
+          const mascotSvg = `
+            <div class="sq-saga-mascot" id="sqSagaMascot" style="left: ${startMascotPos.xPct.toFixed(2)}%; top: ${mascotTopPx(startMascotPos)}px;">
+              <span class="sq-mascot-bubble" id="sqMascotBubble">${mascotBubbleText}</span>
+              <svg class="sq-mascot-sprite" viewBox="0 0 64 72" aria-hidden="true">
+                <!-- Cute cape/wings -->
+                <path d="M12 40 Q4 52 16 58 L24 48 Z" fill="#F59E0B" />
+                <path d="M52 40 Q60 52 48 58 L40 48 Z" fill="#F59E0B" />
+                <!-- Headphones band -->
+                <path d="M14 31 A18 18 0 0 1 50 31" fill="none" stroke="#FDE047" stroke-width="4.5" stroke-linecap="round"/>
+                <rect x="9" y="25" width="8" height="14" rx="4" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+                <rect x="47" y="25" width="8" height="14" rx="4" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+                <!-- Main chubby purple character body -->
+                <ellipse cx="32" cy="40" rx="18" ry="20" fill="#7C3AED" stroke="#FFFFFF" stroke-width="2.5"/>
+                <!-- Belly & glowing chest gem -->
+                <ellipse cx="32" cy="46" rx="11" ry="11" fill="#EDE9FE"/>
+                <polygon points="32,41 36,46 32,51 28,46" fill="#F59E0B"/>
+                <!-- Friendly face visor & expressive eyes -->
+                <ellipse cx="32" cy="28" rx="13" ry="9" fill="#FFFFFF"/>
+                <circle cx="26.5" cy="28" r="2.8" fill="#1E1B4B"/>
+                <circle cx="37.5" cy="28" r="2.8" fill="#1E1B4B"/>
+                <circle cx="27.5" cy="27" r="1" fill="#FFFFFF"/>
+                <circle cx="38.5" cy="27" r="1" fill="#FFFFFF"/>
+                <path d="M29 33 Q32 36 35 33" fill="none" stroke="#EC4899" stroke-width="2" stroke-linecap="round"/>
+                <!-- Cute boots -->
+                <ellipse cx="24" cy="62" rx="5.5" ry="3.5" fill="#4C1D95"/>
+                <ellipse cx="40" cy="62" rx="5.5" ry="3.5" fill="#4C1D95"/>
+              </svg>
+            </div>
+          `;
+
+          const nodesHtml = nodeCoords.map((n) => {
+            const { mod, idx, xPct, yPx, side } = n;
             const isDone = !!completedCourseModules[mod.id];
             const isCurrent = !isDone && idx === firstIncompleteIdx;
             const isGuestLocked = window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(idx);
-            const rowStyle = isCurrent && !isGuestLocked ? 'border-color: #7C3AED; background: #FAF7FF;' : '';
-            const badgeStyle = isCurrent && !isGuestLocked ? 'background: #7C3AED; color: #FFF;' : '';
+            const stateCls = isGuestLocked ? 'locked' : (isDone ? 'done' : (isCurrent ? 'current' : 'unlocked'));
             const titleStyle = isCurrent && !isGuestLocked ? 'color: #7C3AED;' : '';
             const turnsCount = getDialogueTurns(mod).length;
             const quizTag = lessonQuizDone[mod.id] ? '✓ Quiz Passed' : '📝 2-Q Check';
-            const subLine = `⏱ ~${mod.durationMin || 5} min • ${turnsCount} Turns • ${quizTag}`;
-            const iconHtml = isGuestLocked
-              ? '<span class="lesson-status-icon" title="Sign up free to unlock">🔒</span>'
-              : (isDone
-                ? '<span class="lesson-status-icon done">✓</span>'
-                : '<span class="lesson-status-icon active">▶</span>');
+            const subLine = `⏱ ~${mod.durationMin || 5}m • ${turnsCount} Turns • ${quizTag}`;
+            const subIcon = isGuestLocked ? '🔒' : (isDone ? '✓ Done' : '▶ Play');
 
             return `
-              <div class="lesson-module-row ${isGuestLocked ? 'sq-guest-locked' : ''}" data-mod-idx="${idx}" style="${rowStyle}">
-                <div class="lesson-left-wrap">
-                  <span class="lesson-num-badge" style="${badgeStyle}">${idx + 1}</span>
-                  <div class="sq-mod-title-col">
-                    <span class="lesson-module-title" style="${titleStyle}">${mod.title}</span>
-                    <span class="sq-lesson-submeta">${subLine}</span>
-                  </div>
+              <div class="lesson-module-row sq-saga-node-wrap ${isGuestLocked ? 'sq-guest-locked' : ''}" data-mod-idx="${idx}" style="top: ${yPx}px;">
+                <div class="sq-saga-stone ${stateCls}" style="left: ${xPct.toFixed(2)}%;">
+                  ${isCurrent && !isGuestLocked ? '<span class="sq-stone-start-tag">START!</span>' : ''}
+                  <span class="sq-stone-num">${idx + 1}</span>
+                  <span class="sq-stone-subicon">${subIcon}</span>
+                  ${isDone ? '<span class="sq-stone-stars">⭐⭐⭐</span>' : ''}
                 </div>
-                ${iconHtml}
+                <div class="sq-saga-plaque ${side} ${stateCls}">
+                  <span class="lesson-module-title" style="${titleStyle}">${mod.title}</span>
+                  <span class="sq-lesson-submeta">${subLine}</span>
+                </div>
               </div>
             `;
           }).join('');
+
+          const stageHeading = chosenStage === 'all'
+            ? `🗺️ Full ${total}-Level Saga Map`
+            : `🗺️ Level ${chosenStage} Path (${visibleMods.length} Lessons)`;
+
+          modulesList.innerHTML = `
+            <div class="sq-saga-world">
+              <div class="sq-saga-topbar">
+                <span class="sq-saga-chapter-pill">${stageHeading}</span>
+                <button type="button" class="sq-saga-hop-btn" id="sagaDemoHopBtn" title="Watch Mascot Hop to Next Level">🐾 Watch Hop</button>
+              </div>
+              <div class="sq-saga-canvas" style="height: ${canvasH}px;">
+                <svg class="sq-saga-svg-road" viewBox="0 0 ${SVG_W} ${canvasH}" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="sqRoadGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#10B981" />
+                      <stop offset="50%" stop-color="#7C3AED" />
+                      <stop offset="100%" stop-color="#F59E0B" />
+                    </linearGradient>
+                  </defs>
+                  ${fullRoadPath ? `
+                    <path d="${fullRoadPath}" fill="none" stroke="rgba(109,40,217,0.18)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="${fullRoadPath}" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="${fullRoadPath}" fill="none" stroke="#DDD6FE" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round" />
+                  ` : ''}
+                  ${completedSegPaths.map(seg => `<path d="${seg}" fill="none" stroke="url(#sqRoadGrad)" stroke-width="10" stroke-linecap="round" />`).join('')}
+                </svg>
+                ${decoHtml}
+                ${bannersHtml}
+                ${nodesHtml}
+                ${mascotSvg}
+              </div>
+            </div>
+          `;
+
+          // Helper: animate Pip hopping across stepping stones
+          const triggerMascotHop = (fromNode, toNode) => {
+            const mascotEl = document.getElementById('sqSagaMascot');
+            if (!mascotEl || !toNode) return;
+            const bubbleEl = document.getElementById('sqMascotBubble');
+            if (fromNode) {
+              mascotEl.style.transition = 'none';
+              mascotEl.style.left = `${fromNode.xPct.toFixed(2)}%`;
+              mascotEl.style.top = `${mascotTopPx(fromNode)}px`;
+              mascotEl.classList.remove('hopping');
+              void mascotEl.offsetWidth;
+            }
+            requestAnimationFrame(() => {
+              mascotEl.style.transition = '';
+              mascotEl.classList.add('hopping');
+              mascotEl.style.left = `${toNode.xPct.toFixed(2)}%`;
+              mascotEl.style.top = `${mascotTopPx(toNode)}px`;
+              if (bubbleEl) bubbleEl.textContent = 'Hop! 🎉';
+              setTimeout(() => {
+                mascotEl.classList.remove('hopping');
+                if (bubbleEl) bubbleEl.textContent = done === total ? 'Champion! 👑' : 'Next! ✨';
+              }, 880);
+            });
+          };
+
+          if (prevVis && targetVis) {
+            triggerMascotHop(prevVis, targetVis);
+          }
+
+          const hopBtn = document.getElementById('sagaDemoHopBtn');
+          if (hopBtn && nodeCoords.length > 0) {
+            hopBtn.onclick = () => {
+              if (window.sounds?.playBubble) window.sounds.playBubble();
+              const tNode = targetVis || nodeCoords[nodeCoords.length - 1];
+              const originIdx = Math.max(0, nodeCoords.indexOf(tNode) - 1);
+              const fromNode = nodeCoords.length > 1 && originIdx !== nodeCoords.indexOf(tNode)
+                ? nodeCoords[originIdx]
+                : (nodeCoords[1] || nodeCoords[0]);
+              triggerMascotHop(fromNode, tNode);
+            };
+          }
 
           modulesList.querySelectorAll('.lesson-module-row').forEach(row => {
             row.onclick = () => {
@@ -2094,6 +2272,7 @@
         if (backVideoBtn) backVideoBtn.onclick = () => {
           if (sounds?.playPop) sounds.playPop();
           stopVideoDialoguePlayback();
+          if (activeStageByTrack[currentTrackId] !== 'all') delete activeStageByTrack[currentTrackId];
           renderCourseDetail();
           switchScreen('courseDetail');
         };

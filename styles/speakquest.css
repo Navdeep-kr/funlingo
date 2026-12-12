@@ -19509,3 +19509,323 @@
       border-color: rgba(251, 191, 36, 0.35);
       color: #FDE68A;
     }
+
+    /* ==========================================================================
+       CANDY CRUSH STYLE WINDING LEVEL SAGA MAP + ANIMATED MASCOT ("PIP")
+       ========================================================================== */
+    .lessons-module-list.sq-saga-mode {
+      display: block;
+      gap: 0;
+    }
+    .sq-saga-world {
+      position: relative;
+      width: 100%;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #F5EEFF 0%, #EDE4FE 48%, #F9F5FF 100%);
+      border: 2px solid #DDD6FE;
+      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+      padding: 0;
+    }
+    .sq-saga-topbar {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1.5px solid rgba(196, 181, 253, 0.55);
+    }
+    .sq-saga-chapter-pill {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #5B21B6;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sq-saga-hop-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #C4B5FD;
+      background: #FFFFFF;
+      color: #6D28D9;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .sq-saga-hop-btn:active { transform: scale(0.95); }
+
+    .sq-saga-canvas {
+      position: relative;
+      width: 100%;
+    }
+    .sq-saga-svg-road {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .sq-saga-deco {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.65;
+      font-size: 1.15rem;
+      filter: drop-shadow(0 3px 6px rgba(124, 58, 237, 0.15));
+      animation: sqCloudDrift 5.5s ease-in-out infinite;
+    }
+    .sq-saga-chapter-banner {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7C3AED, #A855F7);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+      pointer-events: none;
+    }
+
+    /* Clickable Stepping-Stone Row Container (preserves .lesson-module-row selector!) */
+    .sq-saga-node-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 94px;
+      transform: translateY(-50%);
+      z-index: 3;
+      cursor: pointer;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: block !important;
+    }
+    .sq-saga-stone {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+      user-select: none;
+    }
+    .sq-saga-node-wrap:active .sq-saga-stone {
+      transform: translate(-50%, -44%) scale(0.95);
+    }
+    .sq-saga-stone.current {
+      background: radial-gradient(circle at 35% 28%, #C084FC 0%, #7C3AED 62%, #5B21B6 100%);
+      border: 3.5px solid #FDE047;
+      box-shadow: 0 7px 0 #4C1D95, 0 12px 24px rgba(124, 58, 237, 0.42), 0 0 0 6px rgba(253, 224, 71, 0.35);
+      animation: sqCurrentNodePulse 2s ease-in-out infinite;
+    }
+    .sq-saga-stone.done {
+      background: radial-gradient(circle at 35% 28%, #6EE7B7 0%, #10B981 65%, #047857 100%);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 6px 0 #065F46, 0 10px 18px rgba(16, 185, 129, 0.3);
+    }
+    .sq-saga-stone.unlocked {
+      background: radial-gradient(circle at 35% 28%, #FFFFFF 0%, #DDD6FE 75%, #C4B5FD 100%);
+      border: 3px solid #7C3AED;
+      box-shadow: 0 6px 0 #6D28D9, 0 10px 18px rgba(124, 58, 237, 0.2);
+    }
+    .sq-saga-stone.locked {
+      background: radial-gradient(circle at 35% 28%, #F1F5F9 0%, #CBD5E1 80%, #94A3B8 100%);
+      border: 3px solid #E2E8F0;
+      box-shadow: 0 5px 0 #64748B, 0 8px 14px rgba(100, 116, 139, 0.2);
+      opacity: 0.92;
+    }
+
+    .sq-stone-num {
+      font-size: 1.05rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #FFFFFF;
+      text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.28);
+    }
+    .sq-saga-stone.unlocked .sq-stone-num { color: #5B21B6; text-shadow: none; }
+    .sq-saga-stone.locked .sq-stone-num { color: #475569; text-shadow: none; }
+    .sq-stone-subicon {
+      font-size: 0.68rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-top: 2px;
+      color: #FEF08A;
+    }
+    .sq-saga-stone.unlocked .sq-stone-subicon { color: #7C3AED; }
+    .sq-saga-stone.locked .sq-stone-subicon { color: #D97706; }
+
+    .sq-stone-stars {
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+      pointer-events: none;
+    }
+    .sq-stone-start-tag {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #FDE047;
+      color: #581C87;
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.45);
+      pointer-events: none;
+    }
+
+    /* Floating Plaque Card next to each stepping stone */
+    .sq-saga-plaque {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 49%;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #DDD6FE;
+      border-radius: 15px;
+      padding: 8px 10px;
+      box-shadow: 0 5px 14px rgba(91, 33, 182, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+    }
+    .sq-saga-plaque.right { left: 47%; }
+    .sq-saga-plaque.left { left: 4%; }
+    .sq-saga-plaque.current {
+      border-color: #7C3AED;
+      background: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.18);
+    }
+    .sq-saga-plaque.done {
+      border-color: #A7F3D0;
+      background: rgba(236, 253, 245, 0.94);
+    }
+    .sq-saga-plaque .lesson-module-title {
+      font-size: 0.78rem !important;
+      font-weight: 800 !important;
+      line-height: 1.25 !important;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .sq-saga-plaque .sq-lesson-submeta {
+      font-size: 0.66rem !important;
+    }
+
+    /* Animated Tiny Explorer Character ("Pip") */
+    .sq-saga-mascot {
+      position: absolute;
+      z-index: 6;
+      width: 58px;
+      height: 66px;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      transition: left 0.85s cubic-bezier(0.34, 1.35, 0.64, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: left, top, transform;
+    }
+    .sq-mascot-sprite {
+      width: 100%;
+      height: 100%;
+      animation: sqMascotFloat 1.9s ease-in-out infinite;
+      transform-origin: center bottom;
+      filter: drop-shadow(0 6px 10px rgba(76, 29, 149, 0.32));
+    }
+    .sq-saga-mascot.hopping .sq-mascot-sprite {
+      animation: sqMascotHopArc 0.85s cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
+    }
+    .sq-mascot-bubble {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1.5px solid #A855F7;
+      color: #6D28D9;
+      font-size: 0.58rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(124, 58, 237, 0.22);
+    }
+
+    @keyframes sqMascotFloat {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-6px) scale(1.03, 0.98); }
+    }
+    @keyframes sqMascotHopArc {
+      0% { transform: translateY(0) scale(1.08, 0.88); }
+      35% { transform: translateY(-34px) rotate(-10deg) scale(0.96, 1.08); }
+      70% { transform: translateY(-18px) rotate(8deg) scale(1.02, 1.02); }
+      88% { transform: translateY(3px) scale(1.1, 0.88); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes sqCurrentNodePulse {
+      0%, 100% { box-shadow: 0 7px 0 #4C1D95, 0 12px 24px rgba(124, 58, 237, 0.42), 0 0 0 4px rgba(253, 224, 71, 0.42); }
+      50% { box-shadow: 0 7px 0 #4C1D95, 0 14px 28px rgba(124, 58, 237, 0.52), 0 0 0 10px rgba(253, 224, 71, 0.18); }
+    }
+    @keyframes sqCloudDrift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(6px); }
+    }
+
+    [data-theme="dark"] .sq-saga-world {
+      background: linear-gradient(180deg, #1E1833 0%, #261E42 50%, #1B152C 100%);
+      border-color: #4C3D75;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="dark"] .sq-saga-topbar {
+      background: rgba(26, 22, 41, 0.84);
+      border-color: #4C3D75;
+    }
+    [data-theme="dark"] .sq-saga-chapter-pill { color: #DDD6FE; }
+    [data-theme="dark"] .sq-saga-hop-btn {
+      background: #2B2446;
+      border-color: #6D28D9;
+      color: #EDE9FE;
+    }
+    [data-theme="dark"] .sq-saga-plaque {
+      background: rgba(30, 27, 46, 0.94);
+      border-color: #4C3D75;
+    }
+    [data-theme="dark"] .sq-saga-plaque.current {
+      background: #2B2446;
+      border-color: #A855F7;
+    }
+    [data-theme="dark"] .sq-saga-plaque.done {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    [data-theme="dark"] .sq-mascot-bubble {
+      background: #1E1B2E;
+      border-color: #C084FC;
+      color: #F3E8FF;
+    }
