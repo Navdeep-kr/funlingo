@@ -422,6 +422,9 @@
         <span>Continue Lesson ➔</span>
       </button>
 
+      <!-- Level Stage Tabs (10x Curriculum Level 1..10) -->
+      <div class="sq-stage-pills" id="courseStagePills"></div>
+
       <!-- Lessons Module List -->
       <div class="lessons-module-list" id="courseDetailModulesList">
         <!-- Module 1 -->
@@ -590,10 +593,20 @@
       </div>
 
       <!-- Level Switcher Pills for Speaking Deck -->
-      <div class="sq-level-pills" id="speakingLevelPills" style="margin-bottom: 12px;">
+      <div class="sq-level-pills" id="speakingLevelPills" style="margin-bottom: 8px;">
         <button class="sq-level-btn" data-level="beginner">🌱 Beginner</button>
         <button class="sq-level-btn active" data-level="intermediate">🚀 Intermediate</button>
         <button class="sq-level-btn" data-level="advanced">👑 Advanced</button>
+      </div>
+
+      <!-- Real-Life Situation Categories & Unlimited Deck Counter -->
+      <div class="sq-speak-cat-bar" id="speakingCatPills">
+        <button type="button" class="sq-speak-cat-pill active" data-spcat="all">✨ All (16+)</button>
+        <button type="button" class="sq-speak-cat-pill" data-spcat="transit">🚕 Transit</button>
+        <button type="button" class="sq-speak-cat-pill" data-spcat="market">🛒 Market &amp; UPI</button>
+        <button type="button" class="sq-speak-cat-pill" data-spcat="bank">🏦 Bank &amp; Work</button>
+        <button type="button" class="sq-speak-cat-pill" data-spcat="home">🏠 Home &amp; Clinic</button>
+        <span class="sq-speak-deck-counter" id="speakingDeckCounter">1 / 16 • ♾️ More</span>
       </div>
 
       <!-- Waveform Visualizer & Hero Mic Badge -->
@@ -629,11 +642,14 @@
       <!-- Target Sentence Card -->
       <div class="target-sentence-card">
         <p class="sq-speak-situation-box" id="speakingSituationBox">📍 Real-life situation: Asking a commuter or guard near the station</p>
+        <p class="sq-speak-miniconvo" id="speakingMiniConvoBox">🗣️ Commuter: "Sure, where are you trying to get?"</p>
         <div class="sq-tone-toggle-row" id="speakingToneRow" role="group" aria-label="Speaking Tone">
           <button type="button" class="sq-tone-btn active" data-tone="polite">🤝 Polite / Respectful</button>
           <button type="button" class="sq-tone-btn" data-tone="casual">😊 Casual / Everyday</button>
         </div>
         <h2 class="target-sentence-text" id="targetSentenceDisplay">Excuse me, could you tell me the way to the metro station?</h2>
+
+        <div class="sq-speak-detail-guide" id="speakingDetailGuideBox"></div>
 
         <div class="speech-feedback-banner" id="speechFeedbackBanner">
           <span id="speechFeedbackText">Listening...</span>
@@ -678,18 +694,20 @@
         <button type="button" class="sq-next-prompt-chip" id="vocabOpenReviewBtn" title="Smart Weak Words Review">🔁 <span id="vocabReviewBadgeCount">0</span></button>
       </div>
 
-      <!-- Fluency Level Selector -->
-      <div class="sq-level-pills" data-sync-level="true">
-        <button class="sq-level-btn" data-level="beginner">🌱 Beginner</button>
-        <button class="sq-level-btn active" data-level="intermediate">🚀 Intermediate</button>
-        <button class="sq-level-btn" data-level="advanced">👑 Advanced</button>
+      <!-- Daily Word Header (No Level Locks — Fresh Word Every Day) -->
+      <div class="sq-daily-word-banner" id="vocabDailyBanner">
+        <div class="sq-dw-left">
+          <span class="sq-dw-pill" id="vocabDayBadge">📅 Today's Word</span>
+          <span class="sq-dw-sub">One new practical word every day</span>
+        </div>
+        <button type="button" class="sq-dw-today-btn" id="vocabJumpTodayBtn">Today ↺</button>
       </div>
 
       <!-- Subheader & Progress -->
       <div class="vocab-progress-header">
         <div class="vocab-meta-row">
-          <span id="vocabDeckLabel">Intermediate Deck</span>
-          <span id="vocabCounterBadge">1 / 10 • 0 Mastered</span>
+          <span id="vocabDeckLabel">Daily Word Stream</span>
+          <span id="vocabCounterBadge">1 / 45 • 0 Mastered</span>
         </div>
         <div class="vocab-progress-track">
           <div class="vocab-progress-fill" id="vocabProgressBarFill" style="width: 10%;"></div>
@@ -704,20 +722,30 @@
           <button class="vocab-mini-icon-btn" id="vocabBookmarkBtn" title="Bookmark Word">🔖</button>
         </div>
 
-        <h1 class="vocab-main-word" id="vocabMainWord">Confident</h1>
-        <div class="vocab-phonetic-text" id="vocabPhonetic">/ˈkɒnfɪd(ə)nt/</div>
+        <h1 class="vocab-main-word" id="vocabMainWord">Receipt</h1>
+        <div class="vocab-phonetic-text" id="vocabPhonetic">/rɪˈsiːt/</div>
 
         <!-- Meaning Block -->
         <div class="vocab-section-block">
           <span class="vocab-pill-badge meaning">Meaning</span>
-          <p class="vocab-body-text" id="vocabMeaningText">Feeling sure about yourself.</p>
+          <p class="vocab-body-text" id="vocabMeaningText">A printed or digital slip proving you paid for an item or bill.</p>
         </div>
 
-        <!-- Example Block -->
+        <!-- Where You Use It -->
         <div class="vocab-section-block">
-          <span class="vocab-pill-badge example">Example</span>
-          <p class="vocab-body-text" id="vocabExampleText">She was <strong>confident</strong> during the interview.</p>
+          <span class="vocab-pill-badge where">📍 Where You Use This Word</span>
+          <p class="vocab-where-text" id="vocabWhereUsedText">Shop counters, UPI payments, medicine shops &amp; warranty returns</p>
         </div>
+
+        <!-- Practical Examples Block -->
+        <div class="vocab-section-block">
+          <span class="vocab-pill-badge example">Practical Daily Examples (Tap to Listen)</span>
+          <p class="vocab-body-text" id="vocabExampleText" style="display:none;"></p>
+          <div class="sq-vocab-examples-list" id="vocabExamplesList"></div>
+        </div>
+
+        <!-- Common Mistake Fix -->
+        <div class="sq-fix-compare" id="vocabUsageFixBox"></div>
       </div>
 
       <!-- Bottom Navigation Footer -->
@@ -833,6 +861,19 @@
         <button class="scenario-filter-pill" data-cat="shopping">Shopping</button>
         <button class="scenario-filter-pill" data-cat="work">Work</button>
         <button class="scenario-filter-pill" data-cat="daily">Daily Life</button>
+      </div>
+
+      <!-- Infinity Stream & Custom Scenario Bar -->
+      <div class="sq-conv-infinity-card" id="convInfinityBar">
+        <div class="sq-conv-inf-top">
+          <button type="button" class="sq-inf-nav-btn" id="convPrevInfinityBtn" title="Previous Scenario">‹ Prev</button>
+          <span class="sq-inf-badge" id="convStreamBadge">♾️ Scenario #1 • Endless Stream</span>
+          <button type="button" class="sq-inf-nav-btn primary" id="convNextInfinityBtn" title="Generate Fresh Scenario">New Scenario ➔</button>
+        </div>
+        <div class="sq-conv-custom-row">
+          <input type="text" class="sq-conv-custom-input" id="convCustomTopicInput" placeholder="Type any real situation (e.g. plumber late, wrong bill)..." maxlength="90">
+          <button type="button" class="sq-conv-custom-go" id="convCustomGoBtn">✨ Create</button>
+        </div>
       </div>
 
       <!-- Hero Dialogue Banner -->
@@ -4020,6 +4061,7 @@
   </div>
 </div>
 
+<script src="scripts/sq-curriculum-data.js"></script>
 <script src="scripts/sq-engines.js"></script>
 <script src="scripts/sq-ai-coach.js"></script>
 <script src="scripts/sq-progress.js"></script>

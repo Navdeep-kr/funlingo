@@ -19243,3 +19243,269 @@
       border-color: #A855F7;
       color: #FFFFFF;
     }
+
+    /* 10x Course Level Stage Pills, Daily Vocab Stream, Infinity Conversations & Rich Speaking Details */
+    .sq-stage-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 2px 10px;
+      margin-bottom: 6px;
+    }
+    .sq-stage-pill {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #DDD6FE;
+      background: #FAF7FF;
+      color: #5B21B6;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sq-stage-pill.active {
+      background: #7C3AED;
+      border-color: #7C3AED;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
+    }
+
+    .sq-daily-word-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #F4EFFE 0%, #EDE9FE 100%);
+      border: 1.5px solid #DDD6FE;
+      margin-bottom: 12px;
+    }
+    .sq-dw-left { display: flex; flex-direction: column; gap: 2px; }
+    .sq-dw-pill {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #5B21B6;
+    }
+    .sq-dw-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #6D28D9;
+    }
+    .sq-dw-today-btn {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: none;
+      background: #7C3AED;
+      color: #FFFFFF;
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .vocab-pill-badge.where {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .vocab-where-text {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.4;
+    }
+    .sq-vocab-examples-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .sq-vocab-ex-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: #FAF7FF;
+      border: 1px solid #E9D5FF;
+      color: #1E1B4B;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.38;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .sq-vocab-ex-btn strong { color: #6D28D9; }
+
+    .sq-conv-infinity-card {
+      margin: 8px 0 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #FAF7FF;
+      border: 1.5px solid #DDD6FE;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sq-conv-inf-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .sq-inf-badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #5B21B6;
+      text-align: center;
+    }
+    .sq-inf-nav-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #DDD6FE;
+      background: #FFFFFF;
+      color: #5B21B6;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sq-inf-nav-btn.primary {
+      background: #7C3AED;
+      border-color: #7C3AED;
+      color: #FFFFFF;
+    }
+    .sq-conv-custom-row {
+      display: flex;
+      gap: 6px;
+    }
+    .sq-conv-custom-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1.5px solid #DDD6FE;
+      background: #FFFFFF;
+      color: #1E1B4B;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .sq-conv-custom-go {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #7C3AED, #A855F7);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sq-speak-cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 2px 2px 8px;
+      margin-bottom: 6px;
+    }
+    .sq-speak-cat-pill {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #DDD6FE;
+      background: #FFFFFF;
+      color: #5B21B6;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sq-speak-cat-pill.active {
+      background: #7C3AED;
+      border-color: #7C3AED;
+      color: #FFFFFF;
+    }
+    .sq-speak-deck-counter {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #7C3AED;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #F4EFFE;
+    }
+    .sq-speak-miniconvo {
+      margin: 0 0 10px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+    }
+    .sq-speak-detail-guide {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+    .sq-sp-ex-row {
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: #FAF7FF;
+      border: 1px solid #E9D5FF;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #312E81;
+      line-height: 1.38;
+    }
+
+    [data-theme="dark"] .sq-stage-pill,
+    [data-theme="dark"] .sq-speak-cat-pill,
+    [data-theme="dark"] .sq-inf-nav-btn {
+      background: #1A1629;
+      border-color: #4C3D75;
+      color: #C4B5FD;
+    }
+    [data-theme="dark"] .sq-stage-pill.active,
+    [data-theme="dark"] .sq-speak-cat-pill.active,
+    [data-theme="dark"] .sq-inf-nav-btn.primary {
+      background: #7C3AED;
+      border-color: #A855F7;
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .sq-daily-word-banner,
+    [data-theme="dark"] .sq-conv-infinity-card {
+      background: #231D38;
+      border-color: #4C3D75;
+    }
+    [data-theme="dark"] .sq-dw-pill,
+    [data-theme="dark"] .sq-inf-badge,
+    [data-theme="dark"] .sq-speak-deck-counter { color: #DDD6FE; }
+    [data-theme="dark"] .sq-dw-sub { color: #C4B5FD; }
+    [data-theme="dark"] .vocab-where-text { color: #CBD5E1; }
+    [data-theme="dark"] .sq-vocab-ex-btn,
+    [data-theme="dark"] .sq-sp-ex-row {
+      background: #1A1629;
+      border-color: #4C3D75;
+      color: #F5F3FF;
+    }
+    [data-theme="dark"] .sq-vocab-ex-btn strong { color: #C4B5FD; }
+    [data-theme="dark"] .sq-conv-custom-input {
+      background: #151221;
+      border-color: #4C3D75;
+      color: #F8FAFC;
+    }
+    [data-theme="dark"] .sq-speak-miniconvo {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #FDE68A;
+    }
