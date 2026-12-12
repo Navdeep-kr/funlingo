@@ -1592,58 +1592,33 @@
           bmBtn.textContent = courseBookmarks[track.id] ? '⭐' : '🔖';
         }
 
-        // Determine active/next incomplete module & auto-focus its Stage (Level 1..10)
+        // Determine active/next incomplete module along the full continuous Saga Map
         let firstIncompleteIdx = track.modules.findIndex(m => !completedCourseModules[m.id]);
         if (firstIncompleteIdx === -1) firstIncompleteIdx = track.modules.length - 1;
         const perStage = track.modules.length === 40 ? 4 : 3;
-        const totalStages = Math.ceil(track.modules.length / perStage);
-        const autoStage = Math.floor(firstIncompleteIdx / perStage) + 1;
-        if (!activeStageByTrack[track.id]) activeStageByTrack[track.id] = autoStage;
-        const chosenStage = activeStageByTrack[track.id];
-
-        const stagePillsEl = document.getElementById('courseStagePills');
-        if (stagePillsEl) {
-          if (totalStages > 1) {
-            stagePillsEl.style.display = 'flex';
-            const btns = [];
-            for (let s = 1; s <= totalStages; s++) {
-              btns.push(`<button type="button" class="sq-stage-pill ${chosenStage === s ? 'active' : ''}" data-stage-val="${s}">Lvl ${s}</button>`);
-            }
-            btns.push(`<button type="button" class="sq-stage-pill ${chosenStage === 'all' ? 'active' : ''}" data-stage-val="all">All (${total})</button>`);
-            stagePillsEl.innerHTML = btns.join('');
-            stagePillsEl.querySelectorAll('[data-stage-val]').forEach(btn => {
-              btn.onclick = () => {
-                const val = btn.dataset.stageVal;
-                activeStageByTrack[track.id] = val === 'all' ? 'all' : parseInt(val, 10);
-                if (window.sounds?.playPop) window.sounds.playPop();
-                renderCourseDetail();
-              };
-            });
-          } else {
-            stagePillsEl.style.display = 'none';
-          }
-        }
 
         if (modulesList) {
           modulesList.classList.add('sq-saga-mode');
-          const visibleMods = [];
-          track.modules.forEach((mod, idx) => {
-            const modStage = mod.stage || (Math.floor(idx / perStage) + 1);
-            if (chosenStage !== 'all' && modStage !== chosenStage) return;
-            visibleMods.push({ mod, idx, modStage });
-          });
+          const visibleMods = track.modules.map((mod, idx) => ({
+            mod,
+            idx,
+            modStage: mod.stage || (Math.floor(idx / perStage) + 1)
+          }));
 
           const SVG_W = 360;
           const X_CYCLE = [108, 252, 114, 246]; // Smooth Candy Crush S-curve columns (in 360px SVG viewBox)
-          const TOP_PAD = 114;
+          const TOP_PAD = 142;
           const ROW_STEP = 132;
+          const STAGE_GAP = 54; // Extra breathing room above each new Level milestone banner
           const totalVis = visibleMods.length;
-          const canvasH = Math.max(270, TOP_PAD + Math.max(0, totalVis - 1) * ROW_STEP + 96);
+          const maxStageBreaks = totalVis > 0 ? Math.floor((totalVis - 1) / perStage) : 0;
+          const canvasH = Math.max(300, TOP_PAD + Math.max(0, totalVis - 1) * ROW_STEP + maxStageBreaks * STAGE_GAP + 96);
 
           const nodeCoords = visibleMods.map((entry, vIdx) => {
             const svgX = X_CYCLE[vIdx % X_CYCLE.length];
             const xPct = (svgX / SVG_W) * 100;
-            const yPx = TOP_PAD + vIdx * ROW_STEP;
+            const stageBreaks = Math.floor(vIdx / perStage);
+            const yPx = TOP_PAD + vIdx * ROW_STEP + stageBreaks * STAGE_GAP;
             const side = svgX < 180 ? 'right' : 'left';
             return { ...entry, vIdx, svgX, xPct, yPx, side };
           });
@@ -1657,8 +1632,8 @@
               fullRoadPath += `M ${cur.svgX} ${cur.yPx}`;
             } else {
               const prev = nodeCoords[i - 1];
-              const cy1 = prev.yPx + 66;
-              const cy2 = cur.yPx - 66;
+              const cy1 = prev.yPx + 68;
+              const cy2 = cur.yPx - 68;
               const seg = `M ${prev.svgX} ${prev.yPx} C ${prev.svgX} ${cy1}, ${cur.svgX} ${cy2}, ${cur.svgX} ${cur.yPx}`;
               fullRoadPath += ` C ${prev.svgX} ${cy1}, ${cur.svgX} ${cy2}, ${cur.svgX} ${cur.yPx}`;
               if (completedCourseModules[prev.mod.id]) {
@@ -1667,14 +1642,12 @@
             }
           }
 
-          // Floating stage milestone dividers when viewing All modules
-          const bannersHtml = chosenStage === 'all'
-            ? nodeCoords.filter(n => n.idx % perStage === 0).map(n => `
-                <div class="sq-saga-chapter-banner" style="top: ${Math.max(10, n.yPx - 102)}px;">
-                  🏁 Level ${n.modStage}${n.mod.stageLabel ? ' • ' + n.mod.stageLabel.replace(/^Level \d+:\s*/i, '') : ''}
-                </div>
-              `).join('')
-            : '';
+          // Floating stage milestone dividers cleanly spaced before each Level chapter
+          const bannersHtml = nodeCoords.filter(n => n.idx % perStage === 0).map(n => `
+            <div class="sq-saga-chapter-banner" style="top: ${Math.max(12, n.yPx - 128)}px;">
+              🏁 Level ${n.modStage}${n.mod.stageLabel ? ' • ' + n.mod.stageLabel.replace(/^Level \d+:\s*/i, '') : ''}
+            </div>
+          `).join('');
 
           // Decorative floating landscape clouds & stars safely inside edges
           const decoHtml = nodeCoords.map((n, i) => {
@@ -1758,9 +1731,7 @@
             `;
           }).join('');
 
-          const stageHeading = chosenStage === 'all'
-            ? `🗺️ Full ${total}-Level Saga Map`
-            : `🗺️ Level ${chosenStage} Path (${visibleMods.length} Lessons)`;
+          const stageHeading = `🗺️ Full ${total}-Level Saga Map`;
 
           modulesList.innerHTML = `
             <div class="sq-saga-world">
