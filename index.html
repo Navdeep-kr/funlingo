@@ -579,6 +579,90 @@
     </section>
 
     <!-- ==========================================================================
+         SCREEN 8B: LISTEN & LEARN EAR & SHADOWING STUDIO
+         ========================================================================== -->
+    <section id="listenLearnScreen" class="screen">
+      <!-- Top Header -->
+      <div class="engine-header-bar">
+        <button class="icon-back-btn" id="listenLearnBackBtn" title="Back to Home">‹</button>
+        <h2 class="engine-header-title">Listen &amp; Learn</h2>
+        <button type="button" class="sq-master-toggle-btn" id="listenDoneToggleBtn" style="padding: 5px 10px; font-size: 0.72rem;">✓ Done</button>
+      </div>
+
+      <!-- Real-World Audio Clip Packs -->
+      <div class="sq-listen-pack-bar" id="listenPackPills">
+        <button type="button" class="sq-listen-pack-pill active" data-lpack="announcements">🚉 Stations</button>
+        <button type="button" class="sq-listen-pack-pill" data-lpack="calls">📞 Phone Calls</button>
+        <button type="button" class="sq-listen-pack-pill" data-lpack="ivr_work">🏦 Bank &amp; Work</button>
+        <button type="button" class="sq-listen-pack-pill" data-lpack="stories">📖 Stories</button>
+      </div>
+
+      <!-- Clip Stepper Row -->
+      <div class="sq-listen-clip-nav">
+        <button type="button" class="sq-inf-nav-btn" id="listenPrevClipBtn">‹ Prev</button>
+        <span class="sq-inf-badge" id="listenClipCounter">Clip 1 / 4 • 0/16 Heard</span>
+        <button type="button" class="sq-inf-nav-btn primary" id="listenNextClipBtn">Next Clip ›</button>
+      </div>
+
+      <!-- Hero Audio Player & Shadow Studio -->
+      <div class="sq-listen-hero-card">
+        <h1 class="sq-listen-title" id="listenClipTitle">Railway Platform Change Alert</h1>
+        <p class="sq-listen-speaker-note" id="listenClipSpeakerNote">🚉 Station PA • Listen for train number &amp; platform</p>
+
+        <div class="sq-listen-wave-stage" id="listenWaveStage">
+          <div class="sq-listen-wave-bars" id="listenWaveViz">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="sq-listen-status-text" id="listenStatusBanner">🙈 Blind Ear Mode: Tap ▶ Play and listen before peeking!</p>
+        </div>
+
+        <div class="sq-listen-controls-top">
+          <button type="button" class="sq-video-play-seq-btn" id="listenPlayClipBtn">▶ Play Clip</button>
+          <div class="sq-speed-pills" id="listenSpeedPills">
+            <button type="button" class="sq-speed-pill" data-rate="0.75">0.75x 🐢</button>
+            <button type="button" class="sq-speed-pill active" data-rate="0.8">0.8x</button>
+            <button type="button" class="sq-speed-pill" data-rate="1.0">1.0x</button>
+            <button type="button" class="sq-speed-pill" data-rate="1.2">1.2x 🚀</button>
+          </div>
+        </div>
+
+        <div class="sq-listen-mode-row">
+          <button type="button" class="sq-listen-mode-btn active" id="listenBlindToggleBtn">🙈 Script Hidden (Tap to Reveal)</button>
+          <button type="button" class="sq-listen-mode-btn" id="listenShadowToggleBtn">🎤 Pause-to-Shadow: OFF</button>
+        </div>
+      </div>
+
+      <!-- Line-by-Line Script with Blind Mask, Slow 0.75x & Loop 3x -->
+      <div class="sq-listen-section-card">
+        <div class="sq-ls-head">
+          <span class="takeaways-title" style="margin:0;">Audio Lines (🐢 Slow / 🔁 Loop 3×)</span>
+          <span class="sq-ls-sub" id="listenLineProgressBadge">0 / 4 Lines</span>
+        </div>
+        <div class="sq-listen-lines-list" id="listenLinesContainer"></div>
+      </div>
+
+      <!-- Missing Word Cloze Listening Drill -->
+      <div class="sq-listen-section-card" id="listenClozeCard">
+        <div class="sq-ls-head">
+          <span class="takeaways-title" style="margin:0;">🧩 Catch the Missing Word (+10 XP)</span>
+          <button type="button" class="sq-dw-today-btn" id="listenClozePlayBtn">🔊 Hear Line</button>
+        </div>
+        <p class="sq-listen-cloze-prompt" id="listenClozePrompt"></p>
+        <div class="sq-vp-q-opts" id="listenClozeOpts"></div>
+        <p class="sq-vp-q-explain" id="listenClozeExplain" style="display:none;"></p>
+      </div>
+
+      <!-- 2-Question Ear Comprehension Check -->
+      <div class="sq-listen-section-card" id="listenQuizCard">
+        <div class="sq-ls-head">
+          <span class="takeaways-title" style="margin:0;">👂 Did You Catch It? (2-Q Check)</span>
+          <span class="sq-vp-quiz-score" id="listenQuizStatus">0/2 Answered</span>
+        </div>
+        <div id="listenQuizContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
          SCREEN 9: PRACTICE SPEAKING ENGINE
          ========================================================================== -->
     <section id="practiceSpeakingScreen" class="screen">

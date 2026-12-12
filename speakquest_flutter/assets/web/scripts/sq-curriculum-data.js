@@ -1525,6 +1525,372 @@
     };
   }
 
+  // ==========================================================================
+  // LISTEN & LEARN STUDIO: REAL-WORLD AUDIO PACKS (16 Multi-Line Ear Clips)
+  // ==========================================================================
+  const LISTEN_AUDIO_PACKS = {
+    announcements: [
+      {
+        id: 'll_ann_1', pack: 'announcements',
+        title: 'Railway Platform Change Alert',
+        speakerNote: '🚉 Station PA • Listen for train number & platform',
+        lines: [
+          'May I have your attention please, passengers traveling to Jaipur.',
+          'Express Train 12951 has been shifted from Platform 2 to Platform 4.',
+          'Coach S4 will halt near overhead indicator board number six.',
+          'Please cross safely via the footbridge before 8:40 AM departure.'
+        ],
+        cloze: {
+          before: 'Coach S4 will halt near indicator board',
+          blank: 'six',
+          after: 'on Platform 4.',
+          options: ['six', 'twelve', 'two'],
+          explain: 'Station PA announced overhead indicator board number six on Platform 4.'
+        },
+        quiz: [
+          { q: 'Which platform did Train 12951 shift to?', opts: ['Platform 2', 'Platform 4', 'Platform 6'], ans: 1, exp: 'It shifted from Platform 2 to Platform 4.' },
+          { q: 'How are passengers advised to cross safely?', opts: ['Walk across tracks', 'Use the footbridge', 'Wait outside gate'], ans: 1, exp: 'Station announcements remind passengers to cross via the footbridge.' }
+        ]
+      },
+      {
+        id: 'll_ann_2', pack: 'announcements',
+        title: 'Last Metro Gate & Token Notice',
+        speakerNote: '🚇 Metro Speaker • Catch timing & destination',
+        lines: [
+          'Attention commuters heading towards Rajiv Chowk on the Yellow Line.',
+          'This is the final train of the night departing in four minutes.',
+          'Token counters downstairs are now closed; please use smart card or QR ticket.',
+          'Mind the gap between the platform and the train doors while boarding.'
+        ],
+        cloze: {
+          before: 'The final Yellow Line train departs in',
+          blank: 'four',
+          after: 'minutes.',
+          options: ['four', 'twenty', 'ten'],
+          explain: 'You heard: "departing in four minutes".'
+        },
+        quiz: [
+          { q: 'Which payment works when token counters are closed?', opts: ['Cash only inside coach', 'Smart card or QR ticket', 'Cheque'], ans: 1, exp: 'Smart card or mobile QR ticket works after night counters close.' },
+          { q: 'Which color metro line is announced?', opts: ['Blue Line', 'Yellow Line', 'Green Line'], ans: 1, exp: 'The train runs on the Yellow Line towards Rajiv Chowk.' }
+        ]
+      },
+      {
+        id: 'll_ann_3', pack: 'announcements',
+        title: 'Evening Clinic Token & Cabin Call',
+        speakerNote: '🏥 Clinic Desk • Listen for token numbers & rules',
+        lines: [
+          'Good evening patients—Dr. Verma has resumed evening OPD in Cabin B.',
+          'Tokens number 18, 19, and 20 may proceed to the waiting bench outside Cabin B.',
+          'Please keep your previous prescription slip and blood report ready inside.',
+          'Lab reports collected after 7 PM will arrive on WhatsApp before nine.'
+        ],
+        cloze: {
+          before: 'Tokens 18 to 20 should wait outside',
+          blank: 'Cabin B',
+          after: 'with prior slips ready.',
+          options: ['Cabin B', 'Counter 5', 'Gate 2'],
+          explain: 'Dr. Verma is seated in Cabin B for evening OPD.'
+        },
+        quiz: [
+          { q: 'What should patients keep ready before entering?', opts: ['Previous prescription & report', 'ATM card only', 'Original passport'], ans: 0, exp: 'Keep previous prescription and blood reports ready.' },
+          { q: 'How will late evening lab reports arrive?', opts: ['By postal mail next week', 'On WhatsApp before nine', 'Pick up at midnight'], ans: 1, exp: 'Reports send directly on WhatsApp before nine.' }
+        ]
+      },
+      {
+        id: 'll_ann_4', pack: 'announcements',
+        title: 'Highway Bus Gate & Baggage Warning',
+        speakerNote: '🚌 Bus Terminal • Catch bay number & break timing',
+        lines: [
+          'Passengers for the 6:15 PM Volvo coach to Chandigarh, please proceed to Bay 9.',
+          'Heavy suitcases will be loaded underneath with numbered luggage tags.',
+          'Keep your cash, phones, and medicines inside your hand backpack.',
+          'There will be one fifteen-minute dinner halt near Karnal at nine.'
+        ],
+        cloze: {
+          before: 'Passengers should proceed to',
+          blank: 'Bay 9',
+          after: 'before 6:15 PM.',
+          options: ['Bay 9', 'Platform 1', 'Gate 14'],
+          explain: 'The announcement directed passengers to Bay 9.'
+        },
+        quiz: [
+          { q: 'What should passengers keep inside their hand backpack?', opts: ['Heavy trunks', 'Cash, phones & medicines', 'Bus tire spare'], ans: 1, exp: 'Always keep valuables and medicines safely inside hand bags.' },
+          { q: 'How long is the dinner halt near Karnal?', opts: ['5 minutes', '15 minutes', '45 minutes'], ans: 1, exp: 'There is one 15-minute dinner stop at nine.' }
+        ]
+      }
+    ],
+    calls: [
+      {
+        id: 'll_call_1', pack: 'calls',
+        title: 'Fast Delivery Rider Outside Gate',
+        speakerNote: '📦 Street Call • Catch landmark & 4-digit PIN',
+        lines: [
+          'Hello sir, I crossed the red medical shop near Sector 12 just now.',
+          'Maps stopped near the temple lane—do I turn left or wait at the blue gate?',
+          'Also, this grocery box requires your 4-digit OTP code before handover.',
+          'No cash is due—your prepaid UPI order is already marked paid.'
+        ],
+        cloze: {
+          before: 'The rider just crossed the',
+          blank: 'medical shop',
+          after: 'near Sector 12.',
+          options: ['medical shop', 'petrol pump', 'railway bridge'],
+          explain: 'The landmark mentioned by the caller was the red medical shop.'
+        },
+        quiz: [
+          { q: 'Does this parcel require cash on delivery?', opts: ['Yes, 250 rupees', 'No, prepaid UPI is paid', 'Check with bank'], ans: 1, exp: 'The order is already marked paid via UPI.' },
+          { q: 'What does the rider need before handing over the box?', opts: ['Original PAN card', '4-digit OTP code', 'Passport photo'], ans: 1, exp: 'Share the 4-digit delivery OTP code to close the order.' }
+        ]
+      },
+      {
+        id: 'll_call_2', pack: 'calls',
+        title: 'Landlord Morning Water & Key Note',
+        speakerNote: '🏠 Voice Note • Catch morning pump time & guard key',
+        lines: [
+          'Good morning! Quick message—overhead tank cleaning starts at 11 AM today.',
+          'We switched the morning water pump early, so fill storage buckets before ten.',
+          'I left the terrace store spare key with Ramesh uncle at the main gate.',
+          'Please lock the terrace latch cleanly once the plumber checks the valve.'
+        ],
+        cloze: {
+          before: 'Overhead tank cleaning begins at',
+          blank: '11 AM',
+          after: 'today.',
+          options: ['11 AM', '7 AM', '4 PM'],
+          explain: 'Fill buckets before 10 AM because tank cleaning begins at 11 AM.'
+        },
+        quiz: [
+          { q: 'Who holds the spare terrace key?', opts: ['The postman', 'Ramesh uncle at main gate', 'Next-door milkman'], ans: 1, exp: 'Ramesh uncle at the main gate holds the spare key.' },
+          { q: 'By what time should buckets be filled?', opts: ['Before 10 AM', 'After 6 PM', 'Around midnight'], ans: 0, exp: 'The landlord advised filling buckets before ten.' }
+        ]
+      },
+      {
+        id: 'll_call_3', pack: 'calls',
+        title: 'Electrician Cost & Part Quote Call',
+        speakerNote: '🔧 Repair Call • Catch amount & time needed',
+        lines: [
+          'Hello bhaiya, I inspected the tripped MCB switch near your kitchen board.',
+          'A burnt modular socket caused the short circuit behind the fridge.',
+          'Replacing the socket takes twenty minutes and costs 350 rupees including labor.',
+          'Should I go ahead and buy a genuine 16-amp anchor socket from the corner shop?'
+        ],
+        cloze: {
+          before: 'The repair costs',
+          blank: '350 rupees',
+          after: 'including labor.',
+          options: ['350 rupees', '950 rupees', '120 rupees'],
+          explain: 'The electrician quoted 350 rupees including socket and labor.'
+        },
+        quiz: [
+          { q: 'What caused the short circuit?', opts: ['Broken water tap', 'Burnt modular socket behind fridge', 'Dead remote battery'], ans: 1, exp: 'A burnt socket behind the fridge tripped the MCB.' },
+          { q: 'How long will replacement take?', opts: ['Two days', 'Twenty minutes', 'Three hours'], ans: 1, exp: 'He estimated twenty minutes cleanly.' }
+        ]
+      },
+      {
+        id: 'll_call_4', pack: 'calls',
+        title: 'Boss Traffic & Morning Shift Shift-Call',
+        speakerNote: '💼 Office Call • Catch store opening instructions',
+        lines: [
+          'Hi Kabir, heavy waterlogging near the flyover delayed my cab by thirty minutes.',
+          'Can you collect the front shutter key from Security and open Register 1 at nine sharp?',
+          'Verify that the UPI soundbox battery is charged before the first customer arrives.',
+          'I will reach by 9:35 AM and handle yesterday’s pending stock entry.'
+        ],
+        cloze: {
+          before: 'Open Register 1 at',
+          blank: 'nine sharp',
+          after: 'and check the UPI battery.',
+          options: ['nine sharp', 'noon', 'eleven'],
+          explain: 'Cab delay means Kabir opens Register 1 right at 9 AM.'
+        },
+        quiz: [
+          { q: 'What battery should Kabir check before opening?', opts: ['Car remote', 'UPI soundbox battery', 'Torch'], ans: 1, exp: 'Check the UPI soundbox charge before customers arrive.' },
+          { q: 'Where is the front shutter key kept?', opts: ['Inside dustbin', 'With Security', 'Bank locker'], ans: 1, exp: 'Collect the key from Security.' }
+        ]
+      }
+    ],
+    ivr_work: [
+      {
+        id: 'll_ivr_1', pack: 'ivr_work',
+        title: 'Bank Failed UPI Helpline Menu',
+        speakerNote: '🏦 Automated IVR • Catch exact keypad number',
+        lines: [
+          'Welcome to National Bank Customer Support—your call may be recorded for training.',
+          'Press 1 immediately to block a lost ATM debit card or freeze mobile banking.',
+          'Press 2 to report a failed UPI transfer where your balance was debited.',
+          'Keep your 12-digit UTR reference number ready before speaking to our officer.'
+        ],
+        cloze: {
+          before: 'Keep your 12-digit',
+          blank: 'UTR',
+          after: 'reference number ready.',
+          options: ['UTR', 'PIN', 'CVV'],
+          explain: 'Never share PIN/CVV—banks ask ONLY for the 12-digit UTR transaction ID.'
+        },
+        quiz: [
+          { q: 'Which key handles a debited failed UPI transaction?', opts: ['Press 1', 'Press 2', 'Press 9'], ans: 1, exp: 'Press 2 for failed UPI debit complaints.' },
+          { q: 'Which number should you NEVER share on calls?', opts: ['12-digit UTR', 'ATM PIN / OTP', 'Complaint ticket'], ans: 1, exp: 'Never share ATM PIN or OTP; only use the UTR ID.' }
+        ]
+      },
+      {
+        id: 'll_ivr_2', pack: 'ivr_work',
+        title: 'Bank KYC Counter Document Check',
+        speakerNote: '🪪 Official Desk • Catch required documents cleanly',
+        lines: [
+          'Good morning! Routine KYC updates are processed at Counter 3 between ten and two.',
+          'Please bring your original Aadhaar and PAN cards for visual check.',
+          'Attach two self-attested photocopies signed across the bottom by you.',
+          'You will get a stamped yellow slip confirming your update takes 24 hours.'
+        ],
+        cloze: {
+          before: 'Attach two',
+          blank: 'self-attested',
+          after: 'photocopies signed by you.',
+          options: ['self-attested', 'empty', 'plastic'],
+          explain: 'Self-attested means photocopies signed cleanly by you.'
+        },
+        quiz: [
+          { q: 'Which counter processes KYC updates?', opts: ['Counter 1', 'Counter 3', 'Counter 8'], ans: 1, exp: 'Counter 3 handles routine KYC between 10 AM and 2 PM.' },
+          { q: 'How long does the update take to reflect?', opts: ['24 hours', '3 months', 'Immediately in 1 sec'], ans: 0, exp: 'Confirmed via yellow slip to update within 24 hours.' }
+        ]
+      },
+      {
+        id: 'll_ivr_3', pack: 'ivr_work',
+        title: 'School Admission Window Instructions',
+        speakerNote: '🏫 School Clerk • Catch submission dates & copies',
+        lines: [
+          'Hello parents! Class Five admission forms are accepted only until Friday at 1 PM.',
+          'Please attach one birth certificate copy, previous transfer slip, and two photos.',
+          'Annual fee slips can be paid online by UPI after document check at Window 2.',
+          'Do not submit original certificates until final confirmation SMS arrives.'
+        ],
+        cloze: {
+          before: 'Admission forms close on',
+          blank: 'Friday',
+          after: 'at one PM.',
+          options: ['Friday', 'Monday', 'Sunday'],
+          explain: 'Submit the form before Friday 1 PM at Window 2.'
+        },
+        quiz: [
+          { q: 'Should parents hand over original certificates initially?', opts: ['Yes, give all originals', 'No, keep originals until final SMS', 'Only passport'], ans: 1, exp: 'Keep originals safe until confirmation SMS arrives.' },
+          { q: 'Where are documents checked?', opts: ['Window 2', 'Gate 5', 'Library'], ans: 0, exp: 'Document check runs at Window 2.' }
+        ]
+      },
+      {
+        id: 'll_ivr_4', pack: 'ivr_work',
+        title: 'Store Exchange & Warranty Desk Rule',
+        speakerNote: '🛍️ Billing Counter • Catch days limit & invoice rule',
+        lines: [
+          'Thank you for shopping at City Electronics!',
+          'Items with no physical damage qualify for direct size or fault exchange within 7 days.',
+          'Always carry both the printed tax invoice and original box with charger.',
+          'Cash counter refunds process instantly, while UPI returns reflect in two working days.'
+        ],
+        cloze: {
+          before: 'Fault exchange applies within',
+          blank: '7 days',
+          after: 'with original bill.',
+          options: ['7 days', '90 days', '1 year'],
+          explain: 'Direct shop exchange works within 7 days if undamaged.'
+        },
+        quiz: [
+          { q: 'How long do UPI returns take to reflect?', opts: ['Instant 1 second', 'Two working days', 'One month'], ans: 1, exp: 'Cash is instant; UPI returns reflect in two working days.' },
+          { q: 'What two items must accompany a return?', opts: ['Printed invoice & original box', 'Utility bill', 'Train ticket'], ans: 0, exp: 'Bring printed tax invoice and original packaging.' }
+        ]
+      }
+    ],
+    stories: [
+      {
+        id: 'll_st_1', pack: 'stories',
+        title: 'How Asha Solved a Double UPI Charge',
+        speakerNote: '📖 1-Min Story • Notice calm tone + UTR tip',
+        lines: [
+          'Last Saturday evening, Asha paid 320 rupees for vegetables using her mobile app.',
+          'Because signal blinked near the shop, the screen froze and she paid twice.',
+          'Instead of shouting, Asha politely showed the 12-digit UTR code on both receipts.',
+          'The shopkeeper checked his speaker history, verified the extra credit, and returned cash cleanly!'
+        ],
+        cloze: {
+          before: 'Asha stayed calm and showed her 12-digit',
+          blank: 'UTR code',
+          after: 'on both payment screens.',
+          options: ['UTR code', 'ATM PIN', 'DOB'],
+          explain: 'Comparing transaction UTR numbers resolves double charges peacefully.'
+        },
+        quiz: [
+          { q: 'Why did payment go through twice?', opts: ['Shopkeeper tricked her', 'Mobile signal blinked & she tapped again', 'Broken phone screen'], ans: 1, exp: 'Weak signal froze the screen, causing a second payment.' },
+          { q: 'What helped verify the extra payment?', opts: ['Loud arguing', 'Showing the 12-digit UTR on both receipts', 'Calling police'], ans: 1, exp: 'Calmly comparing UTR codes resolved it cleanly.' }
+        ]
+      },
+      {
+        id: 'll_st_2', pack: 'stories',
+        title: 'Vikram’s Calm First Job Interview',
+        speakerNote: '📖 1-Min Story • Listen for clear structure',
+        lines: [
+          'Vikram felt nervous before his first interview because he worried about textbook grammar.',
+          'Instead of rushing fast words, he remembered: "Speak clearly, pause, and smile warmly."',
+          'When asked about himself, he simply said: "I graduated last year, stay punctual, and learn billing fast."',
+          'The manager appreciated his honesty and calm confidence—and offered him the Monday shift!'
+        ],
+        cloze: {
+          before: 'He remembered: "Speak clearly,',
+          blank: 'pause',
+          after: ', and smile warmly."',
+          options: ['pause', 'whisper', 'shout'],
+          explain: 'Pausing briefly removes nervousness and makes speech crystal clear.'
+        },
+        quiz: [
+          { q: 'Why was Vikram initially nervous?', opts: ['No resume', 'Worried about textbook grammar', 'Missed train'], ans: 1, exp: 'He worried his English wasn’t textbook-perfect.' },
+          { q: 'What impressed the hiring manager?', opts: ['Fancy big words', 'Honesty and calm confidence', 'Talking very fast'], ans: 1, exp: 'Managers value clear, honest, calm speaking far above fast jargon.' }
+        ]
+      },
+      {
+        id: 'll_st_3', pack: 'stories',
+        title: 'Helping Dad Hang Up on an OTP Scam',
+        speakerNote: '📖 1-Min Story • Practical digital safety lesson',
+        lines: [
+          'Rohan’s father got an urgent call claiming his electricity meter would cut off in two hours.',
+          'The caller asked him to dial a forwarding code and share a 6-digit SMS OTP.',
+          'Rohan calmly stepped in: "Real companies never demand OTPs on phone calls."',
+          'They disconnected at once and verified the paid UPI receipt directly in the official app!'
+        ],
+        cloze: {
+          before: 'Real companies never ask for',
+          blank: 'OTPs',
+          after: 'on phone calls.',
+          options: ['OTPs', 'meter numbers', 'names'],
+          explain: 'False urgency + OTP requests are always 100% scam tricks.'
+        },
+        quiz: [
+          { q: 'What threat did the scam caller use?', opts: ['Lost parcel', 'Electricity cut in two hours', 'Free TV gift'], ans: 1, exp: 'Scammers invent urgent utility or bank cuts to cause panic.' },
+          { q: 'How did Rohan verify the real bill status?', opts: ['Paid again on link', 'Checked directly in official app', 'Told OTP slowly'], ans: 1, exp: 'Always verify inside official apps or local offices directly.' }
+        ]
+      },
+      {
+        id: 'll_st_4', pack: 'stories',
+        title: 'Fixing a Billing Error Without Stress',
+        speakerNote: '📖 1-Min Story • Polite phrase in action',
+        lines: [
+          'At a crowded Sunday supermarket counter, Deepak glanced once at his printed bill before bagging items.',
+          'He noticed a 150-rupee cooking oil pouch had scanned twice by mistake.',
+          'Instead of blaming the tired cashier, he smiled and said: "Excuse me, line 4 seems billed twice."',
+          'The cashier smiled gratefully, canceled line 4 in ten seconds, and thanked him for checking politely!'
+        ],
+        cloze: {
+          before: 'Deepak politely said: "Excuse me, line 4',
+          blank: 'seems billed',
+          after: 'twice."',
+          options: ['seems billed', 'was cheated', 'got stolen'],
+          explain: 'Using "seems billed twice" fixes mistakes smoothly without creating fights.'
+        },
+        quiz: [
+          { q: 'When did Deepak notice the double scan?', opts: ['Two weeks later', 'Before bagging items at counter', 'Never'], ans: 1, exp: 'Glancing at the printed bill before leaving caught it immediately.' },
+          { q: 'How did the cashier respond to Deepak’s polite tone?', opts: ['Ignored him', 'Fixed line 4 in ten seconds & thanked him', 'Closed counter'], ans: 1, exp: 'Calm politeness gets instant cooperation at busy stores.' }
+        ]
+      }
+    ]
+  };
+
   window.SpeakQuestContentData = {
     DAILY_VOCAB_STREAM,
     getTodayVocabIndex,
@@ -1533,6 +1899,7 @@
     generateInfinityConversation,
     getInfinityPoolCount,
     listInfinityScenarios,
+    LISTEN_AUDIO_PACKS,
     buildTrackModules
   };
 })();

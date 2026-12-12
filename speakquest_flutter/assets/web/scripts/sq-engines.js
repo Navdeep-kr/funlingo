@@ -2635,20 +2635,415 @@
           switchScreen('videoLesson');
         };
 
-        window.openListenAndShadowMode = function() {
-          const rec = findNextUnlockedModule('conversations');
-          currentTrackId = rec.track.id;
-          currentModuleIndex = rec.idx;
-          renderVideoLesson();
-          videoDialogueRate = 0.8;
-          document.querySelectorAll('#videoSpeedPills .sq-speed-pill').forEach(p => {
-            p.classList.toggle('active', p.dataset.rate === '0.8');
+        // ====================================================================
+        // SCREEN 8B: LISTEN & LEARN EAR & SHADOWING STUDIO ENGINE
+        // ====================================================================
+        let listenPack = 'announcements';
+        let listenClipIdx = 0;
+        let listenSpeed = 0.8;
+        let listenBlindMode = true;
+        let listenShadowMode = false;
+        let listenRevealedLines = {};
+        let listenIsPlaying = false;
+        let listenClipTimer = null;
+        let listenShadowInterval = null;
+        let listenLoopLineIdx = -1;
+        let listenCompletedClips = getJSON('sq_listen_clips_done', {});
+        let listenClozePassed = getJSON('sq_listen_cloze_done', {});
+        let listenQuizPassed = getJSON('sq_listen_quiz_done', {});
+
+        function getListenPacks() {
+          return (window.SpeakQuestContentData && window.SpeakQuestContentData.LISTEN_AUDIO_PACKS) || {};
+        }
+
+        function stopListenLearnPlayback() {
+          listenIsPlaying = false;
+          listenLoopLineIdx = -1;
+          if (listenClipTimer) { clearTimeout(listenClipTimer); listenClipTimer = null; }
+          if (listenShadowInterval) { clearInterval(listenShadowInterval); listenShadowInterval = null; }
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          const stage = document.getElementById('listenWaveStage');
+          const playBtn = document.getElementById('listenPlayClipBtn');
+          if (stage) { stage.classList.remove('playing', 'shadowing'); }
+          if (playBtn) playBtn.textContent = '▶ Play Clip';
+          document.querySelectorAll('.sq-lact-btn.looping').forEach(b => b.classList.remove('looping'));
+        }
+        window.stopListenLearnPlayback = stopListenLearnPlayback;
+
+        function speakListenText(txt, rate, onEndCb) {
+          if (!txt) return;
+          const usedRate = rate || listenSpeed || 0.8;
+          const words = String(txt).split(/\s+/).filter(Boolean).length;
+          const estMs = Math.max(1700, Math.round((words * 420) / usedRate));
+          let doneFlag = false;
+          const finish = () => {
+            if (doneFlag) return;
+            doneFlag = true;
+            if (onEndCb) onEndCb();
+          };
+          if ('speechSynthesis' in window) {
+            try {
+              window.speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(txt);
+              u.lang = 'en-US';
+              u.rate = usedRate;
+              if (!window.SpeakQuestNative) u.onend = finish;
+              window.speechSynthesis.speak(u);
+            } catch (e) {}
+          }
+          listenClipTimer = setTimeout(finish, window.SpeakQuestNative ? estMs : estMs + 1100);
+        }
+
+        function renderListenLearnScreen() {
+          stopListenLearnPlayback();
+          const packs = getListenPacks();
+          const packList = packs[listenPack] || packs.announcements || [];
+          if (!packList.length) return;
+          listenClipIdx = ((listenClipIdx % packList.length) + packList.length) % packList.length;
+          const clip = packList[listenClipIdx];
+          listenRevealedLines = {};
+
+          const totalClips = Object.values(packs).reduce((s, a) => s + a.length, 0) || 16;
+          const doneClips = Object.keys(listenCompletedClips).filter(k => listenCompletedClips[k]).length;
+          const isClipDone = !!listenCompletedClips[clip.id];
+
+          document.querySelectorAll('#listenPackPills .sq-listen-pack-pill').forEach(p => {
+            p.classList.toggle('active', p.dataset.lpack === listenPack);
           });
-          const badgeEl = document.getElementById('videoLessonBadge');
-          if (badgeEl) badgeEl.textContent = '🎧 Listen & Shadow';
-          switchScreen('videoLesson');
+          document.querySelectorAll('#listenSpeedPills .sq-speed-pill').forEach(p => {
+            p.classList.toggle('active', parseFloat(p.dataset.rate) === listenSpeed);
+          });
+
+          const counterEl = document.getElementById('listenClipCounter');
+          const titleEl = document.getElementById('listenClipTitle');
+          const noteEl = document.getElementById('listenClipSpeakerNote');
+          const bannerEl = document.getElementById('listenStatusBanner');
+          const doneBtn = document.getElementById('listenDoneToggleBtn');
+          const blindBtn = document.getElementById('listenBlindToggleBtn');
+          const shadowBtn = document.getElementById('listenShadowToggleBtn');
+          const lineProgEl = document.getElementById('listenLineProgressBadge');
+
+          if (counterEl) counterEl.textContent = `Clip ${listenClipIdx + 1} / ${packList.length} • ${doneClips}/${totalClips} Heard`;
+          if (titleEl) titleEl.textContent = clip.title;
+          if (noteEl) noteEl.textContent = clip.speakerNote;
+          if (bannerEl) {
+            bannerEl.textContent = listenBlindMode
+              ? '🙈 Blind Ear Mode: Tap ▶ Play and listen before peeking!'
+              : '👀 Script Visible: Tap any line or 🔁 Loop 3× to shadow clearly!';
+          }
+          if (doneBtn) {
+            doneBtn.classList.toggle('completed', isClipDone);
+            doneBtn.textContent = isClipDone ? '✓ Heard!' : '✓ Done';
+          }
+          if (blindBtn) {
+            blindBtn.classList.toggle('active', listenBlindMode);
+            blindBtn.textContent = listenBlindMode ? '🙈 Script Hidden (Tap to Reveal)' : '👀 Script Shown (Hide Text)';
+          }
+          if (shadowBtn) {
+            shadowBtn.classList.toggle('active', listenShadowMode);
+            shadowBtn.textContent = listenShadowMode ? '🎤 Pause-to-Shadow: ON' : '🎤 Pause-to-Shadow: OFF';
+          }
+          if (lineProgEl) lineProgEl.textContent = `0 / ${clip.lines.length} Lines`;
+
+          // Render Audio Lines
+          const linesBox = document.getElementById('listenLinesContainer');
+          const drawLines = (activeIdx = -1) => {
+            if (!linesBox) return;
+            linesBox.innerHTML = clip.lines.map((txt, idx) => {
+              const hidden = listenBlindMode && !listenRevealedLines[idx];
+              const isAct = idx === activeIdx;
+              const isLoop = idx === listenLoopLineIdx;
+              return `
+                <div class="sq-listen-line-row ${isAct ? 'active' : ''}" data-ll-idx="${idx}">
+                  <div class="sq-listen-line-text ${hidden ? 'blind' : ''}" data-ll-reveal="${idx}">
+                    ${hidden ? `🎧 Line ${idx + 1} hidden — tap here to peek after listening` : `${idx + 1}. ${txt}`}
+                  </div>
+                  <div class="sq-listen-line-actions">
+                    <button type="button" class="sq-lact-btn" data-ll-play="${idx}">▶ Play</button>
+                    <button type="button" class="sq-lact-btn" data-ll-slow="${idx}">🐢 0.75x</button>
+                    <button type="button" class="sq-lact-btn ${isLoop ? 'looping' : ''}" data-ll-loop="${idx}">🔁 Loop 3×</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            linesBox.querySelectorAll('[data-ll-reveal]').forEach(el => {
+              el.onclick = () => {
+                const i = parseInt(el.dataset.llReveal || '0', 10);
+                if (listenBlindMode) {
+                  listenRevealedLines[i] = !listenRevealedLines[i];
+                  drawLines(activeIdx);
+                }
+              };
+            });
+            linesBox.querySelectorAll('[data-ll-play]').forEach(btn => {
+              btn.onclick = () => {
+                const i = parseInt(btn.dataset.llPlay || '0', 10);
+                stopListenLearnPlayback();
+                drawLines(i);
+                speakListenText(clip.lines[i], listenSpeed);
+              };
+            });
+            linesBox.querySelectorAll('[data-ll-slow]').forEach(btn => {
+              btn.onclick = () => {
+                const i = parseInt(btn.dataset.llSlow || '0', 10);
+                stopListenLearnPlayback();
+                drawLines(i);
+                speakListenText(clip.lines[i], 0.75);
+              };
+            });
+            linesBox.querySelectorAll('[data-ll-loop]').forEach(btn => {
+              btn.onclick = () => {
+                const i = parseInt(btn.dataset.llLoop || '0', 10);
+                stopListenLearnPlayback();
+                listenLoopLineIdx = i;
+                drawLines(i);
+                let reps = 0;
+                const stage = document.getElementById('listenWaveStage');
+                if (stage) stage.classList.add('playing');
+                const runLoopRep = () => {
+                  if (listenLoopLineIdx !== i || reps >= 3) {
+                    stopListenLearnPlayback();
+                    drawLines(-1);
+                    return;
+                  }
+                  reps++;
+                  if (bannerEl) bannerEl.textContent = `🔁 Looping Line ${i + 1} (${reps}/3)...`;
+                  speakListenText(clip.lines[i], listenSpeed, () => {
+                    if (listenLoopLineIdx === i) listenClipTimer = setTimeout(runLoopRep, 550);
+                  });
+                };
+                runLoopRep();
+              };
+            });
+          };
+          drawLines(-1);
+
+          // Sequential Play + Optional Shadow Countdown Pause
+          const playFromLine = (idx) => {
+            if (!listenIsPlaying || idx >= clip.lines.length) {
+              stopListenLearnPlayback();
+              drawLines(-1);
+              if (bannerEl) bannerEl.textContent = '✓ Finished clip! Reveal text or try the 2 checks below.';
+              return;
+            }
+            const stage = document.getElementById('listenWaveStage');
+            if (stage) { stage.classList.add('playing'); stage.classList.remove('shadowing'); }
+            if (lineProgEl) lineProgEl.textContent = `${idx + 1} / ${clip.lines.length} Lines`;
+            if (bannerEl) bannerEl.textContent = `🔊 Playing Line ${idx + 1} of ${clip.lines.length} (${listenSpeed}x)...`;
+            drawLines(idx);
+            speakListenText(clip.lines[idx], listenSpeed, () => {
+              if (!listenIsPlaying) return;
+              if (listenShadowMode) {
+                if (stage) { stage.classList.remove('playing'); stage.classList.add('shadowing'); }
+                let sec = 3;
+                if (bannerEl) bannerEl.textContent = `🗣️ Your Turn! Repeat Line ${idx + 1} aloud (${sec}s)...`;
+                listenShadowInterval = setInterval(() => {
+                  sec--;
+                  if (!listenIsPlaying) { clearInterval(listenShadowInterval); return; }
+                  if (sec > 0) {
+                    if (bannerEl) bannerEl.textContent = `🗣️ Your Turn! Repeat Line ${idx + 1} aloud (${sec}s)...`;
+                  } else {
+                    clearInterval(listenShadowInterval);
+                    listenShadowInterval = null;
+                    playFromLine(idx + 1);
+                  }
+                }, 1000);
+              } else {
+                playFromLine(idx + 1);
+              }
+            });
+          };
+
+          const playClipBtn = document.getElementById('listenPlayClipBtn');
+          if (playClipBtn) {
+            playClipBtn.onclick = () => {
+              if (sounds?.playBubble) sounds.playBubble();
+              if (listenIsPlaying) {
+                stopListenLearnPlayback();
+                drawLines(-1);
+              } else {
+                listenIsPlaying = true;
+                playClipBtn.textContent = '⏸ Pause';
+                playFromLine(0);
+              }
+            };
+          }
+
+          if (blindBtn) {
+            blindBtn.onclick = () => {
+              listenBlindMode = !listenBlindMode;
+              if (!listenBlindMode) listenRevealedLines = {};
+              if (sounds?.playPop) sounds.playPop();
+              blindBtn.classList.toggle('active', listenBlindMode);
+              blindBtn.textContent = listenBlindMode ? '🙈 Script Hidden (Tap to Reveal)' : '👀 Script Shown (Hide Text)';
+              if (bannerEl) {
+                bannerEl.textContent = listenBlindMode
+                  ? '🙈 Blind Ear Mode: Listen first before revealing!'
+                  : '👀 Script Visible: Tap ▶ Play or 🔁 Loop 3× on any line!';
+              }
+              drawLines(-1);
+            };
+          }
+
+          if (shadowBtn) {
+            shadowBtn.onclick = () => {
+              listenShadowMode = !listenShadowMode;
+              if (sounds?.playPop) sounds.playPop();
+              shadowBtn.classList.toggle('active', listenShadowMode);
+              shadowBtn.textContent = listenShadowMode ? '🎤 Pause-to-Shadow: ON' : '🎤 Pause-to-Shadow: OFF';
+              if (typeof showToast === 'function') {
+                showToast(listenShadowMode ? '🎤 Shadow Mode ON: 3s pause after every line to repeat aloud!' : 'Pause-to-Shadow turned off', '🎤');
+              }
+            };
+          }
+
+          // Render Cloze Missing Word Drill
+          const clozePromptEl = document.getElementById('listenClozePrompt');
+          const clozeOptsEl = document.getElementById('listenClozeOpts');
+          const clozeExpEl = document.getElementById('listenClozeExplain');
+          const clozePlayBtn = document.getElementById('listenClozePlayBtn');
+          const clz = clip.cloze;
+          if (clozePromptEl && clozeOptsEl && clz) {
+            const fullCloze = `${clz.before} ${clz.blank} ${clz.after}`;
+            if (clozePlayBtn) {
+              clozePlayBtn.onclick = () => {
+                if (sounds?.playPop) sounds.playPop();
+                speakListenText(fullCloze, listenSpeed);
+              };
+            }
+            clozePromptEl.innerHTML = `${clz.before} <span class="sq-cloze-blank" id="listenBlankPill">${listenClozePassed[clip.id] ? clz.blank : '_____'}</span> ${clz.after}`;
+            if (clozeExpEl) {
+              clozeExpEl.style.display = listenClozePassed[clip.id] ? 'block' : 'none';
+              clozeExpEl.textContent = `✓ ${clz.explain}`;
+            }
+            clozeOptsEl.innerHTML = clz.options.map((opt, oIdx) => `
+              <button type="button" class="sq-vp-quiz-opt ${listenClozePassed[clip.id] && opt === clz.blank ? 'correct' : ''}" data-clz-opt="${oIdx}">${opt}</button>
+            `).join('');
+            clozeOptsEl.querySelectorAll('[data-clz-opt]').forEach(btn => {
+              btn.onclick = () => {
+                const picked = clz.options[parseInt(btn.dataset.clzOpt || '0', 10)];
+                const ok = picked === clz.blank;
+                clozeOptsEl.querySelectorAll('[data-clz-opt]').forEach(b => {
+                  const bTxt = clz.options[parseInt(b.dataset.clzOpt || '0', 10)];
+                  b.classList.toggle('correct', bTxt === clz.blank);
+                  b.classList.toggle('wrong', b === btn && !ok);
+                });
+                const blankPill = document.getElementById('listenBlankPill');
+                if (blankPill && ok) blankPill.textContent = clz.blank;
+                if (clozeExpEl) {
+                  clozeExpEl.style.display = 'block';
+                  clozeExpEl.textContent = `${ok ? '✓ Caught it!' : '💡 Listen again:'} ${clz.explain}`;
+                }
+                if (ok && !listenClozePassed[clip.id]) {
+                  listenClozePassed[clip.id] = true;
+                  setJSON('sq_listen_cloze_done', listenClozePassed);
+                  if (window.sounds?.playCorrect) window.sounds.playCorrect();
+                  if (typeof window.awardLearningXP === 'function') window.awardLearningXP(10, '🧩 Missing Word Caught (+10 XP)!');
+                } else if (window.sounds?.playPop) {
+                  window.sounds.playPop();
+                }
+              };
+            });
+          }
+
+          // Render 2-Question Ear Comprehension Check
+          const quizBox = document.getElementById('listenQuizContainer');
+          const quizStatus = document.getElementById('listenQuizStatus');
+          const quizAnswers = {};
+          if (quizStatus) quizStatus.textContent = listenQuizPassed[clip.id] ? '✓ Passed (+10 XP)' : `0/${clip.quiz.length} Answered`;
+          if (quizBox) {
+            quizBox.innerHTML = clip.quiz.map((qItem, qIdx) => `
+              <div class="sq-vp-q-block" data-lq-idx="${qIdx}">
+                <p class="sq-vp-q-text">${qIdx + 1}. ${qItem.q}</p>
+                <div class="sq-vp-q-opts">
+                  ${qItem.opts.map((opt, oIdx) => `<button type="button" class="sq-vp-quiz-opt" data-lq-opt="${oIdx}">${opt}</button>`).join('')}
+                </div>
+                <p class="sq-vp-q-explain" style="display:none;"></p>
+              </div>
+            `).join('');
+            quizBox.querySelectorAll('[data-lq-idx]').forEach(block => {
+              const qIdx = parseInt(block.dataset.lqIdx || '0', 10);
+              const qItem = clip.quiz[qIdx];
+              const expEl = block.querySelector('.sq-vp-q-explain');
+              block.querySelectorAll('[data-lq-opt]').forEach(btn => {
+                btn.onclick = () => {
+                  const oIdx = parseInt(btn.dataset.lqOpt || '0', 10);
+                  const ok = oIdx === qItem.ans;
+                  block.querySelectorAll('[data-lq-opt]').forEach((b, i) => {
+                    b.classList.toggle('correct', i === qItem.ans);
+                    b.classList.toggle('wrong', i === oIdx && !ok);
+                  });
+                  if (expEl) {
+                    expEl.style.display = 'block';
+                    expEl.textContent = `${ok ? '✓ Correct!' : '💡 Tip:'} ${qItem.exp}`;
+                  }
+                  quizAnswers[qIdx] = ok;
+                  const answeredCount = Object.keys(quizAnswers).length;
+                  if (quizStatus) quizStatus.textContent = `${answeredCount}/${clip.quiz.length} Answered`;
+                  if (answeredCount === clip.quiz.length && !listenQuizPassed[clip.id]) {
+                    listenQuizPassed[clip.id] = true;
+                    setJSON('sq_listen_quiz_done', listenQuizPassed);
+                    if (typeof window.awardLearningXP === 'function') window.awardLearningXP(10, '👂 Listening Check Passed (+10 XP)!');
+                  }
+                  if (window.sounds?.playPop) window.sounds.playPop();
+                };
+              });
+            });
+          }
+
+          // Done Toggle
+          if (doneBtn) {
+            doneBtn.onclick = () => {
+              const nextSt = !listenCompletedClips[clip.id];
+              listenCompletedClips[clip.id] = nextSt;
+              setJSON('sq_listen_clips_done', listenCompletedClips);
+              doneBtn.classList.toggle('completed', nextSt);
+              doneBtn.textContent = nextSt ? '✓ Heard!' : '✓ Done';
+              if (nextSt) {
+                if (window.sounds?.playCorrect) window.sounds.playCorrect();
+                if (typeof window.awardLearningXP === 'function') window.awardLearningXP(20, `🎧 Completed "${clip.title}" (+20 XP)!`);
+              } else if (window.sounds?.playPop) {
+                window.sounds.playPop();
+              }
+              const doneNow = Object.keys(listenCompletedClips).filter(k => listenCompletedClips[k]).length;
+              if (counterEl) counterEl.textContent = `Clip ${listenClipIdx + 1} / ${packList.length} • ${doneNow}/${totalClips} Heard`;
+            };
+          }
+        }
+
+        // Bind static Listen & Learn controls once
+        const lBackBtn = document.getElementById('listenLearnBackBtn');
+        if (lBackBtn) lBackBtn.onclick = () => { stopListenLearnPlayback(); if (sounds?.playPop) sounds.playPop(); switchScreen('learn'); };
+
+        document.querySelectorAll('#listenPackPills .sq-listen-pack-pill').forEach(p => {
+          p.onclick = () => {
+            listenPack = p.dataset.lpack || 'announcements';
+            listenClipIdx = 0;
+            if (sounds?.playPop) sounds.playPop();
+            renderListenLearnScreen();
+          };
+        });
+        document.querySelectorAll('#listenSpeedPills .sq-speed-pill').forEach(p => {
+          p.onclick = () => {
+            listenSpeed = parseFloat(p.dataset.rate || '0.8') || 0.8;
+            document.querySelectorAll('#listenSpeedPills .sq-speed-pill').forEach(b => b.classList.toggle('active', b === p));
+            if (sounds?.playPop) sounds.playPop();
+          };
+        });
+        const lPrevBtn = document.getElementById('listenPrevClipBtn');
+        if (lPrevBtn) lPrevBtn.onclick = () => { listenClipIdx--; if (sounds?.playPop) sounds.playPop(); renderListenLearnScreen(); };
+        const lNextBtn = document.getElementById('listenNextClipBtn');
+        if (lNextBtn) lNextBtn.onclick = () => { listenClipIdx++; if (sounds?.playPop) sounds.playPop(); renderListenLearnScreen(); };
+
+        window.openListenAndShadowMode = function() {
+          listenBlindMode = true;
+          renderListenLearnScreen();
+          switchScreen('listenLearn');
           if (typeof showToast === 'function') {
-            showToast('🎧 Listen & Shadow: tap Play Dialogue and repeat aloud!', '🎧');
+            showToast('🎧 Listen & Learn Studio: Listen first, shadow, or catch the missing word!', '🎧');
           }
         };
         if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();

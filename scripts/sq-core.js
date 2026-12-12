@@ -3362,6 +3362,9 @@ const DAILY_MOTIVATIONS = [
       if (screenName !== 'videoLesson' && typeof window.stopVideoDialoguePlayback === 'function') {
         window.stopVideoDialoguePlayback();
       }
+      if (screenName !== 'listenLearn' && typeof window.stopListenLearnPlayback === 'function') {
+        window.stopListenLearnPlayback();
+      }
 
       sounds.playPop();
 
@@ -3417,7 +3420,7 @@ const DAILY_MOTIVATIONS = [
       // Dedicated screens manage their own top bars
       const appHeader = document.querySelector('.app-header');
       if (appHeader) {
-        if (screenName === 'learnCourses' || screenName === 'courseDetail' || screenName === 'videoLesson' || screenName === 'practice' || screenName === 'practiceSpeaking' || screenName === 'vocabBuilder' || screenName === 'grammarEasy' || screenName === 'realConversations' || screenName === 'myProgress' || screenName === 'fluencyChallenge' || screenName === 'myProfile' || screenName === 'gamesArena') {
+        if (screenName === 'learnCourses' || screenName === 'courseDetail' || screenName === 'videoLesson' || screenName === 'listenLearn' || screenName === 'practice' || screenName === 'practiceSpeaking' || screenName === 'vocabBuilder' || screenName === 'grammarEasy' || screenName === 'realConversations' || screenName === 'myProgress' || screenName === 'fluencyChallenge' || screenName === 'myProfile' || screenName === 'gamesArena') {
           appHeader.style.display = 'none';
         } else {
           appHeader.style.display = 'flex';
