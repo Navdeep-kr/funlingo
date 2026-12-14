@@ -20099,3 +20099,441 @@
       border-color: #A855F7;
       color: #DDD6FE;
     }
+
+    /* Listen & Learn Entertainment Studio Additions */
+    .sq-listen-top-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .sq-listen-zippy-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #F4EFFE;
+      border: 2px solid rgba(124, 58, 237, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .sq-listen-zippy-badge .zippy-speech-bubble,
+    .sq-mystery-zippy-wrap .zippy-speech-bubble {
+      display: none !important;
+    }
+    .sq-golden-ear-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #F4EFFE;
+      color: #6D28D9;
+      border: 1.5px solid rgba(124, 58, 237, 0.2);
+      flex: 1;
+      text-align: center;
+    }
+    .sq-golden-ear-pill.unlocked {
+      background: linear-gradient(135deg, #FEF9C3 0%, #FDE047 100%);
+      color: #713F12;
+      border-color: #EAB308;
+    }
+    .sq-listen-branch-q {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+      margin: 0 0 10px 0;
+      line-height: 1.45;
+    }
+    .sq-listen-branch-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sq-listen-branch-opt {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(124, 58, 237, 0.18);
+      background: #F8FAFC;
+      color: #1E1B4B;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .sq-listen-branch-opt.correct {
+      background: #ECFDF5;
+      border-color: #10B981;
+      color: #065F46;
+    }
+    .sq-listen-branch-opt.wrong {
+      background: #FEF2F2;
+      border-color: #EF4444;
+      color: #991B1B;
+    }
+    [data-theme="dark"] .sq-listen-zippy-badge,
+    [data-theme="dark"] .sq-golden-ear-pill {
+      background: #2B2446;
+      border-color: #5B21B6;
+      color: #DDD6FE;
+    }
+    [data-theme="dark"] .sq-golden-ear-pill.unlocked {
+      background: #713F12;
+      border-color: #FACC15;
+      color: #FEF08A;
+    }
+    [data-theme="dark"] .sq-listen-branch-q { color: #E2E8F0; }
+    [data-theme="dark"] .sq-listen-branch-opt {
+      background: #1A1629;
+      border-color: #4C3D75;
+      color: #F5F3FF;
+    }
+    [data-theme="dark"] .sq-listen-branch-opt.correct {
+      background: #064E3B;
+      border-color: #34D399;
+      color: #D1FAE5;
+    }
+    [data-theme="dark"] .sq-listen-branch-opt.wrong {
+      background: #7F1D1D;
+      border-color: #F87171;
+      color: #FEE2E2;
+    }
+
+    /* Daily Mystery Crate (Home) */
+    .sq-mystery-crate-card {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #F4EFFE 0%, #EDE9FE 100%);
+      border: 1.5px solid rgba(124, 58, 237, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sq-mystery-crate-card.opened {
+      background: linear-gradient(135deg, #FEF9C3 0%, #F4EFFE 100%);
+      border-color: #EAB308;
+    }
+    .sq-mystery-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 190px;
+    }
+    .sq-mystery-zippy-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(124, 58, 237, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .sq-mystery-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #7C3AED;
+      color: #FFFFFF;
+      margin-bottom: 3px;
+    }
+    .sq-mystery-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #1E1B4B;
+    }
+    .sq-mystery-sub {
+      margin: 2px 0 0 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #4C1D95;
+      line-height: 1.35;
+    }
+    .sq-mystery-open-btn {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sq-mystery-open-btn.claimed {
+      background: #10B981;
+      color: #FFFFFF;
+    }
+
+    /* Real-Life Speaking Passport (#fluencyChallengeScreen) */
+    .sq-passport-card {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(124, 58, 237, 0.16);
+    }
+    .sq-passport-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .sq-passport-stamp {
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1.5px dashed rgba(124, 58, 237, 0.25);
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      opacity: 0.72;
+    }
+    .sq-passport-stamp.earned {
+      opacity: 1;
+      border-style: solid;
+      border-color: #7C3AED;
+      background: #F4EFFE;
+    }
+    .sq-stamp-icon { font-size: 1.4rem; line-height: 1; }
+    .sq-stamp-name { font-size: 0.72rem; font-weight: 800; color: #1E1B4B; }
+    .sq-stamp-state { font-size: 0.65rem; font-weight: 800; color: #6D28D9; }
+
+    /* Funny Slip Flip Deck (#grammarEasyScreen) */
+    .sq-slip-deck-card {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 22px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(124, 58, 237, 0.18);
+    }
+    .sq-slip-quote-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      margin: 10px 0;
+    }
+    .sq-slip-tag, .sq-slip-fix-tag {
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+    .sq-slip-tag { color: #B91C1C; }
+    .sq-slip-fix-tag { color: #047857; }
+    .sq-slip-wrong-text {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #7F1D1D;
+    }
+    .sq-slip-reveal-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(124, 58, 237, 0.25);
+      background: #F4EFFE;
+      color: #6D28D9;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sq-slip-answer-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #ECFDF5;
+      border: 1.5px solid #6EE7B7;
+    }
+    .sq-slip-why {
+      margin: 0 0 10px 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #064E3B;
+      line-height: 1.4;
+    }
+    .sq-slip-fix-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sq-slip-fix-text {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #065F46;
+    }
+    .sq-slip-react-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .sq-slip-react-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(124, 58, 237, 0.22);
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sq-slip-react-btn.active {
+      background: #7C3AED;
+      border-color: #7C3AED;
+      color: #FFFFFF;
+    }
+    .sq-slip-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Games Arena Boss Tab, Rival Race & Survival Boss Mode */
+    .games-mode-tab-boss {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #F4EFFE 0%, #FEF9C3 100%);
+      border-color: rgba(124, 58, 237, 0.35);
+      color: #5B21B6;
+      font-weight: 800;
+    }
+    .games-mode-tab-boss.active {
+      background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+      color: #FFFFFF;
+      border-color: #FACC15;
+    }
+    .sq-rival-race-bar {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #F4EFFE;
+      border: 1.5px solid rgba(124, 58, 237, 0.2);
+      margin-bottom: 12px;
+    }
+    .sq-rival-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #4C1D95;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .sq-rival-track, .sq-survival-meter-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+    .sq-rival-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7C3AED 0%, #F59E0B 100%);
+      transition: width 0.25s ease;
+    }
+    .sq-survival-mission-sub {
+      margin: 4px 0 8px 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #64748B;
+    }
+    .sq-survival-meter-track { margin-bottom: 12px; }
+    .sq-survival-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #EF4444 0%, #10B981 100%);
+      transition: width 0.25s ease;
+    }
+    .sq-reward-zippy-mount {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    /* Dark Mode Parity for Step 2-4 Additions */
+    [data-theme="dark"] .sq-mystery-crate-card {
+      background: linear-gradient(135deg, #2B2446 0%, #1F1936 100%);
+      border-color: #5B21B6;
+    }
+    [data-theme="dark"] .sq-mystery-crate-card.opened {
+      background: linear-gradient(135deg, #3B2F1E 0%, #231D38 100%);
+      border-color: #FACC15;
+    }
+    [data-theme="dark"] .sq-mystery-zippy-wrap,
+    [data-theme="dark"] .sq-passport-card,
+    [data-theme="dark"] .sq-slip-deck-card {
+      background: #231D38;
+      border-color: #4C3D75;
+    }
+    [data-theme="dark"] .sq-mystery-title,
+    [data-theme="dark"] .sq-stamp-name { color: #F5F3FF; }
+    [data-theme="dark"] .sq-mystery-sub,
+    [data-theme="dark"] .sq-stamp-state,
+    [data-theme="dark"] .sq-survival-mission-sub { color: #C4B5FD; }
+    [data-theme="dark"] .sq-passport-stamp {
+      background: #1A1629;
+      border-color: #4C3D75;
+    }
+    [data-theme="dark"] .sq-passport-stamp.earned {
+      background: #2B2446;
+      border-color: #A855F7;
+    }
+    [data-theme="dark"] .sq-slip-quote-box {
+      background: #451A22;
+      border-color: #F87171;
+    }
+    [data-theme="dark"] .sq-slip-tag { color: #FECACA; }
+    [data-theme="dark"] .sq-slip-wrong-text { color: #FEE2E2; }
+    [data-theme="dark"] .sq-slip-reveal-btn {
+      background: #2B2446;
+      border-color: #6D28D9;
+      color: #DDD6FE;
+    }
+    [data-theme="dark"] .sq-slip-answer-box {
+      background: #064E3B;
+      border-color: #34D399;
+    }
+    [data-theme="dark"] .sq-slip-why,
+    [data-theme="dark"] .sq-slip-fix-text { color: #ECFDF5; }
+    [data-theme="dark"] .sq-slip-fix-tag { color: #6EE7B7; }
+    [data-theme="dark"] .sq-slip-react-btn {
+      background: #1A1629;
+      border-color: #4C3D75;
+      color: #E2E8F0;
+    }
+    [data-theme="dark"] .sq-rival-race-bar {
+      background: #231D38;
+      border-color: #5B21B6;
+    }
+    [data-theme="dark"] .sq-rival-head { color: #DDD6FE; }
+    [data-theme="dark"] .sq-rival-track,
+    [data-theme="dark"] .sq-survival-meter-track { background: #1A1629; }
+    [data-theme="dark"] .games-mode-tab-boss {
+      background: linear-gradient(135deg, #2B2446 0%, #3F2E1A 100%);
+      border-color: #A855F7;
+      color: #FDE047;
+    }

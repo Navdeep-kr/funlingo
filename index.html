@@ -229,6 +229,19 @@
         <button type="button" class="sq-challenge-v2-cta" id="challengeJoinBtn">Join Now ➔</button>
       </div>
 
+      <!-- 6. DAILY MYSTERY CRATE & 2X XP BOOST -->
+      <div class="sq-mystery-crate-card" id="homeMysteryCrateCard">
+        <div class="sq-mystery-left">
+          <div class="sq-mystery-zippy-wrap" id="mysteryCrateZippy" aria-hidden="true"></div>
+          <div>
+            <span class="sq-mystery-pill" id="mysteryCrateStatusPill">🎁 Ready to Open</span>
+            <h3 class="sq-mystery-title">Daily Mystery Crate</h3>
+            <p class="sq-mystery-sub" id="mysteryCrateSubText">Crack open today's reward: Gems, Streak Freeze, or ⚡ 2× XP!</p>
+          </div>
+        </div>
+        <button type="button" class="sq-mystery-open-btn" id="mysteryCrateOpenBtn">🎁 Open</button>
+      </div>
+
       
 
     </main>
@@ -606,6 +619,10 @@
 
       <!-- Hero Audio Player & Shadow Studio -->
       <div class="sq-listen-hero-card">
+        <div class="sq-listen-top-badge-row">
+          <div class="sq-listen-zippy-badge" id="listenZippyStage" aria-hidden="true"></div>
+          <span class="sq-golden-ear-pill" id="listenGoldenBadge">🎯 No-Peek Challenge: Pass Blind for 🥇</span>
+        </div>
         <h1 class="sq-listen-title" id="listenClipTitle">Railway Platform Change Alert</h1>
         <p class="sq-listen-speaker-note" id="listenClipSpeakerNote">🚉 Station PA • Listen for train number &amp; platform</p>
 
@@ -659,6 +676,17 @@
           <span class="sq-vp-quiz-score" id="listenQuizStatus">0/2 Answered</span>
         </div>
         <div id="listenQuizContainer"></div>
+      </div>
+
+      <!-- Interactive Choose-Your-Ending Scene Reaction -->
+      <div class="sq-listen-section-card" id="listenBranchCard">
+        <div class="sq-ls-head">
+          <span class="takeaways-title" style="margin:0;">🎭 What Would You Say Next? (+10 XP)</span>
+          <span class="sq-vp-quiz-score" id="listenBranchStatus">Pick Reply</span>
+        </div>
+        <p class="sq-listen-branch-q" id="listenBranchPrompt"></p>
+        <div class="sq-listen-branch-opts" id="listenBranchOpts"></div>
+        <p class="sq-vp-q-explain" id="listenBranchReaction" style="display:none;"></p>
       </div>
     </section>
 
@@ -915,6 +943,37 @@
         <button class="vocab-cycle-arrow-btn" id="grammarPrevLessonBtn" title="Previous Grammar Lesson">‹</button>
         <button class="vocab-primary-cta-btn" id="grammarPracticeBtn">Practice Now ➔</button>
         <button class="vocab-cycle-arrow-btn" id="grammarNextLessonBtn" title="Next Grammar Lesson">›</button>
+      </div>
+
+      <!-- Funny Common Slip Flip Deck ("Wait... I Used to Say That?!") -->
+      <div class="sq-slip-deck-card" id="grammarSlipDeckCard">
+        <div class="sq-ls-head">
+          <span class="takeaways-title" style="margin:0;">😂 Wait… I Used to Say That?!</span>
+          <span class="sq-vp-quiz-score" id="slipDeckCounter">1 / 10 Slips</span>
+        </div>
+        <div class="sq-slip-quote-box">
+          <span class="sq-slip-tag">❌ COMMON SLIP</span>
+          <p class="sq-slip-wrong-text" id="slipWrongText">"Myself Rahul from Pune."</p>
+        </div>
+        <button type="button" class="sq-slip-reveal-btn" id="slipRevealBtn">👀 Why Is This Funny? &amp; Natural Fix</button>
+        <div class="sq-slip-answer-box" id="slipAnswerBox" style="display:none;">
+          <p class="sq-slip-why" id="slipWhyText"></p>
+          <div class="sq-slip-fix-row">
+            <div>
+              <span class="sq-slip-fix-tag">✅ SAY THIS INSTEAD</span>
+              <p class="sq-slip-fix-text" id="slipFixText"></p>
+            </div>
+            <button type="button" class="sq-inf-nav-btn primary" id="slipSpeakFixBtn">🔊 Hear</button>
+          </div>
+          <div class="sq-slip-react-row">
+            <button type="button" class="sq-slip-react-btn" id="slipGuiltyBtn">😂 Guilty! Used It</button>
+            <button type="button" class="sq-slip-react-btn" id="slipNailedBtn">😎 Already Nailed It</button>
+          </div>
+        </div>
+        <div class="sq-slip-nav-row">
+          <button type="button" class="sq-inf-nav-btn" id="slipPrevBtn">‹ Prev Slip</button>
+          <button type="button" class="sq-inf-nav-btn primary" id="slipNextBtn">Next Slip ›</button>
+        </div>
       </div>
     </section>
 
@@ -1267,6 +1326,18 @@
       <button class="btn-3d btn-primary" id="claimChallengeRewardBtn" style="width: 100%; padding: 16px; font-size: 1.05rem; font-weight: 900; border-radius: 999px;">
         <span>🎁 Claim Reward</span>
       </button>
+
+      <!-- Real-Life Life Passport Card -->
+      <div class="sq-passport-card" id="fluencyPassportCard">
+        <div class="sq-ls-head" style="margin-bottom:10px;">
+          <div>
+            <span class="sq-vp-eyebrow">REAL-LIFE MILESTONES</span>
+            <h3 class="takeaways-title" style="margin:2px 0 0 0;">🛂 Your Speaking Passport</h3>
+          </div>
+          <span class="sq-vp-quiz-score" id="passportStampCounter">0 / 6 Stamps</span>
+        </div>
+        <div class="sq-passport-grid" id="fluencyPassportGrid"></div>
+      </div>
     </section>
 
     <!-- ==========================================================================
@@ -1465,16 +1536,24 @@
         <button class="games-level-btn" data-level="advanced">👑 Advanced</button>
       </div>
 
-      <!-- Game Mode Navigation Tabs (2x2 Grid) -->
+      <!-- Game Mode Navigation Tabs (2x2 Grid + Boss Row) -->
       <div class="games-mode-tabs" id="gamesModeTabs">
         <button class="games-mode-tab active" data-mode="blitz">⚡ Word Blitz</button>
         <button class="games-mode-tab" data-mode="scramble">🧩 Scramble</button>
         <button class="games-mode-tab" data-mode="echo">🎙️ Voice Echo</button>
         <button class="games-mode-tab" data-mode="grammar">🔥 Grammar Rush</button>
+        <button class="games-mode-tab games-mode-tab-boss" data-mode="survival">🆘 60s Real-Life Survival Boss • NEW 🔥</button>
       </div>
 
       <!-- GAME 1: WORD MATCH BLITZ VIEW -->
       <div id="viewWordBlitz">
+        <div class="sq-rival-race-bar" id="blitzRivalBar">
+          <div class="sq-rival-head">
+            <span>🏁 Race vs Riya (160 pts)</span>
+            <span id="blitzRivalDiffText">You lead? Keep matching!</span>
+          </div>
+          <div class="sq-rival-track"><div class="sq-rival-fill" id="blitzRivalFill" style="width:6%;"></div></div>
+        </div>
         <div class="game-status-bar">
           <div class="game-status-pill timer">
             <span>⏳</span>
@@ -1560,6 +1639,13 @@
 
       <!-- GAME 4: GRAMMAR RUSH VIEW -->
       <div id="viewGrammarRush" style="display: none;">
+        <div class="sq-rival-race-bar" id="grammarRivalBar">
+          <div class="sq-rival-head">
+            <span>🏁 Race vs Kabir (180 pts)</span>
+            <span id="grammarRivalDiffText">Beat Kabir's streak score!</span>
+          </div>
+          <div class="sq-rival-track"><div class="sq-rival-fill" id="grammarRivalFill" style="width:6%;"></div></div>
+        </div>
         <div class="game-status-bar">
           <div class="game-status-pill timer">
             <span>⏱️</span>
@@ -1593,12 +1679,48 @@
           </div>
         </div>
       </div>
+
+      <!-- GAME 5: 60s REAL-LIFE SURVIVAL BOSS VIEW -->
+      <div id="viewSurvivalBoss" style="display: none;">
+        <div class="game-status-bar">
+          <div class="game-status-pill timer">
+            <span>⏱️</span>
+            <span id="survivalTimer">60s</span>
+          </div>
+          <div class="game-status-pill combo">
+            <span>💚</span>
+            <span id="survivalConfidenceText">100% Calm</span>
+          </div>
+          <div class="game-status-pill score">
+            <span>🏆</span>
+            <span id="survivalScore">0 pts</span>
+          </div>
+        </div>
+        <div class="grammar-rush-card sq-survival-card">
+          <div class="scramble-prompt-label">
+            <span id="survivalMissionTitle">🚇 Catch the Last Metro!</span>
+            <span id="survivalStepCounter">Turn 1 / 3</span>
+          </div>
+          <p class="sq-survival-mission-sub" id="survivalMissionSub">Train leaves in 60s—clear gate &amp; platform fast!</p>
+          <div class="sq-survival-meter-track">
+            <div class="sq-survival-meter-fill" id="survivalConfidenceBar" style="width: 100%;"></div>
+          </div>
+          <h3 class="grammar-rush-question" id="survivalCueText">Guard stops you near Token Counter (now closed). What do you ask?</h3>
+          <div class="grammar-rush-options" id="survivalOptions"></div>
+          <p class="sq-vp-q-explain" id="survivalTipText" style="display:none;"></p>
+        </div>
+        <div class="game-actions-row">
+          <button type="button" class="game-btn-secondary" id="survivalNextMissionBtn">Switch Mission 🔄</button>
+          <button type="button" class="game-btn-primary" id="survivalRestartBtn">Restart 60s ⏱️</button>
+        </div>
+      </div>
     </section>
 
     <!-- CELEBRATION REWARD MODAL POPUP -->
     <div class="game-reward-overlay" id="gameRewardModal">
       <div class="game-reward-modal">
-        <span class="reward-trophy-icon">🏆</span>
+        <div id="rewardZippyMount" class="sq-reward-zippy-mount" aria-hidden="true"></div>
+        <span class="reward-trophy-icon" style="font-size:1.8rem;">🏆</span>
         <h3 class="reward-modal-title" id="rewardModalTitle">Round Complete!</h3>
         <p class="reward-modal-subtitle" id="rewardModalDesc">You mastered the words with lightning speed!</p>
         

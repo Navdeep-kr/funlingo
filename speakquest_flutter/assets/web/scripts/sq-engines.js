@@ -138,7 +138,10 @@
             if (actBtn) {
               actBtn.addEventListener('click', () => {
                 if (sounds && sounds.playTrophyCheer) sounds.playTrophyCheer();
-                if (typeof triggerConfetti === 'function') triggerConfetti();
+                if (typeof window.renderZippyTo === 'function') {
+          window.renderZippyTo('rewardZippyMount', 'excited', 64);
+        }
+        if (typeof triggerConfetti === 'function') triggerConfetti();
                 if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
                 showToast("🎉 Welcome to SpeakQuest Pro! All Pro features unlocked!");
                 const modal = document.getElementById('shopModal');
@@ -276,7 +279,10 @@
         btnLevelContinue.addEventListener('click', () => {
           saveObNameIfEntered();
           if (sounds && sounds.playTrophyCheer) sounds.playTrophyCheer();
-          if (typeof triggerConfetti === 'function') triggerConfetti();
+          if (typeof window.renderZippyTo === 'function') {
+          window.renderZippyTo('rewardZippyMount', 'excited', 64);
+        }
+        if (typeof triggerConfetti === 'function') triggerConfetti();
           if (typeof triggerHaptic === 'function') triggerHaptic('celebration');
 
           try { localStorage.setItem('funlingo_has_onboarded', 'true'); } catch (e) {}
@@ -1929,7 +1935,10 @@
                   if (firstWin && typeof window.awardLearningXP === 'function') {
                     window.awardLearningXP(30, `🏆 ${track.title} Mastery Badge Earned (+30 XP)!`);
                   }
-                  if (typeof triggerConfetti === 'function') triggerConfetti();
+                  if (typeof window.renderZippyTo === 'function') {
+          window.renderZippyTo('rewardZippyMount', 'excited', 64);
+        }
+        if (typeof triggerConfetti === 'function') triggerConfetti();
                 }
               };
             });
@@ -2574,7 +2583,10 @@
                 if (typeof window.awardLearningXP === 'function') {
                   window.awardLearningXP(50, `🏆 Completed ${track.title} (+50 Bonus XP)!`);
                 }
-                if (typeof triggerConfetti === 'function') triggerConfetti();
+                if (typeof window.renderZippyTo === 'function') {
+          window.renderZippyTo('rewardZippyMount', 'excited', 64);
+        }
+        if (typeof triggerConfetti === 'function') triggerConfetti();
                 if (window.sounds?.playLevelUp) window.sounds.playLevelUp();
               } else if (window.sounds?.playBubble) {
                 window.sounds.playBubble();
@@ -2651,9 +2663,29 @@
         let listenCompletedClips = getJSON('sq_listen_clips_done', {});
         let listenClozePassed = getJSON('sq_listen_cloze_done', {});
         let listenQuizPassed = getJSON('sq_listen_quiz_done', {});
+        let listenBranchDone = getJSON('sq_listen_branch_done', {});
+        let listenGoldenUnlocked = getJSON('sq_listen_golden_done', {});
+        let listenPeekedCurrentClip = false;
 
         function getListenPacks() {
           return (window.SpeakQuestContentData && window.SpeakQuestContentData.LISTEN_AUDIO_PACKS) || {};
+        }
+
+        function getListenBranchMap() {
+          return (window.SpeakQuestContentData && window.SpeakQuestContentData.LISTEN_BRANCH_ENDINGS) || {};
+        }
+
+        function playSceneIntroSfx(packId) {
+          if (!window.sounds) return;
+          if (packId === 'announcements' && sounds.playStationChime) sounds.playStationChime();
+          else if ((packId === 'calls' || packId === 'ivr_work') && sounds.playPhoneRing) sounds.playPhoneRing();
+          else if (packId === 'stories' && sounds.playStoryChime) sounds.playStoryChime();
+        }
+
+        function setListenZippyMood(mood) {
+          if (typeof window.renderZippyTo === 'function') {
+            window.renderZippyTo('listenZippyStage', mood || 'happy', 40);
+          }
         }
 
         function stopListenLearnPlayback() {
@@ -2672,7 +2704,7 @@
         }
         window.stopListenLearnPlayback = stopListenLearnPlayback;
 
-        function speakListenText(txt, rate, onEndCb) {
+        function speakListenText(txt, rate, onEndCb, pitch = 1.0) {
           if (!txt) return;
           const usedRate = rate || listenSpeed || 0.8;
           const words = String(txt).split(/\s+/).filter(Boolean).length;
@@ -2689,11 +2721,42 @@
               const u = new SpeechSynthesisUtterance(txt);
               u.lang = 'en-US';
               u.rate = usedRate;
+              u.pitch = pitch;
               if (!window.SpeakQuestNative) u.onend = finish;
               window.speechSynthesis.speak(u);
             } catch (e) {}
           }
           listenClipTimer = setTimeout(finish, window.SpeakQuestNative ? estMs : estMs + 1100);
+        }
+
+        function getLineVoicePitch(packId, idx) {
+          if (packId === 'announcements') return 0.96;
+          return idx % 2 === 0 ? 1.06 : 0.90;
+        }
+
+        function checkGoldenEarAward(clip) {
+          const goldenEl = document.getElementById('listenGoldenBadge');
+          const alreadyGold = !!listenGoldenUnlocked[clip.id];
+          if (!alreadyGold && listenBlindMode && !listenPeekedCurrentClip && listenClozePassed[clip.id] && listenQuizPassed[clip.id]) {
+            listenGoldenUnlocked[clip.id] = true;
+            setJSON('sq_listen_golden_done', listenGoldenUnlocked);
+            setListenZippyMood('excited');
+            if (window.sounds?.playTrophyCheer) window.sounds.playTrophyCheer();
+            if (typeof window.renderZippyTo === 'function') {
+          window.renderZippyTo('rewardZippyMount', 'excited', 64);
+        }
+        if (typeof triggerConfetti === 'function') triggerConfetti();
+            if (typeof window.awardLearningXP === 'function') {
+              window.awardLearningXP(15, '🥇 Golden Ear! Passed No-Peek Challenge (+15 Bonus XP)!');
+            }
+          }
+          if (goldenEl) {
+            const isGoldNow = !!listenGoldenUnlocked[clip.id];
+            goldenEl.classList.toggle('unlocked', isGoldNow);
+            goldenEl.textContent = isGoldNow
+              ? '🥇 Golden Ear Unlocked!'
+              : (listenPeekedCurrentClip ? '👀 Peeked • Listen Blind Next Clip for 🥇' : '🎯 No-Peek Challenge: Pass Blind for 🥇');
+          }
         }
 
         function renderListenLearnScreen() {
@@ -2704,6 +2767,9 @@
           listenClipIdx = ((listenClipIdx % packList.length) + packList.length) % packList.length;
           const clip = packList[listenClipIdx];
           listenRevealedLines = {};
+          listenPeekedCurrentClip = !listenBlindMode;
+          setListenZippyMood(listenGoldenUnlocked[clip.id] ? 'excited' : 'curious');
+          checkGoldenEarAward(clip);
 
           const totalClips = Object.values(packs).reduce((s, a) => s + a.length, 0) || 16;
           const doneClips = Object.keys(listenCompletedClips).filter(k => listenCompletedClips[k]).length;
@@ -2774,6 +2840,10 @@
                 const i = parseInt(el.dataset.llReveal || '0', 10);
                 if (listenBlindMode) {
                   listenRevealedLines[i] = !listenRevealedLines[i];
+                  if (listenRevealedLines[i]) {
+                    listenPeekedCurrentClip = true;
+                    checkGoldenEarAward(clip);
+                  }
                   drawLines(activeIdx);
                 }
               };
@@ -2783,7 +2853,7 @@
                 const i = parseInt(btn.dataset.llPlay || '0', 10);
                 stopListenLearnPlayback();
                 drawLines(i);
-                speakListenText(clip.lines[i], listenSpeed);
+                speakListenText(clip.lines[i], listenSpeed, null, getLineVoicePitch(listenPack, i));
               };
             });
             linesBox.querySelectorAll('[data-ll-slow]').forEach(btn => {
@@ -2791,7 +2861,7 @@
                 const i = parseInt(btn.dataset.llSlow || '0', 10);
                 stopListenLearnPlayback();
                 drawLines(i);
-                speakListenText(clip.lines[i], 0.75);
+                speakListenText(clip.lines[i], 0.75, null, getLineVoicePitch(listenPack, i));
               };
             });
             linesBox.querySelectorAll('[data-ll-loop]').forEach(btn => {
@@ -2813,7 +2883,7 @@
                   if (bannerEl) bannerEl.textContent = `🔁 Looping Line ${i + 1} (${reps}/3)...`;
                   speakListenText(clip.lines[i], listenSpeed, () => {
                     if (listenLoopLineIdx === i) listenClipTimer = setTimeout(runLoopRep, 550);
-                  });
+                  }, getLineVoicePitch(listenPack, i));
                 };
                 runLoopRep();
               };
@@ -2826,19 +2896,22 @@
             if (!listenIsPlaying || idx >= clip.lines.length) {
               stopListenLearnPlayback();
               drawLines(-1);
-              if (bannerEl) bannerEl.textContent = '✓ Finished clip! Reveal text or try the 2 checks below.';
+              setListenZippyMood('happy');
+              if (bannerEl) bannerEl.textContent = '✓ Finished clip! Reveal text or try the checks below.';
               return;
             }
             const stage = document.getElementById('listenWaveStage');
             if (stage) { stage.classList.add('playing'); stage.classList.remove('shadowing'); }
             if (lineProgEl) lineProgEl.textContent = `${idx + 1} / ${clip.lines.length} Lines`;
-            if (bannerEl) bannerEl.textContent = `🔊 Playing Line ${idx + 1} of ${clip.lines.length} (${listenSpeed}x)...`;
+            const voiceBadge = listenPack === 'announcements' ? '' : (idx % 2 === 0 ? ' (Speaker A)' : ' (Speaker B)');
+            if (bannerEl) bannerEl.textContent = `🔊 Playing Line ${idx + 1}/${clip.lines.length}${voiceBadge} (${listenSpeed}x)...`;
             drawLines(idx);
             speakListenText(clip.lines[idx], listenSpeed, () => {
               if (!listenIsPlaying) return;
               if (listenShadowMode) {
                 if (stage) { stage.classList.remove('playing'); stage.classList.add('shadowing'); }
                 let sec = 3;
+                setListenZippyMood('curious');
                 if (bannerEl) bannerEl.textContent = `🗣️ Your Turn! Repeat Line ${idx + 1} aloud (${sec}s)...`;
                 listenShadowInterval = setInterval(() => {
                   sec--;
@@ -2854,20 +2927,23 @@
               } else {
                 playFromLine(idx + 1);
               }
-            });
+            }, getLineVoicePitch(listenPack, idx));
           };
 
           const playClipBtn = document.getElementById('listenPlayClipBtn');
           if (playClipBtn) {
             playClipBtn.onclick = () => {
-              if (sounds?.playBubble) sounds.playBubble();
               if (listenIsPlaying) {
+                if (sounds?.playBubble) sounds.playBubble();
                 stopListenLearnPlayback();
                 drawLines(-1);
               } else {
                 listenIsPlaying = true;
                 playClipBtn.textContent = '⏸ Pause';
-                playFromLine(0);
+                playSceneIntroSfx(listenPack);
+                listenClipTimer = setTimeout(() => {
+                  if (listenIsPlaying) playFromLine(0);
+                }, 420);
               }
             };
           }
@@ -2875,7 +2951,11 @@
           if (blindBtn) {
             blindBtn.onclick = () => {
               listenBlindMode = !listenBlindMode;
-              if (!listenBlindMode) listenRevealedLines = {};
+              if (!listenBlindMode) {
+                listenRevealedLines = {};
+                listenPeekedCurrentClip = true;
+                checkGoldenEarAward(clip);
+              }
               if (sounds?.playPop) sounds.playPop();
               blindBtn.classList.toggle('active', listenBlindMode);
               blindBtn.textContent = listenBlindMode ? '🙈 Script Hidden (Tap to Reveal)' : '👀 Script Shown (Hide Text)';
@@ -2942,6 +3022,9 @@
                   setJSON('sq_listen_cloze_done', listenClozePassed);
                   if (window.sounds?.playCorrect) window.sounds.playCorrect();
                   if (typeof window.awardLearningXP === 'function') window.awardLearningXP(10, '🧩 Missing Word Caught (+10 XP)!');
+                  checkGoldenEarAward(clip);
+                } else if (window.sounds?.playWrong && !ok) {
+                  window.sounds.playWrong();
                 } else if (window.sounds?.playPop) {
                   window.sounds.playPop();
                 }
@@ -2986,12 +3069,61 @@
                   if (answeredCount === clip.quiz.length && !listenQuizPassed[clip.id]) {
                     listenQuizPassed[clip.id] = true;
                     setJSON('sq_listen_quiz_done', listenQuizPassed);
+                    if (window.sounds?.playCorrect) window.sounds.playCorrect();
                     if (typeof window.awardLearningXP === 'function') window.awardLearningXP(10, '👂 Listening Check Passed (+10 XP)!');
+                    checkGoldenEarAward(clip);
+                  } else if (window.sounds?.playPop) {
+                    window.sounds.playPop();
                   }
-                  if (window.sounds?.playPop) window.sounds.playPop();
                 };
               });
             });
+          }
+
+          // Render Interactive Choose-Your-Ending Scene Reaction
+          const branchCard = document.getElementById('listenBranchCard');
+          const branchPromptEl = document.getElementById('listenBranchPrompt');
+          const branchOptsEl = document.getElementById('listenBranchOpts');
+          const branchReactEl = document.getElementById('listenBranchReaction');
+          const branchStatusEl = document.getElementById('listenBranchStatus');
+          const brData = getListenBranchMap()[clip.id];
+          if (branchCard && brData && branchPromptEl && branchOptsEl) {
+            branchCard.style.display = 'block';
+            branchPromptEl.textContent = brData.prompt;
+            if (branchStatusEl) branchStatusEl.textContent = listenBranchDone[clip.id] ? '✓ Played (+10 XP)' : 'Pick Reply';
+            if (branchReactEl) branchReactEl.style.display = 'none';
+            branchOptsEl.innerHTML = brData.opts.map((o, oIdx) => `
+              <button type="button" class="sq-listen-branch-opt" data-lbr-opt="${oIdx}">💬 "${o.text}"</button>
+            `).join('');
+            branchOptsEl.querySelectorAll('[data-lbr-opt]').forEach(btn => {
+              btn.onclick = () => {
+                const oIdx = parseInt(btn.dataset.lbrOpt || '0', 10);
+                const chosen = brData.opts[oIdx];
+                branchOptsEl.querySelectorAll('[data-lbr-opt]').forEach((b, i) => {
+                  b.classList.toggle('correct', !!brData.opts[i].best);
+                  b.classList.toggle('wrong', i === oIdx && !chosen.best);
+                });
+                if (branchReactEl) {
+                  branchReactEl.style.display = 'block';
+                  branchReactEl.textContent = `${chosen.best ? '🎭 Smart Reply!' : '💡 Try Polite Reply:'} ${chosen.reply}`;
+                }
+                if (chosen.best) {
+                  setListenZippyMood('excited');
+                  if (!listenBranchDone[clip.id]) {
+                    listenBranchDone[clip.id] = true;
+                    setJSON('sq_listen_branch_done', listenBranchDone);
+                    if (branchStatusEl) branchStatusEl.textContent = '✓ Played (+10 XP)';
+                    if (typeof window.awardLearningXP === 'function') window.awardLearningXP(10, '🎭 Smart Scene Reply (+10 XP)!');
+                  }
+                  if (window.sounds?.playSuccessChime) window.sounds.playSuccessChime();
+                } else if (window.sounds?.playWrong) {
+                  window.sounds.playWrong();
+                }
+                speakListenText(chosen.reply, listenSpeed, null, 0.94);
+              };
+            });
+          } else if (branchCard) {
+            branchCard.style.display = 'none';
           }
 
           // Done Toggle
@@ -3082,7 +3214,10 @@
       let convCompleted = getStoredJSON('sq_conv_completed', {});
 
       function awardLearningXP(amount, msg) {
-        const cur = parseInt(localStorage.getItem('sq_user_xp') || '0', 10) + amount;
+        const boostUntil = parseInt(localStorage.getItem('sq_2x_xp_until') || '0', 10);
+        const boostActive = boostUntil > Date.now();
+        const finalAmount = boostActive ? amount * 2 : amount;
+        const cur = parseInt(localStorage.getItem('sq_user_xp') || '0', 10) + finalAmount;
         try {
           localStorage.setItem('sq_user_xp', String(cur));
           const today = new Date().toISOString().slice(0, 10);
@@ -3097,9 +3232,10 @@
         const xpEl = document.getElementById('gamesArenaXpVal');
         if (xpEl) xpEl.textContent = cur.toLocaleString();
         if (window.SpeakQuestProgressEngine) {
-          window.SpeakQuestProgressEngine.recordSession(amount, msg || 'English Practice', 'practice');
+          window.SpeakQuestProgressEngine.recordSession(finalAmount, msg || 'English Practice', 'practice');
         }
-        if (typeof showToast === 'function' && msg) showToast(msg, '⭐');
+        const finalMsg = msg && boostActive ? `${msg} ⚡ 2× Boost (+${finalAmount} XP)` : msg;
+        if (typeof showToast === 'function' && finalMsg) showToast(finalMsg, boostActive ? '⚡' : '⭐');
         if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
         syncProgressAnalytics();
       }
@@ -4420,6 +4556,69 @@
           };
         }
 
+        // Screen 11B: "Wait... I Used to Say That?!" Funny Slip Deck
+        (function initGrammarSlipDeck() {
+          const slips = (window.SpeakQuestContentData && window.SpeakQuestContentData.DESI_ENGLISH_SLIPS) || [];
+          if (!slips.length) return;
+          let slipIdx = 0;
+          const slipReacted = getStoredJSON('sq_slip_reactions', {});
+          const cntEl = document.getElementById('slipDeckCounter');
+          const wrongEl = document.getElementById('slipWrongText');
+          const ansBox = document.getElementById('slipAnswerBox');
+          const whyEl = document.getElementById('slipWhyText');
+          const fixEl = document.getElementById('slipFixText');
+          const revBtn = document.getElementById('slipRevealBtn');
+          const speakBtn = document.getElementById('slipSpeakFixBtn');
+          const guiltyBtn = document.getElementById('slipGuiltyBtn');
+          const nailedBtn = document.getElementById('slipNailedBtn');
+          const prevBtn = document.getElementById('slipPrevBtn');
+          const nextBtn = document.getElementById('slipNextBtn');
+
+          function renderSlipCard() {
+            slipIdx = ((slipIdx % slips.length) + slips.length) % slips.length;
+            const s = slips[slipIdx];
+            if (cntEl) cntEl.textContent = `${slipIdx + 1} / ${slips.length} Slips`;
+            if (wrongEl) wrongEl.textContent = `"${s.wrong}"`;
+            if (whyEl) whyEl.textContent = `💡 ${s.why}`;
+            if (fixEl) fixEl.textContent = `"${s.fix}"`;
+            if (ansBox) ansBox.style.display = 'none';
+            if (revBtn) revBtn.style.display = 'block';
+            const st = slipReacted[s.id];
+            if (guiltyBtn) guiltyBtn.classList.toggle('active', st === 'guilty');
+            if (nailedBtn) nailedBtn.classList.toggle('active', st === 'nailed');
+          }
+          renderSlipCard();
+
+          if (revBtn) revBtn.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            if (ansBox) ansBox.style.display = 'block';
+            revBtn.style.display = 'none';
+          };
+          if (speakBtn) speakBtn.onclick = () => {
+            const s = slips[slipIdx];
+            if (sounds?.playBubble) sounds.playBubble();
+            speakTextClean(s.fix, 0.92);
+          };
+          const handleSlipReaction = (kind) => {
+            const s = slips[slipIdx];
+            const firstTime = !slipReacted[s.id];
+            slipReacted[s.id] = kind;
+            saveStoredJSON('sq_slip_reactions', slipReacted);
+            if (guiltyBtn) guiltyBtn.classList.toggle('active', kind === 'guilty');
+            if (nailedBtn) nailedBtn.classList.toggle('active', kind === 'nailed');
+            if (firstTime) {
+              if (sounds?.playCorrect) sounds.playCorrect();
+              awardLearningXP(5, kind === 'guilty' ? '😂 Caught a funny habit! (+5 XP)' : '😎 Natural English pro! (+5 XP)');
+            } else if (sounds?.playPop) {
+              sounds.playPop();
+            }
+          };
+          if (guiltyBtn) guiltyBtn.onclick = () => handleSlipReaction('guilty');
+          if (nailedBtn) nailedBtn.onclick = () => handleSlipReaction('nailed');
+          if (prevBtn) prevBtn.onclick = () => { slipIdx--; if (sounds?.playPop) sounds.playPop(); renderSlipCard(); };
+          if (nextBtn) nextBtn.onclick = () => { slipIdx++; if (sounds?.playPop) sounds.playPop(); renderSlipCard(); };
+        })();
+
         // Screen 12: Real-Life Conversations Controls + Infinity Stream
         document.querySelectorAll('.scenario-filter-pill').forEach(pill => {
           pill.onclick = () => {
@@ -4838,6 +5037,87 @@
               else if (actionType === 'speaking') switchScreen('practiceSpeaking');
               else switchScreen('gamesArena');
             };
+          }
+
+          // Sync Daily Mystery Crate & 2x XP Status
+          const crateCard = document.getElementById('homeMysteryCrateCard');
+          const cratePill = document.getElementById('mysteryCrateStatusPill');
+          const crateSub = document.getElementById('mysteryCrateSubText');
+          const crateBtn = document.getElementById('mysteryCrateOpenBtn');
+          if (typeof window.renderZippyTo === 'function') {
+            window.renderZippyTo('mysteryCrateZippy', xp >= 50 ? 'excited' : 'happy', 46);
+          }
+          const todayKey = new Date().toISOString().slice(0, 10);
+          const crateOpenedToday = localStorage.getItem('sq_mystery_crate_date') === todayKey;
+          const boostActiveNow = parseInt(localStorage.getItem('sq_2x_xp_until') || '0', 10) > Date.now();
+          if (cratePill) {
+            cratePill.textContent = boostActiveNow
+              ? '⚡ 2× XP Boost Active!'
+              : (crateOpenedToday ? '✓ Opened Today' : '🎁 Ready to Open');
+          }
+          if (crateBtn) {
+            crateBtn.textContent = crateOpenedToday ? '✓ Claimed' : '🎁 Open';
+            crateBtn.classList.toggle('claimed', crateOpenedToday);
+            crateBtn.onclick = () => {
+              const curDay = new Date().toISOString().slice(0, 10);
+              if (localStorage.getItem('sq_mystery_crate_date') === curDay) {
+                if (sounds?.playPop) sounds.playPop();
+                if (typeof showToast === 'function') showToast('Today’s Mystery Crate already opened! Come back tomorrow.', '🎁');
+                return;
+              }
+              localStorage.setItem('sq_mystery_crate_date', curDay);
+              const roll = (streak + xp) % 3;
+              let rewardLabel = '';
+              if (roll === 0) {
+                const newGems = parseInt(localStorage.getItem('sq_user_gems') || '45', 10) + 20;
+                localStorage.setItem('sq_user_gems', String(newGems));
+                if (window.appState) window.appState.gems = newGems;
+                rewardLabel = '💎 +20 Bonus Gems added to your wallet!';
+              } else if (roll === 1) {
+                if (window.appState) window.appState.streakFreezes = (window.appState.streakFreezes || 1) + 1;
+                localStorage.setItem('sq_streak_freezes', String((parseInt(localStorage.getItem('sq_streak_freezes') || '1', 10) + 1)));
+                rewardLabel = '❄️ +1 Streak Freeze Shield added!';
+              } else {
+                localStorage.setItem('sq_2x_xp_until', String(Date.now() + 10 * 60 * 1000));
+                rewardLabel = '⚡ 2× XP Happy Hour unlocked for 10 mins!';
+              }
+              if (crateSub) crateSub.textContent = `Today's Loot: ${rewardLabel}`;
+              if (typeof window.renderZippyTo === 'function') window.renderZippyTo('mysteryCrateZippy', 'excited', 46);
+              if (crateCard) crateCard.classList.add('opened');
+              if (sounds?.playChestOpen) sounds.playChestOpen();
+              if (typeof triggerConfetti === 'function') triggerConfetti();
+              if (typeof showToast === 'function') showToast(`🎁 Mystery Crate: ${rewardLabel}`, '🎁');
+              syncHomeGoalAndStreak();
+            };
+          }
+
+          // Sync Real-Life Speaking Passport (#fluencyPassportGrid)
+          const passportGrid = document.getElementById('fluencyPassportGrid');
+          const passportCountEl = document.getElementById('passportStampCounter');
+          if (passportGrid) {
+            const readSafeMap = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+            const listenDone = readSafeMap('sq_listen_clips_done');
+            const lessonsDone = readSafeMap('sq_lessons_done');
+            const speakDone = readSafeMap('sq_speaking_done');
+            const vocabDone = readSafeMap('sq_vocab_mastered');
+            const anyKeyPrefix = (obj, pref) => Object.keys(obj).some(k => obj[k] && k.startsWith(pref));
+            const stamps = [
+              { icon: '🚉', name: 'Transit Pro', unlocked: anyKeyPrefix(listenDone, 'll_ann_') || anyKeyPrefix(lessonsDone, 'tr_') },
+              { icon: '📞', name: 'Call Ninja', unlocked: anyKeyPrefix(listenDone, 'll_call_') || anyKeyPrefix(speakDone, 'sp_') },
+              { icon: '🏦', name: 'Bank & UPI', unlocked: anyKeyPrefix(listenDone, 'll_ivr_') || anyKeyPrefix(lessonsDone, 'wk_') },
+              { icon: '📖', name: 'Story Ear', unlocked: anyKeyPrefix(listenDone, 'll_st_') },
+              { icon: '🆘', name: 'Game Boss', unlocked: localStorage.getItem('sq_survival_cleared') === 'true' || xp >= 100 },
+              { icon: '🗣️', name: 'Word Builder', unlocked: Object.values(vocabDone).some(Boolean) || Object.values(lessonsDone).some(Boolean) }
+            ];
+            const earnedCount = stamps.filter(s => s.unlocked).length;
+            if (passportCountEl) passportCountEl.textContent = `${earnedCount} / ${stamps.length} Stamps`;
+            passportGrid.innerHTML = stamps.map(st => `
+              <div class="sq-passport-stamp ${st.unlocked ? 'earned' : ''}">
+                <span class="sq-stamp-icon">${st.icon}</span>
+                <span class="sq-stamp-name">${st.name}</span>
+                <span class="sq-stamp-state">${st.unlocked ? '✓ Stamped' : '🔒 Locked'}</span>
+              </div>
+            `).join('');
           }
         }
         window.syncHomeGoalAndStreak = syncHomeGoalAndStreak;
@@ -5918,11 +6198,25 @@
           }
         }
 
+        if (typeof window.renderZippyTo === 'function') {
+          window.renderZippyTo('rewardZippyMount', 'excited', 64);
+        }
         if (typeof triggerConfetti === 'function') triggerConfetti();
         if (window.sounds && sounds.playSuccessChime) sounds.playSuccessChime();
         if (window.SpeakQuestAuthEngine) window.SpeakQuestAuthEngine.recordGuestGameRound();
 
         if (modal) modal.classList.add('active');
+      }
+
+      function syncRivalRaceBar(fillId, diffId, scoreVal, targetPts, rivalName) {
+        const fillEl = document.getElementById(fillId);
+        const diffEl = document.getElementById(diffId);
+        const pct = Math.min(100, Math.max(6, Math.round((scoreVal / targetPts) * 100)));
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (diffEl) {
+          if (scoreVal >= targetPts) diffEl.textContent = `🏆 You passed ${rivalName}! (+${scoreVal - targetPts} lead)`;
+          else diffEl.textContent = `${targetPts - scoreVal} pts to catch ${rivalName}!`;
+        }
       }
 
       // -------------------------------------------------------------
@@ -5938,6 +6232,7 @@
         blitzCombo = 1;
         blitzSelectedCard = null;
         blitzMatchedPairs = 0;
+        syncRivalRaceBar('blitzRivalFill', 'blitzRivalDiffText', 0, 160, 'Riya');
 
         const timerEl = document.getElementById('blitzTimer');
         const scoreEl = document.getElementById('blitzScore');
@@ -6014,6 +6309,7 @@
               const comboEl = document.getElementById('blitzCombo');
               if (scoreEl) scoreEl.textContent = blitzScore;
               if (comboEl) comboEl.textContent = `x${blitzCombo} Combo`;
+              syncRivalRaceBar('blitzRivalFill', 'blitzRivalDiffText', blitzScore, 160, 'Riya');
 
               if (window.sounds && sounds.playCorrect) sounds.playCorrect();
 
@@ -6298,6 +6594,7 @@
         grammarScore = 0;
         grammarStreak = 0;
         grammarLocked = false;
+        syncRivalRaceBar('grammarRivalFill', 'grammarRivalDiffText', 0, 180, 'Kabir');
         renderGrammarRushQuestion();
       }
 
@@ -6350,6 +6647,7 @@
           btn.innerHTML += ' <span>✓</span>';
           grammarStreak++;
           grammarScore += 20 * Math.min(grammarStreak, 3);
+          syncRivalRaceBar('grammarRivalFill', 'grammarRivalDiffText', grammarScore, 180, 'Kabir');
           if (window.sounds && sounds.playCorrect) sounds.playCorrect();
         } else {
           btn.classList.add('wrong');
@@ -6409,13 +6707,134 @@
         });
       }
 
+      // -------------------------------------------------------------
+      // 5. 60s REAL-LIFE SURVIVAL BOSS MODE
+      // -------------------------------------------------------------
+      let survivalTimerInterval = null;
+      let survivalTimeLeft = 60;
+      let survivalConfidence = 100;
+      let survivalScore = 0;
+      let survivalMissionIdx = 0;
+      let survivalStepIdx = 0;
+      let survivalLocked = false;
+
+      function getSurvivalMissions() {
+        return (window.SpeakQuestContentData && window.SpeakQuestContentData.SURVIVAL_BOSS_MISSIONS) || [];
+      }
+
+      function stopSurvivalTimer() {
+        if (survivalTimerInterval) { clearInterval(survivalTimerInterval); survivalTimerInterval = null; }
+      }
+
+      function renderSurvivalBossStep() {
+        const missions = getSurvivalMissions();
+        if (!missions.length) return;
+        const m = missions[survivalMissionIdx % missions.length];
+        const st = m.steps[survivalStepIdx % m.steps.length];
+        survivalLocked = false;
+
+        const mTitle = document.getElementById('survivalMissionTitle');
+        const mSub = document.getElementById('survivalMissionSub');
+        const sCnt = document.getElementById('survivalStepCounter');
+        const cueEl = document.getElementById('survivalCueText');
+        const optsWrap = document.getElementById('survivalOptions');
+        const tipEl = document.getElementById('survivalTipText');
+        const timerEl = document.getElementById('survivalTimer');
+        const confTxt = document.getElementById('survivalConfidenceText');
+        const confBar = document.getElementById('survivalConfidenceBar');
+        const scoreEl = document.getElementById('survivalScore');
+
+        if (mTitle) mTitle.textContent = `${m.icon} ${m.title}`;
+        if (mSub) mSub.textContent = m.mission;
+        if (sCnt) sCnt.textContent = `Turn ${survivalStepIdx + 1} / ${m.steps.length}`;
+        if (cueEl) cueEl.textContent = st.cue;
+        if (tipEl) tipEl.style.display = 'none';
+        if (timerEl) timerEl.textContent = `${survivalTimeLeft}s`;
+        if (confTxt) confTxt.textContent = `${survivalConfidence}% Calm`;
+        if (confBar) confBar.style.width = `${survivalConfidence}%`;
+        if (scoreEl) scoreEl.textContent = `${survivalScore} pts`;
+
+        if (optsWrap) {
+          optsWrap.innerHTML = '';
+          const indexedOpts = st.opts.map((txt, idx) => ({ txt, isAns: idx === st.ans })).sort(() => Math.random() - 0.5);
+          indexedOpts.forEach((optObj, bIdx) => {
+            const btn = document.createElement('button');
+            btn.className = 'grammar-option-btn';
+            btn.textContent = `${String.fromCharCode(65 + bIdx)}. ${optObj.txt}`;
+            btn.onclick = () => {
+              if (survivalLocked) return;
+              survivalLocked = true;
+              const allBtns = optsWrap.querySelectorAll('.grammar-option-btn');
+              indexedOpts.forEach((o, i) => {
+                if (o.isAns && allBtns[i]) allBtns[i].classList.add('correct');
+              });
+              if (optObj.isAns) {
+                btn.classList.add('correct');
+                survivalScore += 35;
+                survivalConfidence = Math.min(100, survivalConfidence + 5);
+                if (window.sounds?.playCorrect) window.sounds.playCorrect();
+              } else {
+                btn.classList.add('wrong');
+                survivalConfidence = Math.max(0, survivalConfidence - 25);
+                if (window.sounds?.playWrong) window.sounds.playWrong();
+              }
+              if (confTxt) confTxt.textContent = `${survivalConfidence}% Calm`;
+              if (confBar) confBar.style.width = `${survivalConfidence}%`;
+              if (scoreEl) scoreEl.textContent = `${survivalScore} pts`;
+              if (tipEl) {
+                tipEl.style.display = 'block';
+                tipEl.textContent = `${optObj.isAns ? '✓ Smooth Move!' : '⚠️ Confidence Dropped:'} ${st.tip}`;
+              }
+              setTimeout(() => {
+                if (survivalConfidence <= 0) {
+                  stopSurvivalTimer();
+                  addRewards(survivalScore + 10, 2, 'Out of Calm! 😅', 'Quick reset—practice polite clear replies in the boss round!');
+                  return;
+                }
+                survivalStepIdx++;
+                if (survivalStepIdx >= m.steps.length) {
+                  stopSurvivalTimer();
+                  try { localStorage.setItem('sq_survival_cleared', 'true'); } catch (e) {}
+                  const timeBonus = Math.max(5, survivalTimeLeft);
+                  const totalEarned = survivalScore + timeBonus;
+                  addRewards(totalEarned, 8, `🆘 Survived: ${m.title}!`, `Cleared under pressure with ${survivalConfidence}% calm (+${timeBonus} speed bonus)!`);
+                } else {
+                  renderSurvivalBossStep();
+                }
+              }, 1150);
+            };
+            optsWrap.appendChild(btn);
+          });
+        }
+      }
+
+      function initSurvivalBoss() {
+        stopSurvivalTimer();
+        survivalTimeLeft = 60;
+        survivalConfidence = 100;
+        survivalScore = 0;
+        survivalStepIdx = 0;
+        renderSurvivalBossStep();
+        survivalTimerInterval = setInterval(() => {
+          survivalTimeLeft--;
+          const timerEl = document.getElementById('survivalTimer');
+          if (timerEl) timerEl.textContent = `${survivalTimeLeft}s`;
+          if (survivalTimeLeft <= 0) {
+            stopSurvivalTimer();
+            addRewards(survivalScore + 15, 3, '⏱️ Time Up!', `Survived with ${survivalScore} pts!`);
+          }
+        }, 1000);
+      }
+
       // Global lifecycle hooks for switchScreen
       window.pauseGamesArenaTimers = function() {
         clearInterval(blitzTimerInterval);
+        stopSurvivalTimer();
       };
 
       window.openGamesArenaMode = function() {
         clearInterval(blitzTimerInterval);
+        stopSurvivalTimer();
         const storedLvl = localStorage.getItem('sq_user_level');
         if (storedLvl && GAMES_DATA[storedLvl]) currentLevel = storedLvl;
         userXP = parseInt(localStorage.getItem('sq_user_xp') || userXP, 10);
@@ -6424,6 +6843,7 @@
         if (currentMode === 'scramble') initSentenceScramble();
         if (currentMode === 'echo') initVoiceEcho();
         if (currentMode === 'grammar') initGrammarRush();
+        if (currentMode === 'survival') initSurvivalBoss();
       };
 
       // -------------------------------------------------------------
@@ -6468,10 +6888,12 @@
 
             // Refresh current game with new level content
             clearInterval(blitzTimerInterval);
+            stopSurvivalTimer();
             if (currentMode === 'blitz') initWordBlitz();
             if (currentMode === 'scramble') initSentenceScramble();
             if (currentMode === 'echo') initVoiceEcho();
             if (currentMode === 'grammar') initGrammarRush();
+            if (currentMode === 'survival') initSurvivalBoss();
           };
         });
 
@@ -6481,6 +6903,7 @@
         const viewScramble = document.getElementById('viewSentenceScramble');
         const viewEcho = document.getElementById('viewVoiceEcho');
         const viewGrammar = document.getElementById('viewGrammarRush');
+        const viewSurvival = document.getElementById('viewSurvivalBoss');
 
         modeTabs.forEach(tab => {
           tab.onclick = () => {
@@ -6494,17 +6917,25 @@
             if (window.sounds && sounds.playPop) sounds.playPop();
 
             clearInterval(blitzTimerInterval);
+            stopSurvivalTimer();
             if (viewBlitz) viewBlitz.style.display = currentMode === 'blitz' ? 'block' : 'none';
             if (viewScramble) viewScramble.style.display = currentMode === 'scramble' ? 'block' : 'none';
             if (viewEcho) viewEcho.style.display = currentMode === 'echo' ? 'block' : 'none';
             if (viewGrammar) viewGrammar.style.display = currentMode === 'grammar' ? 'block' : 'none';
+            if (viewSurvival) viewSurvival.style.display = currentMode === 'survival' ? 'block' : 'none';
 
             if (currentMode === 'blitz') initWordBlitz();
             if (currentMode === 'scramble') initSentenceScramble();
             if (currentMode === 'echo') initVoiceEcho();
             if (currentMode === 'grammar') initGrammarRush();
+            if (currentMode === 'survival') initSurvivalBoss();
           };
         });
+
+        const srvSwitchBtn = document.getElementById('survivalNextMissionBtn');
+        const srvRestartBtn = document.getElementById('survivalRestartBtn');
+        if (srvSwitchBtn) srvSwitchBtn.onclick = () => { survivalMissionIdx++; if (sounds?.playPop) sounds.playPop(); initSurvivalBoss(); };
+        if (srvRestartBtn) srvRestartBtn.onclick = () => { if (sounds?.playPop) sounds.playPop(); initSurvivalBoss(); };
 
         // Blitz Controls
         const blitzRestart = document.getElementById('blitzRestartBtn');
@@ -6565,6 +6996,7 @@
             if (currentMode === 'scramble') initSentenceScramble();
             if (currentMode === 'echo') { voiceCurrentPhraseIndex++; initVoiceEcho(); }
             if (currentMode === 'grammar') initGrammarRush();
+            if (currentMode === 'survival') { survivalMissionIdx++; initSurvivalBoss(); }
           };
         }
 
@@ -6572,6 +7004,7 @@
           rewardDash.onclick = () => {
             if (modal) modal.classList.remove('active');
             clearInterval(blitzTimerInterval);
+            stopSurvivalTimer();
             switchScreen('learn');
           };
         }

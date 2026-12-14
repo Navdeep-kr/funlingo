@@ -1891,6 +1891,169 @@
     ]
   };
 
+  const LISTEN_BRANCH_ENDINGS = {
+    ll_ann_1: {
+      prompt: 'You are holding two heavy bags near Platform 2 with 4 minutes left. How do you ask the guard?',
+      opts: [
+        { text: 'Excuse me, is the footbridge to Platform 4 straight ahead?', best: true, reply: 'Guard: "Yes! Go straight up those steps, Coach S4 stops right below board six!"' },
+        { text: 'Hey! Why train shifted without telling me?', best: false, reply: 'Guard: "Announcements ran twice, please hurry up the stairs cleanly."' }
+      ]
+    },
+    ll_ann_2: {
+      prompt: 'The token counter shutter is half down and the last train arrives in 4 minutes. What do you say at gate help?',
+      opts: [
+        { text: 'Could I scan a mobile QR ticket directly at the gate?', best: true, reply: 'Staff: "Yes, open UPI QR ticket on your phone and walk straight through Gate 2!"' },
+        { text: 'Open counter fast, I only brought cash note!', best: false, reply: 'Staff: "Counters stay locked after 11:15 PM—please ask someone for a UPI QR."' }
+      ]
+    },
+    ll_ann_3: {
+      prompt: 'Your token is #19 and your dad’s lab test is already saved on your phone. What do you tell the assistant?',
+      opts: [
+        { text: 'I have the PDF report on my phone and our slip ready for Cabin B.', best: true, reply: 'Assistant: "Perfect! You can step straight inside Cabin B right after #18."' },
+        { text: 'My paper lost somewhere, check computer yourself.', best: false, reply: 'Assistant: "Let us search by mobile number—please wait 5 minutes by the desk."' }
+      ]
+    },
+    ll_ann_4: {
+      prompt: 'The loader reaches for your small backpack with medicines & cash. What do you politely say?',
+      opts: [
+        { text: 'Please tag only the large trolley—I will carry my backpack upstairs.', best: true, reply: 'Loader: "Smart choice! Putting red tag #42 on your trolley right now."' },
+        { text: 'Throw everything inside, doesn’t matter.', best: false, reply: 'Loader: "Alright, but please keep cash and pills with you just in case!"' }
+      ]
+    },
+    ll_call_1: {
+      prompt: 'The delivery rider is waiting outside your lane holding the box. Guide him quickly:',
+      opts: [
+        { text: 'Wait near the blue gate—my 4-digit delivery PIN is 4820.', best: true, reply: 'Rider: "Got it, OTP verified! Handing over your groceries cleanly now!"' },
+        { text: 'Just drop it anywhere and run.', best: false, reply: 'Rider: "I cannot close the prepaid order in my app without your 4-digit PIN!"' }
+      ]
+    },
+    ll_call_2: {
+      prompt: 'It is 9:45 AM and you also notice a dripping kitchen tap. Reply to your landlord:',
+      opts: [
+        { text: 'Thanks for the heads-up! We filled water—could the plumber check our tap too?', best: true, reply: 'Landlord: "Sure! Since he is already on the roof, I will send him down at 11:30."' },
+        { text: 'Why cleaning today without telling yesterday?', best: false, reply: 'Landlord: "Society posted it on notice board—please hurry and fill buckets before 10!"' }
+      ]
+    },
+    ll_call_3: {
+      prompt: 'The electrician quotes ₹350 for a genuine 16-amp modular socket. Respond clearly:',
+      opts: [
+        { text: '₹350 works—please install the genuine socket and test the fridge switch too.', best: true, reply: 'Electrician: "Done! Fixed safely in 15 minutes and gave you the corner shop bill."' },
+        { text: 'Put cheap ₹50 duplicate plug to save money.', best: false, reply: 'Electrician: "Warning: a cheap plug can melt again behind heavy fridge load!"' }
+      ]
+    },
+    ll_call_4: {
+      prompt: 'Your manager’s cab is stuck and customers are waiting outside at 8:55 AM. Answer calmly:',
+      opts: [
+        { text: 'Don’t worry—getting the key from Security now and charging the soundbox.', best: true, reply: 'Manager: "Lifesaver! Open Register 1 smoothly, I will be right there by 9:35!"' },
+        { text: 'Without you here I cannot touch anything.', best: false, reply: 'Manager: "Take a breath—Security has the spare key and opening takes 2 minutes!"' }
+      ]
+    },
+    ll_ivr_1: {
+      prompt: 'The bank agent answers after you pressed 2 for failed UPI. Start your complaint clearly:',
+      opts: [
+        { text: 'My ₹500 UPI failed yesterday and was debited; I have my 12-digit UTR ready.', best: true, reply: 'Agent: "Clear details! Ticket logged—auto-reversal arrives within 3 working days."' },
+        { text: 'Give my money back right now or I close account!', best: false, reply: 'Agent: "I want to help right away, please read me the 12-digit UTR first."' }
+      ]
+    },
+    ll_ivr_2: {
+      prompt: 'At Counter 3, you have originals and clean signed photocopies. Say politely:',
+      opts: [
+        { text: 'Good morning! Here are my self-attested KYC copies along with the originals.', best: true, reply: 'Officer: "Very neat! Here is your stamped yellow slip—KYC updates in 24 hours."' },
+        { text: 'Do photocopy yourself from my phone screen.', best: false, reply: 'Officer: "Sorry, bank rule requires two signed paper copies for the file."' }
+      ]
+    },
+    ll_ivr_3: {
+      prompt: 'The clerk asks for your child’s birth certificate at Window 2. Respond safely:',
+      opts: [
+        { text: 'I brought a copy for submission and the original for verification—shall I pay fee online after?', best: true, reply: 'Clerk: "Exactly right! Checked cleanly—scan this QR link once you reach home."' },
+        { text: 'Keep all original documents forever.', best: false, reply: 'Clerk: "Hold onto originals safely! Only hand over photocopies today."' }
+      ]
+    },
+    ll_ivr_4: {
+      prompt: 'Your new mixer jar leaked on day 3 and you kept the box & bill. Speak at the counter:',
+      opts: [
+        { text: 'I bought this 3 days ago; here is the invoice and original box for an exchange.', best: true, reply: 'Desk: "All complete! Swapping a brand-new sealed box for you right away."' },
+        { text: 'I threw away box and bill—just trust me!', best: false, reply: 'Desk: "Even a digital SMS/printed bill copy is needed for our warranty log."' }
+      ]
+    },
+    ll_st_1: {
+      prompt: 'Your phone froze and shopkeeper thinks only 1 payment arrived. Replicate Asha’s calm fix:',
+      opts: [
+        { text: 'May we compare these two 12-digit UTR codes politely on your soundbox history?', best: true, reply: 'Shopkeeper: "Look, both UTRs settled—here is your ₹320 refund immediately!"' },
+        { text: 'You are lying to pocket extra money!', best: false, reply: 'Shopkeeper: "Don’t shout! Let us quietly verify the app transactions together."' }
+      ]
+    },
+    ll_st_2: {
+      prompt: 'The interviewer asks "Tell me about yourself" and your mind blanks for 2 seconds:',
+      opts: [
+        { text: 'Take a calm 1-second breath, smile, and share your clean 3-line summary.', best: true, reply: 'Manager: "Loved your clarity and calm energy—welcome to the team!"' },
+        { text: 'Speak fast broken slogans without pausing.', best: false, reply: 'Manager: "Slow down a bit—we care far more about clear honesty than speed."' }
+      ]
+    },
+    ll_st_3: {
+      prompt: 'A caller shouts "Dial *21# and share OTP or electricity gets cut in 2 hours!" You react:',
+      opts: [
+        { text: 'Disconnect immediately and verify your meter bill only in the official electricity app.', best: true, reply: 'Result: Safe! Official app confirmed 0 balance due—scam stopped cold!' },
+        { text: 'Read the 6-digit OTP quickly out of fear.', best: false, reply: 'Warning: Real power boards NEVER call demanding OTPs or forwarding codes!' }
+      ]
+    },
+    ll_st_4: {
+      prompt: 'Notice one item scanned twice on your supermarket receipt right before packing bags:',
+      opts: [
+        { text: 'Excuse me, could you check line 4? It looks like that item scanned twice.', best: true, reply: 'Cashier: "Oh, thank you for pointing that out politely—fixed in 10 seconds!"' },
+        { text: 'Pay silently and complain angrily when reaching home.', best: false, reply: 'Result: Checking politely at the counter fixes billing mistakes smoothly every time!' }
+      ]
+    }
+  };
+
+  const SURVIVAL_BOSS_MISSIONS = [
+    {
+      id: 'srv_metro', title: 'Catch the Last Metro!', icon: '🚇', mission: 'Train leaves in 60s—clear gate & platform fast!',
+      steps: [
+        { cue: 'Guard stops you near Token Counter (now closed). What do you ask?', opts: ['Could I enter using a mobile UPI QR ticket?', 'Open token shutter fast for me!', 'Where is airplane check-in?'], ans: 0, tip: 'Ask clearly for UPI QR gate entry.' },
+        { cue: 'A commuter points left. Confirm the right platform smoothly:', opts: ['Does the Rajiv Chowk Yellow Line train stop on Platform 2?', 'Rajiv train coming this side yes?', 'Give me seat immediately.'], ans: 0, tip: 'Include destination + line name cleanly.' },
+        { cue: 'Doors start beeping while a family has luggage. You say politely:', opts: ['Excuse me, stepping through quickly—mind the doors!', 'Move out my way right now!', 'Stop the whole train driver!'], ans: 0, tip: '"Excuse me, stepping through" moves crowds politely!' }
+      ]
+    },
+    {
+      id: 'srv_upi', title: 'Fix Double UPI Charge!', icon: '🏦', mission: 'Bank chat timer is ticking—recover ₹480 calmly!',
+      steps: [
+        { cue: 'Support asks why you opened urgent chat. Explain in 1 crisp line:', opts: ['My ₹480 UPI transaction debited twice due to weak signal; I have both UTR IDs.', 'Your app stole my money, arrest manager!', 'Check yesterday balance please maybe.'], ans: 0, tip: 'State amount + issue + UTR availability right away.' },
+        { cue: 'Agent asks for your 12-digit reference code. Watch out for fraud:', opts: ['Sure, my 12-digit UTR number is 412988001122.', 'Sure, my ATM PIN is 4829 and OTP is 1109.', 'I threw away my phone yesterday.'], ans: 0, tip: 'NEVER share PIN or OTP—ONLY give the 12-digit UTR!' },
+        { cue: 'Agent confirms reversal in 48 hours. Close professionally:', opts: ['Thank you! Could you share the complaint ticket ID for my reference?', 'Okay bye whatever.', 'Send money right this second!'], ans: 0, tip: 'Always ask politely for the complaint ticket ID.' }
+      ]
+    },
+    {
+      id: 'srv_hr', title: 'Clear Surprise HR Call!', icon: '💼', mission: 'Recruiter called unexpectedly—ace 3 rapid prompts!',
+      steps: [
+        { cue: 'Recruiter opens: "Hi! Are you free for a quick 2-minute screen?"', opts: ['Yes, good morning! Finding a quiet corner—go ahead please.', 'Speak fast, I am busy.', 'Why you calling now?'], ans: 0, tip: 'Warm greeting + "go ahead please" buys focus smoothly.' },
+        { cue: 'She asks: "Why did you leave your previous shop/office role?"', opts: ['I learned billing & customer handling well and now seek stronger growth.', 'My old boss shouted every single Monday.', 'Because salary was tiny joke.'], ans: 0, tip: 'Focus forward on growth, never complain about old bosses.' },
+        { cue: 'She asks: "When can you join if shortlisted?"', opts: ['I can join next Monday after completing a clean handover.', 'Maybe next month whenever free.', 'Tomorrow morning without telling current boss.'], ans: 0, tip: 'Specific date + clean handover shows high reliability.' }
+      ]
+    },
+    {
+      id: 'srv_clinic', title: 'Clinic Check-In Rush!', icon: '🏥', mission: 'OPD closes in 5 mins—get your token & report sorted!',
+      steps: [
+        { cue: 'Desk nurse looks busy with files. Get attention politely:', opts: ['Excuse me, we have Token 19 for Dr. Verma—should we wait near Cabin B?', 'Hey sister see our paper fast!', 'Why nobody calling my uncle name?'], ans: 0, tip: 'Quote your token + cabin number politely.' },
+        { cue: 'Doctor asks how long the fever has lasted:', opts: ['Since Tuesday evening—mostly mild fever with a dry cough.', 'Too many days, maybe morning-night.', 'No idea, ask my neighbor.'], ans: 0, tip: 'Name start day ("Since Tuesday") + key symptoms clearly.' },
+        { cue: 'You also need the lab blood report PDF later:', opts: ['Will the evening blood report arrive on WhatsApp before 9 PM?', 'Send SMS or whatever tomorrow.', 'Give blank paper right now.'], ans: 0, tip: 'Confirm exact channel & timing calmly.' }
+      ]
+    }
+  ];
+
+  const DESI_ENGLISH_SLIPS = [
+    { id: 'slip_1', wrong: 'Myself Rahul from Pune.', why: 'Never use "Myself" to start an introduction—in English "myself" is only used back to yourself ("I made it myself").', fix: 'Hi, I am Rahul from Pune.' },
+    { id: 'slip_2', wrong: 'Please revert back to me ASAP.', why: '"Revert" already means return—adding "back" is redundant, and in modern offices "reply" sounds much cleaner!', fix: 'Please reply to me when you get a chance.' },
+    { id: 'slip_3', wrong: 'I passed out from college in 2023.', why: 'Outside South Asia, "passed out" means fainted unconscious from heat or exhaustion!', fix: 'I graduated from college in 2023.' },
+    { id: 'slip_4', wrong: 'What is your good name?', why: 'A direct word-for-word translation of "Shubh naam"—native English simply uses "name" warmly!', fix: 'May I ask your name, please?' },
+    { id: 'slip_5', wrong: 'My exam got preponed by two days.', why: '"Prepone" is rarely understood globally; say "moved up" or "brought forward" instead.', fix: 'My exam has been moved up by two days.' },
+    { id: 'slip_6', wrong: 'Today morning I reached station late.', why: 'In English we say "this morning" (not "today morning") and "last night" (not "yesterday night").', fix: 'This morning I reached the station late.' },
+    { id: 'slip_7', wrong: 'He is my real brother.', why: 'In everyday English, "brother" already means sibling; say "younger/older brother" or just "my brother".', fix: 'He is my younger brother.' },
+    { id: 'slip_8', wrong: 'Excuse me sir, I have one doubt!', why: '"Doubt" implies you distrust someone; when asking for clarity in class or work, say "question".', fix: 'Excuse me, I have a quick question.' },
+    { id: 'slip_9', wrong: 'Actually, my boss is out of station.', why: 'Dates back to old railway/colonial postings—today everyone simply says "out of town".', fix: 'My manager is out of town this week.' },
+    { id: 'slip_10', wrong: 'Wait two minutes, I am coming only!', why: 'Ending sentences with extra "only" ("there only", "doing only") is a classic Hindi "hi" translation.', fix: 'Just two minutes, I am right on my way!' }
+  ];
+
   window.SpeakQuestContentData = {
     DAILY_VOCAB_STREAM,
     getTodayVocabIndex,
@@ -1900,6 +2063,9 @@
     getInfinityPoolCount,
     listInfinityScenarios,
     LISTEN_AUDIO_PACKS,
+    LISTEN_BRANCH_ENDINGS,
+    SURVIVAL_BOSS_MISSIONS,
+    DESI_ENGLISH_SLIPS,
     buildTrackModules
   };
 })();
