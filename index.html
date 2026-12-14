@@ -83,6 +83,7 @@
       </div>
 
       <div class="header-actions-group">
+        <button type="button" class="sq-kids-mode-pill" id="headerKidsModeBtn" title="Switch between Standard & Kids Mode">✨ Standard</button>
         <div class="header-action-icon-btn sq-bell-btn" id="headerNotifyBtn" title="Streak & Notifications" aria-label="Streak & Notifications">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -251,7 +252,23 @@
         <button type="button" class="sq-challenge-v2-cta" id="challengeJoinBtn">Join Now ➔</button>
       </div>
 
-      <!-- 6. DAILY MYSTERY CRATE & 2X XP BOOST -->
+      <!-- 6. ZIPPY CLOSET & MYSTERY EGG BUDDY STICKERS -->
+      <div class="sq-closet-egg-card" id="homeKidsClosetEggCard">
+        <div class="sq-closet-egg-left">
+          <div class="sq-mystery-zippy-wrap sq-closet-zippy-btn" id="homeClosetZippyMount" title="Tap to Dress Zippy!"></div>
+          <div>
+            <span class="sq-mystery-pill" id="homeEggBadgePill">🥚 Egg 1/3</span>
+            <h3 class="sq-mystery-title" id="homeEggTitle">Hatch Buddy Stickers!</h3>
+            <p class="sq-mystery-sub" id="homeStickerMiniStrip">🦉 0/12 Buddies • Dress Zippy with Gems!</p>
+          </div>
+        </div>
+        <div class="sq-closet-egg-btns">
+          <button type="button" class="sq-dw-today-btn" id="homeDressZippyBtn">👕 Dress Zippy</button>
+          <button type="button" class="sq-mystery-open-btn" id="homeStickersBtn">✨ Stickers</button>
+        </div>
+      </div>
+
+      <!-- 7. DAILY MYSTERY CRATE & 2X XP BOOST -->
       <div class="sq-mystery-crate-card" id="homeMysteryCrateCard">
         <div class="sq-mystery-left">
           <div class="sq-mystery-zippy-wrap" id="mysteryCrateZippy" aria-hidden="true"></div>
@@ -630,6 +647,7 @@
         <button type="button" class="sq-listen-pack-pill" data-lpack="calls">📞 Phone Calls</button>
         <button type="button" class="sq-listen-pack-pill" data-lpack="ivr_work">🏦 Bank &amp; Work</button>
         <button type="button" class="sq-listen-pack-pill" data-lpack="stories">📖 Stories</button>
+        <button type="button" class="sq-listen-pack-pill" data-lpack="kids_stories">🦁 Kids Tales</button>
       </div>
 
       <!-- Clip Stepper Row -->
@@ -668,6 +686,12 @@
         <div class="sq-listen-mode-row">
           <button type="button" class="sq-listen-mode-btn active" id="listenBlindToggleBtn">🙈 Script Hidden (Tap to Reveal)</button>
           <button type="button" class="sq-listen-mode-btn" id="listenShadowToggleBtn">🎤 Pause-to-Shadow: OFF</button>
+        </div>
+        <div class="sq-voice-filter-row" id="listenVoicePitchPills">
+          <span class="sq-voice-filter-label">🎭 Funny Voice:</span>
+          <button type="button" class="sq-speed-pill active" data-vfilter="normal">👩 Normal</button>
+          <button type="button" class="sq-speed-pill" data-vfilter="robot">🤖 Robot</button>
+          <button type="button" class="sq-speed-pill" data-vfilter="chipmunk">🐿️ Chipmunk</button>
         </div>
       </div>
 
@@ -842,6 +866,32 @@
         </div>
         <div class="vocab-progress-track">
           <div class="vocab-progress-fill" id="vocabProgressBarFill" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- Kids Picture Words & Finish-the-Blank Adventure Panel (Shown in Kids Mode) -->
+      <div class="sq-kids-picture-panel" id="vocabKidsPicturePanel" style="display:none;">
+        <div class="sq-kpw-hero">
+          <span class="sq-kpw-big-icon" id="kpwBigIcon">🐶</span>
+          <div>
+            <span class="vocab-pill-badge example" id="kpwDayTag">Today’s Picture Word</span>
+            <h2 class="sq-kpw-word" id="kpwWordTitle">PLAYFUL</h2>
+            <p class="sq-kpw-def" id="kpwWordDef">Full of energy and fun to play with!</p>
+          </div>
+          <button type="button" class="sq-inf-nav-btn primary" id="kpwHearBtn">🔊</button>
+        </div>
+        <div class="sq-kpw-cloze-box">
+          <p class="sq-kpw-prompt" id="kpwBlankPrompt">The puppy wants its <span class="sq-cloze-blank" id="kpwBlankVal">___</span>.</p>
+          <div class="sq-kpw-tiles" id="kpwOptionTiles"></div>
+          <p class="sq-vp-q-explain" id="kpwFeedbackLine" style="display:none;"></p>
+        </div>
+        <div class="sq-kpw-chat-box" id="kpwAdventureChatBox">
+          <div class="sq-ls-head" style="margin-bottom:6px;">
+            <span class="takeaways-title" style="margin:0;" id="kpwChatTitle">🍦 Ice Cream Shop Adventure</span>
+            <button type="button" class="sq-dw-today-btn" id="kpwNextPicBtn">Next Picture ›</button>
+          </div>
+          <p class="sq-kpw-chat-them" id="kpwChatThem"></p>
+          <button type="button" class="sq-kpw-chat-you-btn" id="kpwChatSpeakBtn"></button>
         </div>
       </div>
 
@@ -1565,6 +1615,7 @@
         <button class="games-mode-tab" data-mode="echo">🎙️ Voice Echo</button>
         <button class="games-mode-tab" data-mode="grammar">🔥 Grammar Rush</button>
         <button class="games-mode-tab games-mode-tab-boss" data-mode="survival">🆘 60s Real-Life Survival Boss • NEW 🔥</button>
+        <button class="games-mode-tab games-mode-tab-kids" data-mode="bubblepop">🎈 Word Bubble Pop! • KIDS</button>
       </div>
 
       <!-- GAME 1: WORD MATCH BLITZ VIEW -->
@@ -1734,6 +1785,37 @@
         <div class="game-actions-row">
           <button type="button" class="game-btn-secondary" id="survivalNextMissionBtn">Switch Mission 🔄</button>
           <button type="button" class="game-btn-primary" id="survivalRestartBtn">Restart 60s ⏱️</button>
+        </div>
+      </div>
+
+      <!-- GAME 6: WORD BUBBLE POP KIDS ARCADE -->
+      <div id="viewBubblePop" style="display: none;">
+        <div class="game-status-bar">
+          <div class="game-status-pill timer">
+            <span>⏱️</span>
+            <span id="bubbleTimer">45s</span>
+          </div>
+          <div class="game-status-pill combo">
+            <span>🔥</span>
+            <span id="bubbleCombo">x1</span>
+          </div>
+          <div class="game-status-pill score">
+            <span>🏆</span>
+            <span id="bubbleScore">0 pts</span>
+          </div>
+        </div>
+        <div class="sq-bubble-prompt-bar">
+          <div>
+            <span class="sq-bubble-eyebrow">🎈 TAP THE MATCHING BUBBLE</span>
+            <h3 class="sq-bubble-target-word" id="bubbleTargetPrompt">Tap: BICYCLE</h3>
+          </div>
+          <button type="button" class="sq-dw-today-btn" id="bubbleSpeakBtn">🔊 Hear</button>
+        </div>
+        <div class="sq-bubble-stage" id="bubblePopStage"></div>
+        <div class="sq-bubble-zippy-footer">
+          <div id="bubbleZippyMini" aria-hidden="true"></div>
+          <span class="sq-bubble-hint-txt" id="bubbleFeedbackTxt">Tap the floating bubble matching the spoken word!</span>
+          <button type="button" class="sq-inf-nav-btn primary" id="bubbleRestartBtn">New Round 🔄</button>
         </div>
       </div>
     </section>

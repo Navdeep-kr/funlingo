@@ -2529,9 +2529,11 @@ const DAILY_MOTIVATIONS = [
     }
 
     function getZippySVG(mood = 'happy', size = 80, overrides = null) {
-      const hat = overrides && overrides.hat !== undefined ? overrides.hat : (appState.equippedHat || 'none');
-      const glasses = overrides && overrides.glasses !== undefined ? overrides.glasses : (appState.equippedGlasses || 'none');
-      const cape = overrides && overrides.cape !== undefined ? overrides.cape : (appState.equippedCape || 'none');
+      let savedGear = {};
+      try { savedGear = JSON.parse(localStorage.getItem('sq_zippy_gear') || '{}') || {}; } catch (e) {}
+      const hat = overrides && overrides.hat !== undefined ? overrides.hat : (savedGear.hat || appState.equippedHat || 'none');
+      const glasses = overrides && overrides.glasses !== undefined ? overrides.glasses : (savedGear.glasses || appState.equippedGlasses || 'none');
+      const cape = overrides && overrides.cape !== undefined ? overrides.cape : (savedGear.cape || appState.equippedCape || 'none');
 
       let capeSVG = '';
       if (cape === 'superhero') {
@@ -2625,6 +2627,22 @@ const DAILY_MOTIVATIONS = [
             <ellipse cx="52" cy="27" rx="30" ry="7" fill="#B08968" stroke="#7F5539" stroke-width="2"/>
             <path d="M38 26 C38 15 46 16 52 14 C58 16 66 15 66 26 Z" fill="#DDBEA9" stroke="#7F5539" stroke-width="2"/>
             <rect x="40" y="23" width="24" height="3" fill="#7F5539"/>
+          </g>
+        `;
+      } else if (hat === 'wizard') {
+        hatSVG = `
+          <g id="zippy-wizard-hat">
+            <ellipse cx="52" cy="27" rx="28" ry="6" fill="#7C3AED" stroke="#4C1D95" stroke-width="1.8"/>
+            <path d="M35 27 L50 3 L69 27 Z" fill="#8B5CF6" stroke="#4C1D95" stroke-width="1.8"/>
+            <path d="M39 22 Q52 25 65 22" stroke="#FDE047" stroke-width="3" fill="none"/>
+            <polygon points="52,10 53.6,13.6 57.5,14 54.5,16.5 55.4,20.2 52,18.2 48.6,20.2 49.5,16.5 46.5,14 50.4,13.6" fill="#FDE047"/>
+          </g>
+        `;
+      } else if (hat === 'space') {
+        hatSVG = `
+          <g id="zippy-space-helmet">
+            <circle cx="52" cy="54" r="39" fill="rgba(224,242,254,0.22)" stroke="#38BDF8" stroke-width="2.5"/>
+            <path d="M22 36 Q32 22 48 20" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7" fill="none"/>
           </g>
         `;
       }

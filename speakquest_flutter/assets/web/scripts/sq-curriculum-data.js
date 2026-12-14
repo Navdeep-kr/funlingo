@@ -1888,6 +1888,96 @@
           { q: 'How did the cashier respond to Deepak’s polite tone?', opts: ['Ignored him', 'Fixed line 4 in ten seconds & thanked him', 'Closed counter'], ans: 1, exp: 'Calm politeness gets instant cooperation at busy stores.' }
         ]
       }
+    ],
+    kids_stories: [
+      {
+        id: 'll_kid_1', pack: 'kids_stories',
+        title: 'Barnaby Bear’s Lost Red Balloon',
+        speakerNote: '🐻 Kids Storyland • Cheerful Bear & Squirrel Tale',
+        lines: [
+          'One sunny morning, Barnaby Bear tied his bright red balloon to a garden chair.',
+          'Suddenly a playful wind blew past and lifted the balloon up into the tall oak tree.',
+          '“Excuse me, Sammy Squirrel, could you peek near the top branch?” asked Barnaby politely.',
+          'Sammy hopped up happily, caught the string, and both friends shared honey apples!'
+        ],
+        cloze: {
+          before: 'A playful wind lifted Barnaby’s red',
+          blank: 'balloon',
+          after: 'into the oak tree.',
+          options: ['balloon', 'bicycle', 'pillow'],
+          explain: 'Barnaby tied his bright red balloon to the garden chair.'
+        },
+        quiz: [
+          { q: 'Who helped Barnaby catch the balloon?', opts: ['Sammy Squirrel', 'Captain Crocodile', 'Sleepy Owl'], ans: 0, exp: 'Sammy Squirrel hopped up the tree and caught the string!' },
+          { q: 'How did Barnaby ask Sammy for help?', opts: ['He shouted loudly', 'He asked politely with "Excuse me"', 'He ran inside'], ans: 1, exp: 'Barnaby said "Excuse me, could you peek near the top branch?"' }
+        ]
+      },
+      {
+        id: 'll_kid_2', pack: 'kids_stories',
+        title: 'Timmy’s Talking Magic Backpack',
+        speakerNote: '🎒 School Adventure • Fun morning routine story',
+        lines: [
+          'Timmy packed his blue school bag, but forgot where he placed his pencil box.',
+          'To his surprise, his backpack whispered, “Check beside the lunchbox, Timmy!”',
+          '“Thank you, Magic Bag! Have I packed my water bottle too?” Timmy laughed.',
+          'Together they skipped onto the yellow school bus right on time with big smiles!'
+        ],
+        cloze: {
+          before: 'The pencil box was hiding beside the',
+          blank: 'lunchbox',
+          after: 'inside his bag.',
+          options: ['lunchbox', 'skateboard', 'blanket'],
+          explain: 'His backpack whispered to check beside the lunchbox!'
+        },
+        quiz: [
+          { q: 'What color was Timmy’s school bus?', opts: ['Yellow', 'Purple', 'Green'], ans: 0, exp: 'They skipped onto the yellow school bus right on time!' },
+          { q: 'What item did Timmy ask about next?', opts: ['Football', 'Water bottle', 'Umbrella'], ans: 1, exp: 'Timmy asked, "Have I packed my water bottle too?"' }
+        ]
+      },
+      {
+        id: 'll_kid_3', pack: 'kids_stories',
+        title: 'Detective Mia & the Cookie Crumb',
+        speakerNote: '🍪 Mystery Story • Follow the funny clues',
+        lines: [
+          'Four chocolate cookies disappeared from Mom’s kitchen plate before snack time!',
+          'Detective Mia grabbed her magnifying glass and followed tiny crumbs to the sofa.',
+          'Under a blue cushion sat Muffin the puppy wearing a big chocolate smile.',
+          'Mia giggled and said, “No sneaky snacks, Muffin—let us ask Mom nicely next time!”'
+        ],
+        cloze: {
+          before: 'Detective Mia followed tiny cookie crumbs to the',
+          blank: 'sofa',
+          after: 'cushion.',
+          options: ['sofa', 'garden', 'roof'],
+          explain: 'The trail of cookie crumbs led straight to Muffin under the sofa cushion!'
+        },
+        quiz: [
+          { q: 'Who ate the cookies?', opts: ['A squirrel', 'Muffin the puppy', 'Uncle Leo'], ans: 1, exp: 'Muffin the puppy sat behind the blue sofa cushion!' },
+          { q: 'How many cookies were on the plate?', opts: ['Four', 'Ten', 'Two'], ans: 0, exp: 'Four chocolate cookies went missing before snack time.' }
+        ]
+      },
+      {
+        id: 'll_kid_4', pack: 'kids_stories',
+        title: 'Pip the Penguin’s Rocket Picnic',
+        speakerNote: '🚀 Space Fun • Big imagination story',
+        lines: [
+          'Pip the little penguin painted a cardboard box into a silver space rocket.',
+          'He invited Owl and Bunny inside: “Count down with me—three, two, one, zoom!”',
+          'They pretended to land on Cheese Moon and unpacked sweet mango sandwiches.',
+          '“Best picnic in the galaxy!” cheered Owl as everyone clapped their wings and paws!'
+        ],
+        cloze: {
+          before: 'Pip turned a cardboard box into a space',
+          blank: 'rocket',
+          after: 'ship.',
+          options: ['rocket', 'bicycle', 'bathtub'],
+          explain: 'They pretended to fly to the moon in their cardboard rocket!'
+        },
+        quiz: [
+          { q: 'What snacks did they unpack on the moon?', opts: ['Spicy noodles', 'Mango sandwiches', 'Ice cubes'], ans: 1, exp: 'They unpacked sweet mango sandwiches for their space picnic!' },
+          { q: 'Who joined Pip inside the rocket?', opts: ['Owl and Bunny', 'A dragon', 'A whale'], ans: 0, exp: 'Owl and Bunny counted down 3-2-1 with Pip!' }
+        ]
+      }
     ]
   };
 
@@ -2003,6 +2093,34 @@
         { text: 'Excuse me, could you check line 4? It looks like that item scanned twice.', best: true, reply: 'Cashier: "Oh, thank you for pointing that out politely—fixed in 10 seconds!"' },
         { text: 'Pay silently and complain angrily when reaching home.', best: false, reply: 'Result: Checking politely at the counter fixes billing mistakes smoothly every time!' }
       ]
+    },
+    ll_kid_1: {
+      prompt: 'Barnaby Bear spots his red balloon stuck high on a branch. What does he say to Sammy Squirrel?',
+      opts: [
+        { text: 'Excuse me, Sammy! Could you please help catch my balloon?', best: true, reply: 'Sammy: "Of course, Barnaby! Here it is—let us play together!"' },
+        { text: 'Give me my balloon right now!', best: false, reply: 'Sammy: "Asking kindly makes friends jump to help much faster!"' }
+      ]
+    },
+    ll_kid_2: {
+      prompt: 'Timmy’s magic backpack reminded him where his pencil box was! How does Timmy reply?',
+      opts: [
+        { text: 'Thank you so much, Backpack! Now I am ready for school!', best: true, reply: 'Backpack: "You are welcome, superstar! Have an awesome day in class!"' },
+        { text: 'Be quiet, bags cannot talk.', best: false, reply: 'Backpack: "Even magic helpers love hearing a cheerful Thank You!"' }
+      ]
+    },
+    ll_kid_3: {
+      prompt: 'Mia finds Muffin the puppy hiding behind the sofa with cookie crumbs. What should she say?',
+      opts: [
+        { text: 'Oh Muffin! Let us ask Mom politely next time before taking treats.', best: true, reply: 'Muffin: "Woof woof! Good manners get yummy puppy biscuits!"' },
+        { text: 'Run away and hide the crumbs!', best: false, reply: 'Mom: "Honesty and asking politely always win sweet rewards!"' }
+      ]
+    },
+    ll_kid_4: {
+      prompt: 'Pip’s cardboard rocket lands safely on Cheese Moon! Pick a fun cheer:',
+      opts: [
+        { text: 'Hooray! Would everyone like a mango sandwich picnic?', best: true, reply: 'Friends: "Yes please! Three cheers for Captain Pip!"' },
+        { text: 'I am eating all sandwiches myself!', best: false, reply: 'Owl: "Sharing picnics on the moon makes adventures twice as fun!"' }
+      ]
     }
   };
 
@@ -2054,6 +2172,69 @@
     { id: 'slip_10', wrong: 'Wait two minutes, I am coming only!', why: 'Ending sentences with extra "only" ("there only", "doing only") is a classic Hindi "hi" translation.', fix: 'Just two minutes, I am right on my way!' }
   ];
 
+  const ZIPPY_CLOSET_ITEMS = [
+    { id: 'shades', slot: 'glasses', val: 'sunglasses', name: 'Cool Shades', icon: '😎', cost: 0 },
+    { id: 'star_shades', slot: 'glasses', val: 'star_shades', name: 'Star Glasses', icon: '🌟', cost: 15 },
+    { id: 'wizard', slot: 'hat', val: 'wizard', name: 'Wizard Hat', icon: '🧙', cost: 0 },
+    { id: 'crown', slot: 'hat', val: 'crown', name: 'Royal Crown', icon: '👑', cost: 25 },
+    { id: 'space', slot: 'hat', val: 'space', name: 'Space Helmet', icon: '🚀', cost: 35 },
+    { id: 'party', slot: 'hat', val: 'party', name: 'Party Hat', icon: '🥳', cost: 10 },
+    { id: 'superhero', slot: 'cape', val: 'superhero', name: 'Hero Cape', icon: '🦸', cost: 20 },
+    { id: 'royal', slot: 'cape', val: 'royal', name: 'Royal Cape', icon: '💜', cost: 30 }
+  ];
+
+  const KIDS_STICKER_BUDDIES = [
+    { id: 'stk_owl', icon: '🦉', name: 'Space Owl' },
+    { id: 'stk_frog', icon: '🐸', name: 'Ninja Frog' },
+    { id: 'stk_dino', icon: '🦖', name: 'Dino Rex' },
+    { id: 'stk_cat', icon: '🐱', name: 'Taco Cat' },
+    { id: 'stk_dog', icon: '🐶', name: 'Rocket Pup' },
+    { id: 'stk_uni', icon: '🦄', name: 'Star Unicorn' },
+    { id: 'stk_bunny', icon: '🐰', name: 'Cloud Bunny' },
+    { id: 'stk_panda', icon: '🐼', name: 'Bam Panda' },
+    { id: 'stk_bear', icon: '🐻', name: 'Honey Bear' },
+    { id: 'stk_koala', icon: '🐨', name: 'Chill Koala' },
+    { id: 'stk_parrot', icon: '🦜', name: 'Word Parrot' },
+    { id: 'stk_penguin', icon: '🐧', name: 'Captain Pip' }
+  ];
+
+  const KIDS_BUBBLE_WORDS = [
+    { word: 'Bicycle', icon: '🚲', color: 'purple' },
+    { word: 'Apple', icon: '🍎', color: 'coral' },
+    { word: 'Puppy', icon: '🐶', color: 'gold' },
+    { word: 'Train', icon: '🚂', color: 'sky' },
+    { word: 'Balloon', icon: '🎈', color: 'purple' },
+    { word: 'Star', icon: '⭐', color: 'gold' },
+    { word: 'Rocket', icon: '🚀', color: 'mint' },
+    { word: 'Rainbow', icon: '🌈', color: 'sky' },
+    { word: 'Cookie', icon: '🍪', color: 'gold' },
+    { word: 'Banana', icon: '🍌', color: 'gold' },
+    { word: 'Turtle', icon: '🐢', color: 'mint' },
+    { word: 'Books', icon: '📚', color: 'purple' },
+    { word: 'Football', icon: '⚽', color: 'mint' },
+    { word: 'Castle', icon: '🏰', color: 'purple' },
+    { word: 'butterfly', icon: '🦋', color: 'sky' },
+    { word: 'Ice Cream', icon: '🍦', color: 'coral' },
+    { word: 'Elephant', icon: '🐘', color: 'sky' },
+    { word: 'Guitar', icon: '🎸', color: 'coral' }
+  ];
+
+  const KIDS_PICTURE_WORDS = [
+    { id: 'kpw_1', icon: '🐶', word: 'PLAYFUL', def: 'Full of energy and fun to play with!', ex: 'The playful puppy chased the red ball!', blankBefore: 'The puppy wants its', blankWord: 'bone', blankAfter: '.', opts: [{ icon: '🦴', w: 'bone' }, { icon: '☁️', w: 'cloud' }, { icon: '👟', w: 'shoe' }] },
+    { id: 'kpw_2', icon: '🦋', word: 'GENTLE', def: 'Soft, kind, and careful with others.', ex: 'Be gentle when holding the little butterfly!', blankBefore: 'A tiny butterfly landed on a', blankWord: 'flower', blankAfter: '.', opts: [{ icon: '🌸', w: 'flower' }, { icon: '🚂', w: 'train' }, { icon: '🔨', w: 'hammer' }] },
+    { id: 'kpw_3', icon: '🚀', word: 'CURIOUS', def: 'Excited to learn and explore new things!', ex: 'Curious Mia asked how rockets fly to space!', blankBefore: 'Astronauts fly into space in a', blankWord: 'rocket', blankAfter: '.', opts: [{ icon: '🚀', w: 'rocket' }, { icon: '🍕', w: 'pizza' }, { icon: '🛋️', w: 'sofa' }] },
+    { id: 'kpw_4', icon: '🌈', word: 'BRIGHT', def: 'Shining with happy, vivid colors!', ex: 'Look at that bright rainbow after the rain!', blankBefore: 'After rain, we saw a colorful', blankWord: 'rainbow', blankAfter: '.', opts: [{ icon: '🌈', w: 'rainbow' }, { icon: '🧦', w: 'sock' }, { icon: '🔑', w: 'key' }] },
+    { id: 'kpw_5', icon: '🍦', word: 'DELICIOUS', def: 'Super tasty and yummy to eat!', ex: 'This cold mango ice cream tastes delicious!', blankBefore: 'On sunny days I love cold', blankWord: 'ice cream', blankAfter: '.', opts: [{ icon: '🍦', w: 'ice cream' }, { icon: '🧱', w: 'brick' }, { icon: '📎', w: 'clip' }] },
+    { id: 'kpw_6', icon: '🤝', word: 'POLITE', def: 'Using magic words like Please and Thank You!', ex: 'Saying thank you makes you a polite friend!', blankBefore: 'Always say thank you with a big', blankWord: 'smile', blankAfter: '.', opts: [{ icon: '😊', w: 'smile' }, { icon: '🌩️', w: 'storm' }, { icon: '🪨', w: 'rock' }] }
+  ];
+
+  const KIDS_ADVENTURE_CHATS = [
+    { id: 'kchat_1', icon: '🍦', title: 'Ice Cream Shop Adventure', them: 'Shopkeeper: "Hi buddy! Would you like mango or chocolate scoop?"', you: 'Yes please, one chocolate scoop in a cone!' },
+    { id: 'kchat_2', icon: '🐶', title: 'Meeting a Cute Puppy', them: 'Friend: "Look at my tiny puppy! Would you like to pet him?"', you: 'He is adorable! May I gently pat his head?' },
+    { id: 'kchat_3', icon: '🏫', title: 'Classroom Show & Tell', them: 'Teacher: "What favorite toy did you bring today, champ?"', you: 'I brought my blue toy dinosaur because he loves roaring!' },
+    { id: 'kchat_4', icon: '🧸', title: 'Sharing Toys at the Park', them: 'Classmate: "That frisbee looks awesome! Can I play too?"', you: 'Sure! Let us stand across and catch together!' }
+  ];
+
   window.SpeakQuestContentData = {
     DAILY_VOCAB_STREAM,
     getTodayVocabIndex,
@@ -2066,6 +2247,11 @@
     LISTEN_BRANCH_ENDINGS,
     SURVIVAL_BOSS_MISSIONS,
     DESI_ENGLISH_SLIPS,
+    ZIPPY_CLOSET_ITEMS,
+    KIDS_STICKER_BUDDIES,
+    KIDS_BUBBLE_WORDS,
+    KIDS_PICTURE_WORDS,
+    KIDS_ADVENTURE_CHATS,
     buildTrackModules
   };
 })();
