@@ -2742,10 +2742,7 @@
             setJSON('sq_listen_golden_done', listenGoldenUnlocked);
             setListenZippyMood('excited');
             if (window.sounds?.playTrophyCheer) window.sounds.playTrophyCheer();
-            if (typeof window.renderZippyTo === 'function') {
-          window.renderZippyTo('rewardZippyMount', 'excited', 64);
-        }
-        if (typeof triggerConfetti === 'function') triggerConfetti();
+            if (typeof triggerConfetti === 'function') triggerConfetti();
             if (typeof window.awardLearningXP === 'function') {
               window.awardLearningXP(15, '🥇 Golden Ear! Passed No-Peek Challenge (+15 Bonus XP)!');
             }
@@ -2755,7 +2752,7 @@
             goldenEl.classList.toggle('unlocked', isGoldNow);
             goldenEl.textContent = isGoldNow
               ? '🥇 Golden Ear Unlocked!'
-              : (listenPeekedCurrentClip ? '👀 Peeked • Listen Blind Next Clip for 🥇' : '🎯 No-Peek Challenge: Pass Blind for 🥇');
+              : (listenPeekedCurrentClip ? 'Peeked • Listen Blind Next Clip' : 'No-Peek Challenge • Pass Blind for Gold');
           }
         }
 
@@ -2796,24 +2793,24 @@
           if (noteEl) noteEl.textContent = clip.speakerNote;
           if (bannerEl) {
             bannerEl.textContent = listenBlindMode
-              ? '🙈 Blind Ear Mode: Tap ▶ Play and listen before peeking!'
-              : '👀 Script Visible: Tap any line or 🔁 Loop 3× to shadow clearly!';
+              ? 'Blind Ear Mode: Tap Play and listen before peeking'
+              : 'Script Visible: Tap any line or Loop 3× to shadow';
           }
           if (doneBtn) {
             doneBtn.classList.toggle('completed', isClipDone);
-            doneBtn.textContent = isClipDone ? '✓ Heard!' : '✓ Done';
+            doneBtn.textContent = isClipDone ? '✓ Heard' : '✓ Done';
           }
           if (blindBtn) {
             blindBtn.classList.toggle('active', listenBlindMode);
-            blindBtn.textContent = listenBlindMode ? '🙈 Script Hidden (Tap to Reveal)' : '👀 Script Shown (Hide Text)';
+            blindBtn.textContent = listenBlindMode ? 'Script Hidden' : 'Script Shown';
           }
           if (shadowBtn) {
             shadowBtn.classList.toggle('active', listenShadowMode);
-            shadowBtn.textContent = listenShadowMode ? '🎤 Pause-to-Shadow: ON' : '🎤 Pause-to-Shadow: OFF';
+            shadowBtn.textContent = listenShadowMode ? 'Shadow Pause: ON' : 'Shadow Pause: OFF';
           }
           if (lineProgEl) lineProgEl.textContent = `0 / ${clip.lines.length} Lines`;
 
-          // Render Audio Lines
+          // Render Audio Lines (Flagship Monospace Index 01, 02...)
           const linesBox = document.getElementById('listenLinesContainer');
           const drawLines = (activeIdx = -1) => {
             if (!linesBox) return;
@@ -2821,15 +2818,19 @@
               const hidden = listenBlindMode && !listenRevealedLines[idx];
               const isAct = idx === activeIdx;
               const isLoop = idx === listenLoopLineIdx;
+              const numLabel = String(idx + 1).padStart(2, '0');
               return `
-                <div class="sq-listen-line-row ${isAct ? 'active' : ''}" data-ll-idx="${idx}">
-                  <div class="sq-listen-line-text ${hidden ? 'blind' : ''}" data-ll-reveal="${idx}">
-                    ${hidden ? `🎧 Line ${idx + 1} hidden — tap here to peek after listening` : `${idx + 1}. ${txt}`}
-                  </div>
-                  <div class="sq-listen-line-actions">
-                    <button type="button" class="sq-lact-btn" data-ll-play="${idx}">▶ Play</button>
-                    <button type="button" class="sq-lact-btn" data-ll-slow="${idx}">🐢 0.75x</button>
-                    <button type="button" class="sq-lact-btn ${isLoop ? 'looping' : ''}" data-ll-loop="${idx}">🔁 Loop 3×</button>
+                <div class="sq-listen-line-row sq-lr-clean ${isAct ? 'active' : ''}" data-ll-idx="${idx}">
+                  <span class="sq-lr-num">${numLabel}</span>
+                  <div class="sq-lr-body">
+                    <div class="sq-listen-line-text ${hidden ? 'blind' : ''}" data-ll-reveal="${idx}">
+                      ${hidden ? 'Tap to reveal line after listening' : txt}
+                    </div>
+                    <div class="sq-listen-line-actions">
+                      <button type="button" class="sq-lact-btn" data-ll-play="${idx}">▶ Play</button>
+                      <button type="button" class="sq-lact-btn" data-ll-slow="${idx}">0.75×</button>
+                      <button type="button" class="sq-lact-btn ${isLoop ? 'looping' : ''}" data-ll-loop="${idx}">Loop 3×</button>
+                    </div>
                   </div>
                 </div>
               `;
@@ -2958,11 +2959,11 @@
               }
               if (sounds?.playPop) sounds.playPop();
               blindBtn.classList.toggle('active', listenBlindMode);
-              blindBtn.textContent = listenBlindMode ? '🙈 Script Hidden (Tap to Reveal)' : '👀 Script Shown (Hide Text)';
+              blindBtn.textContent = listenBlindMode ? 'Script Hidden' : 'Script Shown';
               if (bannerEl) {
                 bannerEl.textContent = listenBlindMode
-                  ? '🙈 Blind Ear Mode: Listen first before revealing!'
-                  : '👀 Script Visible: Tap ▶ Play or 🔁 Loop 3× on any line!';
+                  ? 'Blind Ear Mode: Listen first before revealing'
+                  : 'Script Visible: Tap Play or Loop 3× on any line';
               }
               drawLines(-1);
             };
@@ -2973,7 +2974,7 @@
               listenShadowMode = !listenShadowMode;
               if (sounds?.playPop) sounds.playPop();
               shadowBtn.classList.toggle('active', listenShadowMode);
-              shadowBtn.textContent = listenShadowMode ? '🎤 Pause-to-Shadow: ON' : '🎤 Pause-to-Shadow: OFF';
+              shadowBtn.textContent = listenShadowMode ? 'Shadow Pause: ON' : 'Shadow Pause: OFF';
               if (typeof showToast === 'function') {
                 showToast(listenShadowMode ? '🎤 Shadow Mode ON: 3s pause after every line to repeat aloud!' : 'Pause-to-Shadow turned off', '🎤');
               }
@@ -3170,8 +3171,28 @@
         const lNextBtn = document.getElementById('listenNextClipBtn');
         if (lNextBtn) lNextBtn.onclick = () => { listenClipIdx++; if (sounds?.playPop) sounds.playPop(); renderListenLearnScreen(); };
 
+        // Bind Apple-style 3-Tab Segmented Switcher for Listen & Learn
+        function switchListenTab(tabKey) {
+          document.querySelectorAll('#listenSegTabs .sq-seg-tab').forEach(b => {
+            b.classList.toggle('active', b.dataset.ltab === tabKey);
+          });
+          const pScript = document.getElementById('listenTabScriptPanel');
+          const pCheck = document.getElementById('listenTabCheckPanel');
+          const pRespond = document.getElementById('listenTabRespondPanel');
+          if (pScript) pScript.style.display = tabKey === 'script' ? 'block' : 'none';
+          if (pCheck) pCheck.style.display = tabKey === 'check' ? 'block' : 'none';
+          if (pRespond) pRespond.style.display = tabKey === 'respond' ? 'block' : 'none';
+        }
+        document.querySelectorAll('#listenSegTabs .sq-seg-tab').forEach(tabBtn => {
+          tabBtn.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            switchListenTab(tabBtn.dataset.ltab || 'script');
+          };
+        });
+
         window.openListenAndShadowMode = function() {
           listenBlindMode = true;
+          switchListenTab('script');
           renderListenLearnScreen();
           switchScreen('listenLearn');
           if (typeof showToast === 'function') {
@@ -4617,6 +4638,19 @@
           if (nailedBtn) nailedBtn.onclick = () => handleSlipReaction('nailed');
           if (prevBtn) prevBtn.onclick = () => { slipIdx--; if (sounds?.playPop) sounds.playPop(); renderSlipCard(); };
           if (nextBtn) nextBtn.onclick = () => { slipIdx++; if (sounds?.playPop) sounds.playPop(); renderSlipCard(); };
+
+          // Apple-style 2-Tab Switcher for Grammar Made Easy
+          document.querySelectorAll('#grammarSegTabs .sq-seg-tab').forEach(tabBtn => {
+            tabBtn.onclick = () => {
+              const gt = tabBtn.dataset.gtab || 'lessons';
+              if (sounds?.playPop) sounds.playPop();
+              document.querySelectorAll('#grammarSegTabs .sq-seg-tab').forEach(b => b.classList.toggle('active', b.dataset.gtab === gt));
+              const pLessons = document.getElementById('grammarTabLessonsPanel');
+              const pSlips = document.getElementById('grammarTabSlipsPanel');
+              if (pLessons) pLessons.style.display = gt === 'lessons' ? 'block' : 'none';
+              if (pSlips) pSlips.style.display = gt === 'slips' ? 'block' : 'none';
+            };
+          });
         })();
 
         // Screen 12: Real-Life Conversations Controls + Infinity Stream
@@ -5052,11 +5086,10 @@
           const boostActiveNow = parseInt(localStorage.getItem('sq_2x_xp_until') || '0', 10) > Date.now();
           if (cratePill) {
             cratePill.textContent = boostActiveNow
-              ? '⚡ 2× XP Boost Active!'
-              : (crateOpenedToday ? '✓ Opened Today' : '🎁 Ready to Open');
+              ? '⚡ 2× XP Active'
+              : (crateOpenedToday ? '✓ Opened Today' : 'Ready');
           }
           if (crateBtn) {
-            crateBtn.textContent = crateOpenedToday ? '✓ Claimed' : '🎁 Open';
             crateBtn.classList.toggle('claimed', crateOpenedToday);
             crateBtn.onclick = () => {
               const curDay = new Date().toISOString().slice(0, 10);
