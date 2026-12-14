@@ -28,6 +28,10 @@
 
   <link rel="stylesheet" href="styles/speakquest.css">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
 </head>
 
 <body>
@@ -74,7 +78,7 @@
 
             <header class="app-header">
       <div id="headerBrandBadge" class="sq-brand-lockup" title="SpeakQuest" onclick="if(typeof switchScreen==='function')switchScreen('learn');">
-        <span class="sq-flagship-mark" aria-hidden="true">S</span>
+        <img class="sq-brand-emblem" src="assets/speakquest/speakquest_logo.png" alt="SpeakQuest">
         <span class="sq-brand-wordmark">Speak<span>Quest</span></span>
       </div>
 
@@ -109,150 +113,155 @@
 
     <main id="learnScreen" class="screen active">
 
-      <!-- 1. FLAGSHIP UNIFIED FOCUS HERO CARD -->
-      <div class="goal-streak-card sq-flagship-hero" id="speakquestGoalCard" title="Today's Focus & Streak">
-        <div class="sq-fh-top-row">
-          <span class="sq-fh-eyebrow">TODAY'S FOCUS</span>
-          <button type="button" class="sq-fh-streak-pill" id="goalStreakPill" title="Open Streak Details" aria-label="Open Streak Details">
-            <span class="sq-fh-streak-dot" aria-hidden="true"></span>
-            <span>Day <span id="homeGoalStreakCount">1</span> Streak</span>
+            <!-- 1. 3D HERO WELCOME BANNER (HD ARTWORK + CRISP VECTOR TYPOGRAPHY) -->
+      <div class="speakquest-hero-banner sq-hero-banner-v2" id="speakquestHeroBanner" title="Welcome to SpeakQuest">
+        <img decoding="async" src="assets/speakquest/hero_banner_exact.png" alt="Welcome to SpeakQuest! Learn, Practice and Speak English Confidently!">
+        <div class="sq-hero-scrim" aria-hidden="true"></div>
+        <div class="sq-hero-copy">
+          <span class="sq-hero-badge">✨ DAILY SPOKEN ENGLISH</span>
+          <h2>Welcome to<br><span>SpeakQuest!</span> 👋</h2>
+          <p>Learn, Practice &amp; Speak English Confidently!</p>
+        </div>
+      </div>
+
+      <!-- 2. YOUR LEARNING GOAL & DAY STREAK WIDGET (LIVE DYNAMIC CARD + 1-TAP NEXT STEP) -->
+      <div class="goal-streak-card sq-live-goal-card" id="speakquestGoalCard" title="Your Learning Goal & Day Streak">
+        <div class="sq-goal-card-top">
+          <div class="sq-goal-card-left">
+            <div class="sq-goal-icon-badge sq-xp-ring-wrap" aria-hidden="true">
+              <svg class="sq-xp-ring-svg" viewBox="0 0 48 48">
+                <defs>
+                  <linearGradient id="sqXpRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#7C3AED"/>
+                    <stop offset="100%" stop-color="#F59E0B"/>
+                  </linearGradient>
+                </defs>
+                <circle class="sq-xp-ring-bg" cx="24" cy="24" r="20"/>
+                <circle class="sq-xp-ring-arc" id="homeGoalXpRingArc" cx="24" cy="24" r="20" stroke="url(#sqXpRingGrad)" stroke-dasharray="125.66" stroke-dashoffset="110"/>
+              </svg>
+              <span class="sq-xp-ring-center">🎯</span>
+            </div>
+            <div class="sq-goal-info-col">
+              <div class="sq-goal-eyebrow">Your Learning Goal</div>
+              <div class="sq-goal-title" id="homeGoalTitleText">Speak English confidently</div>
+              <div class="sq-goal-progress-row">
+                <div class="sq-goal-progress-track">
+                  <div class="sq-goal-progress-fill" id="homeGoalProgressFill" style="width: 8%;"></div>
+                </div>
+                <span class="sq-goal-meta" id="homeGoalMetaText">Day 1 • 0 XP</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="sq-streak-live-pill" id="goalStreakPill" title="Open Streak Sanctuary" aria-label="Open Streak Details">
+            <span class="sq-streak-top">🔥 <span id="homeGoalStreakCount">1</span></span>
+            <span class="sq-streak-sub">Day Streak</span>
           </button>
         </div>
-        <h2 class="sq-fh-title" id="homeGoalTitleText">Speak English confidently</h2>
-        <div class="sq-fh-prog-wrap">
-          <div class="sq-fh-prog-track">
-            <div class="sq-fh-prog-fill" id="homeGoalProgressFill" style="width: 8%;"></div>
-          </div>
-          <span class="sq-fh-meta" id="homeGoalMetaText">Day 1 • 0 XP</span>
-        </div>
-        <button type="button" class="sq-next-step-btn sq-fh-cta" id="homeNextStepBtn" title="Resume Your Recommended Next Step">
+        <button type="button" class="sq-next-step-btn" id="homeNextStepBtn" title="Resume Your Recommended Next Step">
           <span id="homeNextStepText">▶ Continue Today's Plan</span>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
+          <span aria-hidden="true">➔</span>
         </button>
       </div>
 
-      <!-- 2. COMPACT 2-PILL UTILITY STRIP (DAILY REWARD & FLUENCY GOAL) -->
-      <div class="sq-home-utility-strip">
-        <div class="sq-utility-pill-card" id="homeMysteryCrateCard">
-          <button type="button" class="sq-utility-pill-btn" id="mysteryCrateOpenBtn">
-            <span class="sq-u-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-            </span>
-            <span class="sq-u-copy">
-              <span class="sq-u-title">Daily Reward</span>
-              <span class="sq-u-sub" id="mysteryCrateStatusPill">Ready</span>
-            </span>
-          </button>
-          <span id="mysteryCrateZippy" class="sq-u-hidden-hook" aria-hidden="true"></span>
-          <span id="mysteryCrateSubText" class="sq-u-hidden-hook" aria-hidden="true">Crack open today's reward: Gems, Streak Freeze, or 2× XP</span>
-        </div>
-
-        <div class="sq-utility-pill-card" id="fluencyChallengeBanner">
-          <button type="button" class="sq-utility-pill-btn" id="challengeJoinBtn">
-            <span class="sq-u-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-            </span>
-            <span class="sq-u-copy">
-              <span class="sq-u-title">Fluency Goal</span>
-              <span class="sq-u-sub" id="homeChallengeStatusPill">0/4 Tasks</span>
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 3. PRACTICE STUDIO SECTION HEADER -->
-      <div class="learning-section-header sq-studio-head">
-        <h2 class="learning-section-title">Practice Studio</h2>
+      <!-- 3. START LEARNING SECTION HEADER -->
+      <div class="learning-section-header">
+        <h2 class="learning-section-title">Start Learning</h2>
         <button class="learning-view-all-btn" id="learningViewAllBtn" title="View Full Curriculum Map">
-          <span>All courses</span>
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <span>View All</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>
         </button>
       </div>
 
-      <!-- 4. MINIMALIST 2x3 STUDIO GRID -->
-      <div class="learning-grid-3x2 sq-studio-grid" id="learningGridCards">
-        <div class="learning-card-3d sq-studio-card" id="cardDailyLessons" title="Daily Lessons">
-          <span class="sq-studio-squircle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          </span>
-          <div class="sq-studio-meta">
-            <div class="sq-studio-title">Daily Lessons</div>
-            <div class="sq-studio-sub">Guided path</div>
-          </div>
+      <!-- 4. 6-CARD 3D INTERACTIVE LEARNING GRID (HD 3D ICONS + CRISP LABELS) -->
+      <div class="learning-grid-3x2" id="learningGridCards">
+        <!-- Card 1: Daily Lessons -->
+        <div class="learning-card-3d sq-card-v2" id="cardDailyLessons" title="Daily Lessons">
+          <img decoding="async" src="assets/speakquest/card1_daily_lessons.png" alt="Daily Lessons">
+          <span class="sq-card-live-pill purple" id="cardPillDaily">40 Lvls</span>
           <span class="sq-card-check-badge" aria-hidden="true">✓</span>
+          <div class="sq-card-title-chip">Daily Lessons</div>
         </div>
 
-        <div class="learning-card-3d sq-studio-card" id="cardListenLearn" title="Listen & Learn">
-          <span class="sq-studio-squircle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-          </span>
-          <div class="sq-studio-meta">
-            <div class="sq-studio-title">Listen &amp; Learn</div>
-            <div class="sq-studio-sub">Audio &amp; shadow</div>
-          </div>
+        <!-- Card 2: Listen & Learn -->
+        <div class="learning-card-3d sq-card-v2" id="cardListenLearn" title="Listen & Learn">
+          <img decoding="async" src="assets/speakquest/card2_listen_learn.png" alt="Listen & Learn">
+          <span class="sq-card-live-pill purple" id="cardPillListen">0/16 🎧</span>
+          <div class="sq-card-title-chip">Listen &amp; Learn</div>
         </div>
 
-        <div class="learning-card-3d sq-studio-card" id="cardPracticeSpeaking" title="Practice Speaking">
-          <span class="sq-studio-squircle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </span>
-          <div class="sq-studio-meta">
-            <div class="sq-studio-title">Speaking Lab</div>
-            <div class="sq-studio-sub">Voice AI coach</div>
-          </div>
+        <!-- Card 3: Practice Speaking -->
+        <div class="learning-card-3d sq-card-v2" id="cardPracticeSpeaking" title="Practice Speaking">
+          <img decoding="async" src="assets/speakquest/card3_practice_speaking.png" alt="Practice Speaking">
+          <span class="sq-card-live-pill mint" id="cardPillSpeak">16+ 🎤</span>
+          <div class="sq-card-title-chip">Practice Speaking</div>
         </div>
 
-        <div class="learning-card-3d sq-studio-card" id="cardBuildVocab" title="Build Vocabulary">
-          <span class="sq-studio-squircle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </span>
-          <div class="sq-studio-meta">
-            <div class="sq-studio-title">Vocabulary</div>
-            <div class="sq-studio-sub">Daily word</div>
-          </div>
+        <!-- Card 4: Build Vocabulary -->
+        <div class="learning-card-3d sq-card-v2" id="cardBuildVocab" title="Build Vocabulary">
+          <img decoding="async" src="assets/speakquest/card4_build_vocab.png" alt="Build Vocabulary">
+          <span class="sq-card-live-pill gold" id="cardPillVocab">Today 📅</span>
+          <div class="sq-card-title-chip">Build Vocabulary</div>
         </div>
 
-        <div class="learning-card-3d sq-studio-card" id="cardGrammarEasy" title="Grammar Made Easy">
-          <span class="sq-studio-squircle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </span>
-          <div class="sq-studio-meta">
-            <div class="sq-studio-title">Grammar</div>
-            <div class="sq-studio-sub">Natural fixes</div>
-          </div>
+        <!-- Card 5: Grammar Made Easy -->
+        <div class="learning-card-3d sq-card-v2" id="cardGrammarEasy" title="Grammar Made Easy">
+          <img decoding="async" src="assets/speakquest/card5_grammar_easy.png" alt="Grammar Made Easy">
+          <span class="sq-card-live-pill purple" id="cardPillGrammar">10 Slips 😂</span>
+          <div class="sq-card-title-chip">Grammar Made Easy</div>
         </div>
 
-        <div class="learning-card-3d sq-studio-card" id="cardRealConversations" title="Real-Life Conversations">
-          <span class="sq-studio-squircle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </span>
-          <div class="sq-studio-meta">
-            <div class="sq-studio-title">Scenarios</div>
-            <div class="sq-studio-sub">72+ real talks</div>
-          </div>
+        <!-- Card 6: Real-Life Conversations -->
+        <div class="learning-card-3d sq-card-v2" id="cardRealConversations" title="Real-Life Conversations">
+          <img decoding="async" src="assets/speakquest/card6_real_conversations.png" alt="Real-Life Conversations">
+          <span class="sq-card-live-pill mint" id="cardPillConv">72+ ♾️</span>
+          <div class="sq-card-title-chip">Real-Life Conversations</div>
         </div>
       </div>
 
-      <!-- 5. MINIMALIST GAMES & 60s SURVIVAL ROW -->
-      <div class="games-banner-card sq-games-row-card" id="gamesArenaBanner" title="Games & 60s Survival Arena">
-        <div class="sq-games-row-left">
-          <span class="sq-studio-squircle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>
-          </span>
-          <div>
-            <h3 class="sq-games-row-title">Games &amp; 60s Survival</h3>
-            <p class="sq-games-row-sub">Word Blitz, Grammar Rush &amp; Timed Missions</p>
+      <!-- 4.5. FUN LEARNING GAMES ARENA BANNER (XP & MINI-GAMES) -->
+      <div class="games-banner-card" id="gamesArenaBanner" title="Play & Earn XP - Fun Learning Games Arena">
+        <div class="games-banner-glow"></div>
+        <div class="games-banner-inner">
+          <div class="games-banner-icon-badge">🎮</div>
+          <div class="games-banner-info">
+            <div class="games-banner-pill">⚡ XP BOOST • 4 GAMES</div>
+            <h3 class="games-banner-title">Fun Learning Games</h3>
+            <p class="games-banner-desc">Word Blitz, Scramble & Rush</p>
+          </div>
+          <button class="games-banner-btn" id="gamesBannerPlayBtn">
+            <span>Play</span>
+            <span>➔</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. ENGLISH FLUENCY CHALLENGE BANNER (CRISP HD TROPHY + CLEAN LAYOUT) -->
+      <div class="fluency-challenge-banner sq-challenge-v2" id="fluencyChallengeBanner" title="English Fluency Challenge">
+        <div class="sq-challenge-v2-left">
+          <img decoding="async" class="sq-challenge-v2-trophy" src="assets/speakquest/trophy_challenge_clean.png" alt="English Fluency Challenge Trophy">
+          <div class="sq-challenge-v2-text">
+            <span class="sq-challenge-live-pill sq-challenge-pill-inline" id="homeChallengeStatusPill">0/4 Tasks</span>
+            <h3>English Fluency Challenge</h3>
+            <p>Complete daily tasks &amp; earn XP rewards!</p>
           </div>
         </div>
-        <button type="button" class="sq-games-row-btn" id="gamesBannerPlayBtn" aria-label="Open Games Arena">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
+        <button type="button" class="sq-challenge-v2-cta" id="challengeJoinBtn">Join Now ➔</button>
+      </div>
+
+      <!-- 6. DAILY MYSTERY CRATE & 2X XP BOOST -->
+      <div class="sq-mystery-crate-card" id="homeMysteryCrateCard">
+        <div class="sq-mystery-left">
+          <div class="sq-mystery-zippy-wrap" id="mysteryCrateZippy" aria-hidden="true"></div>
+          <div>
+            <span class="sq-mystery-pill" id="mysteryCrateStatusPill">🎁 Ready to Open</span>
+            <h3 class="sq-mystery-title">Daily Mystery Crate</h3>
+            <p class="sq-mystery-sub" id="mysteryCrateSubText">Crack open today's reward: Gems, Streak Freeze, or ⚡ 2× XP!</p>
+          </div>
+        </div>
+        <button type="button" class="sq-mystery-open-btn" id="mysteryCrateOpenBtn">🎁 Open</button>
       </div>
 
       
@@ -608,110 +617,98 @@
          SCREEN 8B: LISTEN & LEARN EAR & SHADOWING STUDIO
          ========================================================================== -->
     <section id="listenLearnScreen" class="screen">
-      <!-- Minimal Header -->
+      <!-- Top Header -->
       <div class="engine-header-bar">
         <button class="icon-back-btn" id="listenLearnBackBtn" title="Back to Home">‹</button>
         <h2 class="engine-header-title">Listen &amp; Learn</h2>
-        <button type="button" class="sq-master-toggle-btn sq-flagship-done-btn" id="listenDoneToggleBtn">✓ Done</button>
+        <button type="button" class="sq-master-toggle-btn" id="listenDoneToggleBtn" style="padding: 5px 10px; font-size: 0.72rem;">✓ Done</button>
       </div>
 
-      <!-- Clean Audio Pack Pills -->
+      <!-- Real-World Audio Clip Packs -->
       <div class="sq-listen-pack-bar" id="listenPackPills">
-        <button type="button" class="sq-listen-pack-pill active" data-lpack="announcements">Stations</button>
-        <button type="button" class="sq-listen-pack-pill" data-lpack="calls">Phone Calls</button>
-        <button type="button" class="sq-listen-pack-pill" data-lpack="ivr_work">Bank &amp; Work</button>
-        <button type="button" class="sq-listen-pack-pill" data-lpack="stories">Stories</button>
+        <button type="button" class="sq-listen-pack-pill active" data-lpack="announcements">🚉 Stations</button>
+        <button type="button" class="sq-listen-pack-pill" data-lpack="calls">📞 Phone Calls</button>
+        <button type="button" class="sq-listen-pack-pill" data-lpack="ivr_work">🏦 Bank &amp; Work</button>
+        <button type="button" class="sq-listen-pack-pill" data-lpack="stories">📖 Stories</button>
       </div>
 
-      <!-- Compact Clip Stepper Row -->
+      <!-- Clip Stepper Row -->
       <div class="sq-listen-clip-nav">
         <button type="button" class="sq-inf-nav-btn" id="listenPrevClipBtn">‹ Prev</button>
         <span class="sq-inf-badge" id="listenClipCounter">Clip 1 / 4 • 0/16 Heard</span>
-        <button type="button" class="sq-inf-nav-btn primary" id="listenNextClipBtn">Next ›</button>
+        <button type="button" class="sq-inf-nav-btn primary" id="listenNextClipBtn">Next Clip ›</button>
       </div>
 
-      <!-- Flagship Waveform Audio Player Card -->
+      <!-- Hero Audio Player & Shadow Studio -->
       <div class="sq-listen-hero-card">
         <div class="sq-listen-top-badge-row">
           <div class="sq-listen-zippy-badge" id="listenZippyStage" aria-hidden="true"></div>
-          <span class="sq-golden-ear-pill" id="listenGoldenBadge">No-Peek Challenge • Pass Blind for Gold</span>
+          <span class="sq-golden-ear-pill" id="listenGoldenBadge">🎯 No-Peek Challenge: Pass Blind for 🥇</span>
         </div>
-        <p class="sq-listen-speaker-note" id="listenClipSpeakerNote">STATION PA • LISTEN FOR TRAIN &amp; PLATFORM</p>
         <h1 class="sq-listen-title" id="listenClipTitle">Railway Platform Change Alert</h1>
+        <p class="sq-listen-speaker-note" id="listenClipSpeakerNote">🚉 Station PA • Listen for train number &amp; platform</p>
 
         <div class="sq-listen-wave-stage" id="listenWaveStage">
           <div class="sq-listen-wave-bars" id="listenWaveViz">
-            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
-          <p class="sq-listen-status-text" id="listenStatusBanner">Blind Ear Mode: Tap Play and listen before peeking</p>
+          <p class="sq-listen-status-text" id="listenStatusBanner">🙈 Blind Ear Mode: Tap ▶ Play and listen before peeking!</p>
         </div>
 
         <div class="sq-listen-controls-top">
           <button type="button" class="sq-video-play-seq-btn" id="listenPlayClipBtn">▶ Play Clip</button>
           <div class="sq-speed-pills" id="listenSpeedPills">
-            <button type="button" class="sq-speed-pill" data-rate="0.75">0.75×</button>
-            <button type="button" class="sq-speed-pill active" data-rate="0.8">0.8×</button>
-            <button type="button" class="sq-speed-pill" data-rate="1.0">1.0×</button>
-            <button type="button" class="sq-speed-pill" data-rate="1.2">1.2×</button>
+            <button type="button" class="sq-speed-pill" data-rate="0.75">0.75x 🐢</button>
+            <button type="button" class="sq-speed-pill active" data-rate="0.8">0.8x</button>
+            <button type="button" class="sq-speed-pill" data-rate="1.0">1.0x</button>
+            <button type="button" class="sq-speed-pill" data-rate="1.2">1.2x 🚀</button>
           </div>
         </div>
 
         <div class="sq-listen-mode-row">
-          <button type="button" class="sq-listen-mode-btn active" id="listenBlindToggleBtn">Script Hidden</button>
-          <button type="button" class="sq-listen-mode-btn" id="listenShadowToggleBtn">Shadow Pause: OFF</button>
+          <button type="button" class="sq-listen-mode-btn active" id="listenBlindToggleBtn">🙈 Script Hidden (Tap to Reveal)</button>
+          <button type="button" class="sq-listen-mode-btn" id="listenShadowToggleBtn">🎤 Pause-to-Shadow: OFF</button>
         </div>
       </div>
 
-      <!-- Apple-style Floating Segmented Tab Control -->
-      <div class="sq-seg-control" id="listenSegTabs" role="tablist">
-        <button type="button" class="sq-seg-tab active" data-ltab="script">1. Script</button>
-        <button type="button" class="sq-seg-tab" data-ltab="check">2. Check</button>
-        <button type="button" class="sq-seg-tab" data-ltab="respond">3. Respond</button>
+      <!-- Line-by-Line Script with Blind Mask, Slow 0.75x & Loop 3x -->
+      <div class="sq-listen-section-card">
+        <div class="sq-ls-head">
+          <span class="takeaways-title" style="margin:0;">Audio Lines (🐢 Slow / 🔁 Loop 3×)</span>
+          <span class="sq-ls-sub" id="listenLineProgressBadge">0 / 4 Lines</span>
+        </div>
+        <div class="sq-listen-lines-list" id="listenLinesContainer"></div>
       </div>
 
-      <!-- TAB 1: Audio Lines Script Panel -->
-      <div id="listenTabScriptPanel">
-        <div class="sq-listen-section-card">
-          <div class="sq-ls-head">
-            <span class="takeaways-title" style="margin:0;">Audio Lines</span>
-            <span class="sq-ls-sub" id="listenLineProgressBadge">0 / 4 Lines</span>
-          </div>
-          <div class="sq-listen-lines-list" id="listenLinesContainer"></div>
+      <!-- Missing Word Cloze Listening Drill -->
+      <div class="sq-listen-section-card" id="listenClozeCard">
+        <div class="sq-ls-head">
+          <span class="takeaways-title" style="margin:0;">🧩 Catch the Missing Word (+10 XP)</span>
+          <button type="button" class="sq-dw-today-btn" id="listenClozePlayBtn">🔊 Hear Line</button>
         </div>
+        <p class="sq-listen-cloze-prompt" id="listenClozePrompt"></p>
+        <div class="sq-vp-q-opts" id="listenClozeOpts"></div>
+        <p class="sq-vp-q-explain" id="listenClozeExplain" style="display:none;"></p>
       </div>
 
-      <!-- TAB 2: Cloze & 2-Q Comprehension Check Panel -->
-      <div id="listenTabCheckPanel" style="display:none;">
-        <div class="sq-listen-section-card" id="listenClozeCard">
-          <div class="sq-ls-head">
-            <span class="takeaways-title" style="margin:0;">Catch the Missing Word (+10 XP)</span>
-            <button type="button" class="sq-dw-today-btn" id="listenClozePlayBtn">Hear Line</button>
-          </div>
-          <p class="sq-listen-cloze-prompt" id="listenClozePrompt"></p>
-          <div class="sq-vp-q-opts" id="listenClozeOpts"></div>
-          <p class="sq-vp-q-explain" id="listenClozeExplain" style="display:none;"></p>
+      <!-- 2-Question Ear Comprehension Check -->
+      <div class="sq-listen-section-card" id="listenQuizCard">
+        <div class="sq-ls-head">
+          <span class="takeaways-title" style="margin:0;">👂 Did You Catch It? (2-Q Check)</span>
+          <span class="sq-vp-quiz-score" id="listenQuizStatus">0/2 Answered</span>
         </div>
-
-        <div class="sq-listen-section-card" id="listenQuizCard">
-          <div class="sq-ls-head">
-            <span class="takeaways-title" style="margin:0;">Did You Catch It? (2-Q Check)</span>
-            <span class="sq-vp-quiz-score" id="listenQuizStatus">0/2 Answered</span>
-          </div>
-          <div id="listenQuizContainer"></div>
-        </div>
+        <div id="listenQuizContainer"></div>
       </div>
 
-      <!-- TAB 3: Interactive Scene Reply Panel -->
-      <div id="listenTabRespondPanel" style="display:none;">
-        <div class="sq-listen-section-card" id="listenBranchCard">
-          <div class="sq-ls-head">
-            <span class="takeaways-title" style="margin:0;">What Would You Say Next? (+10 XP)</span>
-            <span class="sq-vp-quiz-score" id="listenBranchStatus">Pick Reply</span>
-          </div>
-          <p class="sq-listen-branch-q" id="listenBranchPrompt"></p>
-          <div class="sq-listen-branch-opts" id="listenBranchOpts"></div>
-          <p class="sq-vp-q-explain" id="listenBranchReaction" style="display:none;"></p>
+      <!-- Interactive Choose-Your-Ending Scene Reaction -->
+      <div class="sq-listen-section-card" id="listenBranchCard">
+        <div class="sq-ls-head">
+          <span class="takeaways-title" style="margin:0;">🎭 What Would You Say Next? (+10 XP)</span>
+          <span class="sq-vp-quiz-score" id="listenBranchStatus">Pick Reply</span>
         </div>
+        <p class="sq-listen-branch-q" id="listenBranchPrompt"></p>
+        <div class="sq-listen-branch-opts" id="listenBranchOpts"></div>
+        <p class="sq-vp-q-explain" id="listenBranchReaction" style="display:none;"></p>
       </div>
     </section>
 
@@ -908,15 +905,8 @@
         <button class="sq-level-btn" data-level="advanced">👑 Advanced</button>
       </div>
 
-      <!-- Segmented Grammar Mode Tabs -->
-      <div class="sq-seg-control" id="grammarSegTabs" role="tablist">
-        <button type="button" class="sq-seg-tab active" data-gtab="lessons">Lessons</button>
-        <button type="button" class="sq-seg-tab" data-gtab="slips">Common Slips (10)</button>
-      </div>
-
-      <div id="grammarTabLessonsPanel">
-        <!-- Subheader Line & Progress -->
-        <div class="vocab-progress-header" style="margin-bottom: 14px;">
+      <!-- Subheader Line & Progress -->
+      <div class="vocab-progress-header" style="margin-bottom: 14px;">
         <div class="vocab-meta-row">
           <span id="grammarLessonCounter">Lesson 1 of 5</span>
           <span id="grammarMasteredCounter" style="color: #7C3AED;">0 / 5 Completed</span>
@@ -970,17 +960,15 @@
         </div>
       </div>
 
-        <!-- Bottom Navigation & Practice CTA -->
-        <div class="vocab-footer-controls">
-          <button class="vocab-cycle-arrow-btn" id="grammarPrevLessonBtn" title="Previous Grammar Lesson">‹</button>
-          <button class="vocab-primary-cta-btn" id="grammarPracticeBtn">Practice Now ➔</button>
-          <button class="vocab-cycle-arrow-btn" id="grammarNextLessonBtn" title="Next Grammar Lesson">›</button>
-        </div>
+      <!-- Bottom Navigation & Practice CTA -->
+      <div class="vocab-footer-controls">
+        <button class="vocab-cycle-arrow-btn" id="grammarPrevLessonBtn" title="Previous Grammar Lesson">‹</button>
+        <button class="vocab-primary-cta-btn" id="grammarPracticeBtn">Practice Now ➔</button>
+        <button class="vocab-cycle-arrow-btn" id="grammarNextLessonBtn" title="Next Grammar Lesson">›</button>
       </div>
 
       <!-- Funny Common Slip Flip Deck ("Wait... I Used to Say That?!") -->
-      <div id="grammarTabSlipsPanel" style="display:none;">
-        <div class="sq-slip-deck-card" id="grammarSlipDeckCard">
+      <div class="sq-slip-deck-card" id="grammarSlipDeckCard">
         <div class="sq-ls-head">
           <span class="takeaways-title" style="margin:0;">😂 Wait… I Used to Say That?!</span>
           <span class="sq-vp-quiz-score" id="slipDeckCounter">1 / 10 Slips</span>
@@ -1008,7 +996,6 @@
           <button type="button" class="sq-inf-nav-btn" id="slipPrevBtn">‹ Prev Slip</button>
           <button type="button" class="sq-inf-nav-btn primary" id="slipNextBtn">Next Slip ›</button>
         </div>
-      </div>
       </div>
     </section>
 
@@ -1843,25 +1830,28 @@
 
 
 
-        <nav class="bottom-nav" id="appBottomNav">
+        <nav class="bottom-nav sq-dock-wrap" id="appBottomNav">
+          <div class="sq-dock-capsule">
+      <!-- Home: Active Solid Pill Tab -->
       <button class="nav-item active" data-nav="learn" id="navItemHome" title="Home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          <polyline points="9 22 9 12 15 12 15 22"/>
+        <svg viewBox="0 0 24 24">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
         </svg>
         <span>Home</span>
       </button>
 
-      <button class="nav-item" data-nav="learnCourses" id="navItemLearn" title="Curriculum">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+      <!-- Learn: Book Icon -->
+      <button class="nav-item" data-nav="learnCourses" id="navItemLearn" title="Full Curriculum Map">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
         </svg>
         <span>Learn</span>
       </button>
 
-      <button class="nav-item" data-nav="practiceSpeaking" id="navItemPractice" title="Speaking Studio">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Practice: Microphone Icon -->
+      <button class="nav-item" data-nav="practiceSpeaking" id="navItemPractice" title="Pronunciation Karaoke & Speech">
+        <svg viewBox="0 0 24 24">
           <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
           <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
           <line x1="12" y1="19" x2="12" y2="23"/>
@@ -1870,21 +1860,24 @@
         <span>Practice</span>
       </button>
 
-      <button class="nav-item" data-nav="myProgress" id="navItemProgress" title="Insights & Progress">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-          <polyline points="17 6 23 6 23 12"/>
+      <!-- Progress: Analytics Bar Chart -->
+      <button class="nav-item" data-nav="myProgress" id="navItemProgress" title="Weekly Leaderboard & Progress">
+        <svg viewBox="0 0 24 24">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
         </svg>
         <span>Progress</span>
       </button>
 
-      <button class="nav-item" data-nav="myProfile" id="navItemMore" title="Account & Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-          <circle cx="12" cy="7" r="4"/>
+      <!-- Profile: Person Silhouette Icon -->
+      <button class="nav-item" data-nav="myProfile" id="navItemMore" title="My Profile & Account">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
         </svg>
         <span>Profile</span>
       </button>
+          </div>
     </nav>
 
 
