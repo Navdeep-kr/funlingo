@@ -2213,7 +2213,7 @@
     { word: 'Books', icon: '📚', color: 'purple' },
     { word: 'Football', icon: '⚽', color: 'mint' },
     { word: 'Castle', icon: '🏰', color: 'purple' },
-    { word: 'butterfly', icon: '🦋', color: 'sky' },
+    { word: 'Butterfly', icon: '🦋', color: 'sky' },
     { word: 'Ice Cream', icon: '🍦', color: 'coral' },
     { word: 'Elephant', icon: '🐘', color: 'sky' },
     { word: 'Guitar', icon: '🎸', color: 'coral' }
@@ -2229,10 +2229,153 @@
   ];
 
   const KIDS_ADVENTURE_CHATS = [
-    { id: 'kchat_1', icon: '🍦', title: 'Ice Cream Shop Adventure', them: 'Shopkeeper: "Hi buddy! Would you like mango or chocolate scoop?"', you: 'Yes please, one chocolate scoop in a cone!' },
-    { id: 'kchat_2', icon: '🐶', title: 'Meeting a Cute Puppy', them: 'Friend: "Look at my tiny puppy! Would you like to pet him?"', you: 'He is adorable! May I gently pat his head?' },
-    { id: 'kchat_3', icon: '🏫', title: 'Classroom Show & Tell', them: 'Teacher: "What favorite toy did you bring today, champ?"', you: 'I brought my blue toy dinosaur because he loves roaring!' },
-    { id: 'kchat_4', icon: '🧸', title: 'Sharing Toys at the Park', them: 'Classmate: "That frisbee looks awesome! Can I play too?"', you: 'Sure! Let us stand across and catch together!' }
+    {
+      id: 'kchat_1', icon: '🍦', title: 'Ice Cream Shop Adventure',
+      sub: 'Ordering your favorite scoop politely with a smile!',
+      them: 'Shopkeeper: "Hi buddy! Would you like mango or chocolate scoop?"',
+      you: 'Yes please, one chocolate scoop in a cone!',
+      phrases: [
+        'Hello! May I have one chocolate scoop, please?',
+        'Yes please, in a crunchy cone!',
+        'Can I add colorful sprinkles on top?',
+        'Thank you very much! Have a nice day!'
+      ]
+    },
+    {
+      id: 'kchat_2', icon: '🐶', title: 'Meeting a Cute Puppy',
+      sub: 'Asking permission before petting an adorable puppy!',
+      them: 'Friend: "Look at my tiny puppy! Would you like to pet him?"',
+      you: 'He is adorable! May I gently pat his head?',
+      phrases: [
+        'Your puppy is so cute and fluffy!',
+        'What is your puppy’s name?',
+        'May I gently pat his head?',
+        'He likes playing catch with the red ball!'
+      ]
+    },
+    {
+      id: 'kchat_3', icon: '🏫', title: 'Classroom Show & Tell',
+      sub: 'Sharing your favorite toy confidently in front of friends!',
+      them: 'Teacher: "What favorite toy did you bring today, champ?"',
+      you: 'I brought my blue toy dinosaur because he loves roaring!',
+      phrases: [
+        'Good morning, everyone! Look what I brought today.',
+        'I brought my blue toy dinosaur!',
+        'He has big green wings and loves roaring!',
+        'Thank you for listening to my story!'
+      ]
+    },
+    {
+      id: 'kchat_4', icon: '🧸', title: 'Sharing Toys at the Park',
+      sub: 'Inviting new friends to take turns and play kindly!',
+      them: 'Classmate: "That frisbee looks awesome! Can I play too?"',
+      you: 'Sure! Let us stand across and catch together!',
+      phrases: [
+        'Hey friend! Would you like to play catch with me?',
+        'Sure! Let us take turns throwing the frisbee.',
+        'Great catch! Watch out for the tall oak tree!',
+        'Playing together makes the park even more fun!'
+      ]
+    },
+    {
+      id: 'kchat_5', icon: '🚀', title: 'Space Rocket Countdown',
+      sub: 'Pretend astronaut mission with Zippy the Space Owl!',
+      them: 'Mission Control: "Astronaut, is your silver rocket ready to launch?"',
+      you: 'Yes! Five, four, three, two, one, blast off to the moon!',
+      phrases: [
+        'Space helmet on! I am ready for liftoff!',
+        'Look out the round window at the bright stars!',
+        'Five, four, three, two, one, blast off!',
+        'Wave hello to the friendly moon!'
+      ]
+    },
+    {
+      id: 'kchat_6', icon: '🦁', title: 'Safari Zoo Ranger',
+      sub: 'Spotting friendly jungle animals and asking cool questions!',
+      them: 'Ranger: "Look near the pond! Which giant animal do you spot?"',
+      you: 'I see a playful baby elephant splashing water with its trunk!',
+      phrases: [
+        'Look! A tall giraffe is munching green leaves!',
+        'That playful baby elephant has a long trunk!',
+        'Why do zebras have black and white stripes?',
+        'Being kind to animals makes us great rangers!'
+      ]
+    }
+  ];
+
+  const KIDS_SPEAKING_DECK = [
+    {
+      situation: '🍦 Ordering a sweet treat at the ice cream cart',
+      themSay: 'Shopkeeper: "Hi kiddo! What flavor would you like today?"',
+      polite: 'May I have one chocolate scoop in a cone, please?',
+      casual: 'One chocolate cone, please! Thank you!',
+      examplePair: 'Ex 1: "Can I add rainbow sprinkles?" • Ex 2: "This tastes delicious!"',
+      mistakeToAvoid: 'Give me ice cream fast.',
+      hint: 'Always add "please" and "May I have..." when asking nicely!'
+    },
+    {
+      situation: '🦖 Classroom Show & Tell with your friends',
+      themSay: 'Teacher: "Tell the class why you love your favorite toy!"',
+      polite: 'I brought my green dinosaur because he loves big adventures!',
+      casual: 'Look at my cool green dino! He is super brave!',
+      examplePair: 'Ex 1: "His name is Rex!" • Ex 2: "Thank you for listening!"',
+      mistakeToAvoid: 'My toy dinosaur nice very.',
+      hint: 'Use "because" to share why your toy is special!'
+    },
+    {
+      situation: '🐶 Meeting a neighbor’s playful puppy',
+      themSay: 'Neighbor: "Sunny loves making new friends! Say hello!"',
+      polite: 'Hello, Sunny! May I gently pat your puppy’s head?',
+      casual: 'Hi, puppy! You are so soft and playful!',
+      examplePair: 'Ex 1: "What is his favorite game?" • Ex 2: "He wags his tail!"',
+      mistakeToAvoid: 'Touch dog I want.',
+      hint: 'Always ask politely before petting someone’s pet!'
+    },
+    {
+      situation: '🚀 Zippy’s Space Rocket Countdown!',
+      themSay: 'Captain Zippy: "Explorer, tell Space Control we are launching!"',
+      polite: 'Space Control, our shiny silver rocket is ready for blast off!',
+      casual: 'Five, four, three, two, one — blast off to the stars!',
+      examplePair: 'Ex 1: "I see bright planets!" • Ex 2: "Let us land on the moon!"',
+      mistakeToAvoid: 'Rocket go up sky now.',
+      hint: 'Speak clearly and loudly like a real astronaut!'
+    },
+    {
+      situation: '🎨 Sharing crayons in art class',
+      themSay: 'Classmate: "Oh no, I cannot find my purple crayon!"',
+      polite: 'No problem! Would you like to share my bright purple crayon?',
+      casual: 'Here you go! Let us color this giant rainbow together!',
+      examplePair: 'Ex 1: "You can use my blue marker too!" • Ex 2: "Great drawing!"',
+      mistakeToAvoid: 'Take crayon mine.',
+      hint: 'Sharing with friends starts with "Would you like to..."!'
+    },
+    {
+      situation: '🦁 Spotting animals with the Zoo Ranger',
+      themSay: 'Ranger: "Tell me what that happy elephant is doing!"',
+      polite: 'Look! The playful elephant is splashing water with its long trunk!',
+      casual: 'Whoa, look at that big elephant splashing in the pond!',
+      examplePair: 'Ex 1: "Giraffes are so tall!" • Ex 2: "Look at the sleeping tiger!"',
+      mistakeToAvoid: 'Elephant water throw.',
+      hint: 'Use "-ing" action words like "splashing" and "running"!'
+    },
+    {
+      situation: '☔ Looking out the window on a rainy day',
+      themSay: 'Mom: "The rain just stopped! What do you see in the sky?"',
+      polite: 'Look up high! There is a bright seven-color rainbow in the sky!',
+      casual: 'Yay, a giant colorful rainbow! Can I jump in puddles?',
+      examplePair: 'Ex 1: "My yellow raincoat is cozy!" • Ex 2: "Look at the green frogs!"',
+      mistakeToAvoid: 'Sky color line came.',
+      hint: 'Start with "There is a..." when pointing out something cool!'
+    },
+    {
+      situation: '🎂 Wishing your best friend Happy Birthday',
+      themSay: 'Best Friend: "I am so happy you came to my party!"',
+      polite: 'Happy Birthday, Sam! I brought a fun puzzle book just for you!',
+      casual: 'Happy Birthday! Let us play party games and eat cake!',
+      examplePair: 'Ex 1: "Make a big wish!" • Ex 2: "Your cake looks yummy!"',
+      mistakeToAvoid: 'Happy birthday to you gift take.',
+      hint: 'Smile and speak cheerfully when giving birthday wishes!'
+    }
   ];
 
   window.SpeakQuestContentData = {
@@ -2252,6 +2395,7 @@
     KIDS_BUBBLE_WORDS,
     KIDS_PICTURE_WORDS,
     KIDS_ADVENTURE_CHATS,
+    KIDS_SPEAKING_DECK,
     buildTrackModules
   };
 })();

@@ -145,11 +145,11 @@
         <div class="sq-closet-egg-left">
           <img decoding="async" class="sq-egg-thumb-img" src="assets/speakquest/kids_mystery_egg.png" alt="Mystery Egg">
           <div class="sq-egg-info-col">
-            <h3 class="sq-mystery-title" id="homeEggTitle">Egg <span id="homeEggCountTxt">1/3</span> • Hatch Next Buddy!</h3>
+            <h3 class="sq-mystery-title" id="homeEggTitle">Egg <span id="homeEggCountTxt">0/3</span> • Hatch Next Buddy!</h3>
             <div class="sq-egg-buddy-row" id="homeStickerMiniStrip">
-              <img src="assets/speakquest/kids_stk_owl.png" alt="Space Owl">
-              <img src="assets/speakquest/kids_stk_frog.png" alt="Ninja Frog">
-              <img src="assets/speakquest/kids_stk_dino.png" alt="Dino Rex">
+              <img data-buddy-id="stk_owl" class="locked" src="assets/speakquest/kids_stk_owl.png" alt="Space Owl">
+              <img data-buddy-id="stk_frog" class="locked" src="assets/speakquest/kids_stk_frog.png" alt="Ninja Frog">
+              <img data-buddy-id="stk_dino" class="locked" src="assets/speakquest/kids_stk_dino.png" alt="Dino Rex">
               <span class="sq-egg-count-chip" id="homeBuddyCountChip">0/12</span>
             </div>
           </div>
@@ -221,7 +221,7 @@
             <img decoding="async" src="assets/speakquest/kids_ico_quests.png" alt="Daily Quests">
             <div class="sq-kcf-text">
               <strong>Daily Quests</strong>
-              <span class="sq-kcf-pill purple">Lvl 1 ⭐</span>
+              <span class="sq-kcf-pill purple" id="kidsCardDailyPill">Lvl 1 ⭐</span>
             </div>
           </div>
         </div>
