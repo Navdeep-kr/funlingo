@@ -2772,6 +2772,10 @@
           listenPeekedCurrentClip = !listenBlindMode;
           setListenZippyMood(listenGoldenUnlocked[clip.id] ? 'excited' : 'curious');
           checkGoldenEarAward(clip);
+          const listenBearArt = document.getElementById('listenKidsBearArt');
+          const listenZippyWrap = document.getElementById('listenZippyStage');
+          if (listenBearArt) listenBearArt.style.display = listenPack === 'kids_stories' ? 'block' : 'none';
+          if (listenZippyWrap) listenZippyWrap.style.display = listenPack === 'kids_stories' ? 'none' : '';
 
           const totalClips = Object.values(packs).reduce((s, a) => s + a.length, 0) || 16;
           const doneClips = Object.keys(listenCompletedClips).filter(k => listenCompletedClips[k]).length;
@@ -3609,6 +3613,7 @@
         const pw = pics[kidsPicIdx];
 
         const iconEl = document.getElementById('kpwBigIcon');
+        const puppyEl = document.getElementById('kpwPuppyArt');
         const tagEl = document.getElementById('kpwDayTag');
         const wordEl = document.getElementById('kpwWordTitle');
         const defEl = document.getElementById('kpwWordDef');
@@ -3618,7 +3623,13 @@
         const fbEl = document.getElementById('kpwFeedbackLine');
         const nextBtn = document.getElementById('kpwNextPicBtn');
 
-        if (iconEl) iconEl.textContent = pw.icon;
+        if (kidsPicIdx === 0 && puppyEl) {
+          puppyEl.style.display = 'block';
+          if (iconEl) iconEl.style.display = 'none';
+        } else {
+          if (puppyEl) puppyEl.style.display = 'none';
+          if (iconEl) { iconEl.style.display = 'inline'; iconEl.textContent = pw.icon; }
+        }
         if (tagEl) tagEl.textContent = `Picture Word #${kidsPicIdx + 1}`;
         if (wordEl) wordEl.textContent = pw.word;
         if (defEl) defEl.textContent = pw.def;
@@ -5170,6 +5181,24 @@
 
           // Sync Kids Mode UI, Zippy Closet Preview & Mystery Egg / Sticker Album
           const kidsOn = localStorage.getItem('sq_kids_mode') === 'true';
+          if (kidsOn) document.documentElement.setAttribute('data-kids', 'true');
+          else document.documentElement.removeAttribute('data-kids');
+
+          const headerAvatarImg = document.querySelector('#headerProfileAvatarBtn img');
+          if (headerAvatarImg) {
+            const curSrc = headerAvatarImg.getAttribute('src') || '';
+            if (!headerAvatarImg.dataset.stdSrc && curSrc && !curSrc.includes('kids_avatar_explorer')) {
+              headerAvatarImg.dataset.stdSrc = curSrc;
+            }
+            headerAvatarImg.src = kidsOn
+              ? 'assets/speakquest/kids_avatar_explorer.png'
+              : (headerAvatarImg.dataset.stdSrc || 'assets/speakquest/header_avatar_exact.png');
+          }
+
+          const curGemsTop = parseInt(localStorage.getItem('sq_user_gems') || '45', 10);
+          const headerKidsGemCount = document.getElementById('headerKidsGemCount');
+          if (headerKidsGemCount) headerKidsGemCount.textContent = String(curGemsTop);
+
           const kidsBtn = document.getElementById('headerKidsModeBtn');
           if (kidsBtn) {
             kidsBtn.classList.toggle('kids-on', kidsOn);
@@ -5207,22 +5236,34 @@
             };
           }
 
+          // Games Arcade Bottom Banner copy adaptation
+          const gBannerIcon = document.getElementById('gamesBannerBadgeIcon');
+          const gBannerPill = document.getElementById('gamesBannerPill');
+          const gBannerTitle = document.getElementById('gamesBannerTitle');
+          const gBannerDesc = document.getElementById('gamesBannerDesc');
+          if (gBannerIcon) gBannerIcon.textContent = kidsOn ? '🎈' : '🎮';
+          if (gBannerPill) gBannerPill.textContent = kidsOn ? '🎈 BUBBLE ARCADE' : '⚡ XP BOOST • 5 GAMES';
+          if (gBannerTitle) gBannerTitle.textContent = kidsOn ? 'Word Bubble Pop & Sticker Games' : 'Fun Learning Games';
+          if (gBannerDesc) gBannerDesc.textContent = kidsOn ? 'Tap floating bubbles when you hear the word!' : 'Word Blitz, Scramble, Survival & Rush';
+
           // Sync Zippy Closet & Mystery Egg Card (#homeKidsClosetEggCard)
           if (typeof window.renderZippyTo === 'function') {
             window.renderZippyTo('homeClosetZippyMount', 'excited', 44);
           }
-          const eggPill = document.getElementById('homeEggBadgePill');
-          const eggMini = document.getElementById('homeStickerMiniStrip');
+          const eggCountTxt = document.getElementById('homeEggCountTxt');
+          const buddyCountChip = document.getElementById('homeBuddyCountChip');
           const dressBtn = document.getElementById('homeDressZippyBtn');
           const stickersBtn = document.getElementById('homeStickersBtn');
-          const eggMount = document.getElementById('homeClosetZippyMount');
+          const eggCardEl = document.getElementById('homeKidsClosetEggCard');
+          const heroDressBtn = document.getElementById('kidsHeroDressBtn');
+          const heroOwlBtn = document.getElementById('kidsHeroOwlBtn');
+          const headerGemPill = document.getElementById('headerKidsGemPill');
           try {
-            const eggProg = parseInt(localStorage.getItem('sq_egg_progress') || '0', 10);
+            const eggProg = parseInt(localStorage.getItem('sq_egg_progress') || '1', 10);
             const hatched = JSON.parse(localStorage.getItem('sq_kids_stickers') || '[]') || [];
             const buddies = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_STICKER_BUDDIES) || [];
-            const unlockedIcons = buddies.filter(b => hatched.includes(b.id)).slice(0, 4).map(b => b.icon).join(' ');
-            if (eggPill) eggPill.textContent = `🥚 Egg ${eggProg}/3`;
-            if (eggMini) eggMini.textContent = `${unlockedIcons || '🥚'} ${hatched.length}/${buddies.length || 12} Buddies • ${parseInt(localStorage.getItem('sq_user_gems') || '45', 10)} 💎`;
+            if (eggCountTxt) eggCountTxt.textContent = `${eggProg}/3`;
+            if (buddyCountChip) buddyCountChip.textContent = `${hatched.length}/${buddies.length || 12}`;
           } catch (e) {}
 
           if (!window.openZippyClosetSheet) {
@@ -5239,9 +5280,14 @@
               } catch (e) {}
               const curGems = parseInt(localStorage.getItem('sq_user_gems') || '45', 10);
               const renderSheetContent = () => {
+                const zippyTitle = gear.hat === 'space'
+                  ? 'Space Commander Zippy!'
+                  : (gear.glasses === 'shades' ? 'Cool Shades Zippy!' : (gear.cape === 'star' ? 'Star Hero Zippy!' : 'Super Wizard Zippy!'));
+                const useHdSpotlight = (!gear.hat || gear.hat === 'wizard' || gear.hat === 'none') && (!gear.glasses || gear.glasses === 'none') && (!gear.cape || gear.cape === 'none');
                 const bodyHtml = `
                   <div class="sq-closet-sheet-stage">
-                    <div id="sheetZippyStageMount"></div>
+                    <div class="sq-closet-ribbon"><span>${zippyTitle}</span></div>
+                    <div id="sheetZippyStageMount">${useHdSpotlight ? '<img class="sq-closet-hd-owl" src="assets/speakquest/kids_closet_spotlight.png" alt="Zippy the Owl">' : ''}</div>
                     <div class="sq-closet-gem-pill">💎 ${parseInt(localStorage.getItem('sq_user_gems') || String(curGems), 10)} Gems</div>
                   </div>
                   <h4 style="margin:10px 0 6px; font-weight:900; color:var(--text-primary);">👕 Zippy’s Dress-Up Gear</h4>
@@ -5265,7 +5311,7 @@
                       const unl = hatched.includes(b.id);
                       return `
                         <div class="sq-sticker-tile ${unl ? 'unlocked' : ''}">
-                          <span class="sq-stk-em">${unl ? b.icon : '🥚'}</span>
+                          ${unl && b.img ? `<img class="sq-stk-img" src="${b.img}" alt="${b.name}">` : `<span class="sq-stk-em">${unl ? b.icon : '🔒'}</span>`}
                           <span class="sq-stk-nm">${unl ? b.name : `Egg #${i + 1}`}</span>
                         </div>
                       `;
@@ -5274,7 +5320,7 @@
                 `;
                 if (typeof window.openSqSheet === 'function') {
                   window.openSqSheet(tab === 'stickers' ? '🥚 Mystery Eggs & Stickers' : '👕 Zippy’s Closet & Stickers', bodyHtml);
-                  if (typeof window.renderZippyTo === 'function') window.renderZippyTo('sheetZippyStageMount', 'excited', 76);
+                  if (!useHdSpotlight && typeof window.renderZippyTo === 'function') window.renderZippyTo('sheetZippyStageMount', 'excited', 76);
                   document.querySelectorAll('#sqSheetBody [data-gear-id]').forEach(btn => {
                     btn.onclick = () => {
                       const it = items.find(x => x.id === btn.dataset.gearId);
@@ -5307,8 +5353,11 @@
             };
           }
           if (dressBtn) dressBtn.onclick = () => window.openZippyClosetSheet('closet');
-          if (stickersBtn) stickersBtn.onclick = () => window.openZippyClosetSheet('stickers');
-          if (eggMount) eggMount.onclick = () => window.openZippyClosetSheet('closet');
+          if (stickersBtn) stickersBtn.onclick = (e) => { if (e) e.stopPropagation(); window.openZippyClosetSheet('stickers'); };
+          if (eggCardEl) eggCardEl.onclick = () => window.openZippyClosetSheet('stickers');
+          if (heroDressBtn) heroDressBtn.onclick = (e) => { if (e) e.stopPropagation(); window.openZippyClosetSheet('closet'); };
+          if (heroOwlBtn) heroOwlBtn.onclick = () => window.openZippyClosetSheet('closet');
+          if (headerGemPill) headerGemPill.onclick = () => window.openZippyClosetSheet('closet');
 
           // Sync Daily Mystery Crate & 2x XP Status
           const crateCard = document.getElementById('homeMysteryCrateCard');

@@ -1,5 +1,5 @@
-// SpeakQuest Network-First PWA Service Worker v60
-const CACHE_NAME = 'speakquest-pwa-v60';
+// SpeakQuest Network-First PWA Service Worker v61
+const CACHE_NAME = 'speakquest-pwa-v61';
 const ASSETS = [
   './',
   './index.html',
@@ -41,7 +41,23 @@ const ASSETS = [
   './assets/speakquest/conv_airport_clean.png',
   './assets/speakquest/trophy_challenge_clean.png',
   './assets/speakquest/topic_work_clean.png',
-  './assets/speakquest/avatar_navdeep_clean.png'
+  './assets/speakquest/avatar_navdeep_clean.png',
+  './assets/speakquest/kids_zippy_hero_owl.png',
+  './assets/speakquest/kids_mystery_egg.png',
+  './assets/speakquest/kids_avatar_explorer.png',
+  './assets/speakquest/kids_closet_spotlight.png',
+  './assets/speakquest/kids_bear_balloon.png',
+  './assets/speakquest/kids_puppy_playful.png',
+  './assets/speakquest/kids_ico_quests.png',
+  './assets/speakquest/kids_ico_story.png',
+  './assets/speakquest/kids_ico_speak.png',
+  './assets/speakquest/kids_ico_words.png',
+  './assets/speakquest/kids_ico_bubbles.png',
+  './assets/speakquest/kids_ico_chats.png',
+  './assets/speakquest/kids_stk_owl.png',
+  './assets/speakquest/kids_stk_frog.png',
+  './assets/speakquest/kids_stk_dino.png',
+  './assets/speakquest/kids_stk_cat.png'
 ];
 
 self.addEventListener('install', (evt) => {

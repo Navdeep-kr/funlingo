@@ -21265,3 +21265,366 @@
       border-color: #4C3D75;
       color: #F5F3FF;
     }
+
+    /* ==========================================================================
+       KIDS EDITION VISUAL PARITY PACK (V61 — DATA-KIDS="TRUE")
+       ========================================================================== */
+    .sq-brand-name-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.05;
+    }
+    .sq-kids-brand-sub,
+    .sq-kids-gem-pill,
+    .sq-kids-hero-stage,
+    .sq-kids-card-face {
+      display: none;
+    }
+    html:not([data-kids="true"]) #homeKidsClosetEggCard {
+      display: none;
+    }
+    html[data-kids="true"] .sq-kids-brand-sub {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #EDE9FE;
+      color: #5B21B6;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    html[data-kids="true"] #headerNotifyBtn {
+      display: none !important;
+    }
+    html[data-kids="true"] .sq-kids-mode-pill.kids-on {
+      background: #ECFDF5;
+      border: 1.5px solid #10B981;
+      color: #047857;
+    }
+    html[data-kids="true"] .sq-kids-gem-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(124, 58, 237, 0.24);
+      background: #FFFFFF;
+      color: #1E1B4B;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.1);
+    }
+
+    /* Hide adult banners & card artwork in Kids Mode */
+    html[data-kids="true"] #speakquestHeroBanner,
+    html[data-kids="true"] #speakquestGoalCard,
+    html[data-kids="true"] #fluencyChallengeBanner,
+    html[data-kids="true"] #homeMysteryCrateCard,
+    html[data-kids="true"] .sq-std-card-art,
+    html[data-kids="true"] .sq-std-card-pill,
+    html[data-kids="true"] .sq-std-card-title,
+    html[data-kids="true"] .sq-std-dress-btn {
+      display: none !important;
+    }
+
+    /* 1. Kids Hero Stage (Zippy Owl + Speech Bubble + Dress Zippy) */
+    html[data-kids="true"] .sq-kids-hero-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px 8px 6px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 22% 35%, rgba(253, 224, 71, 0.18), transparent 54%),
+                  linear-gradient(125deg, #6B28B8 0%, #7C3AED 52%, #5B21B6 100%);
+      box-shadow: 0 10px 24px rgba(109, 40, 217, 0.25);
+      border-bottom: 4px solid #4C1D95;
+      overflow: hidden;
+      min-height: 108px;
+    }
+    .sq-kids-hero-owl-wrap {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .sq-kids-hero-owl-wrap img {
+      height: 104px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 12px rgba(30, 27, 75, 0.25));
+      -webkit-mask-image: radial-gradient(ellipse 88% 92% at 48% 50%, #000000 68%, transparent 100%);
+      mask-image: radial-gradient(ellipse 88% 92% at 48% 50%, #000000 68%, transparent 100%);
+    }
+    .sq-kids-hero-bubble-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .sq-kids-speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      color: #1E1B4B;
+      font-size: 0.94rem;
+      font-weight: 900;
+      line-height: 1.2;
+      padding: 9px 13px;
+      border-radius: 14px;
+      box-shadow: 0 5px 14px rgba(30, 27, 75, 0.16);
+    }
+    .sq-kids-speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -7px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 6px 8px 6px 0;
+      border-style: solid;
+      border-color: transparent #FFFFFF transparent transparent;
+    }
+    .sq-kids-dress-pill {
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    /* 2. Kids Mystery Egg & Buddy Stickers Card */
+    html[data-kids="true"] .sq-closet-egg-card {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(124, 58, 237, 0.16);
+      border-bottom: 4px solid #DDD6FE;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.08);
+      flex-wrap: nowrap;
+      cursor: pointer;
+    }
+    .sq-egg-thumb-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .sq-egg-info-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    html[data-kids="true"] #homeEggTitle {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #1E1B4B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sq-egg-buddy-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sq-egg-buddy-row img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #F4EFFE;
+      border: 1.5px solid #DDD6FE;
+    }
+    .sq-egg-count-chip {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #F4EFFE;
+      color: #5B21B6;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+    .sq-kids-stickers-cta {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid #FBBF24;
+      background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.24);
+      flex-shrink: 0;
+    }
+
+    /* 3. Kids Mode 6-Card White Tactile Horizontal Grid (2 cols x 3 rows) */
+    html[data-kids="true"] #learningGridCards.learning-grid-3x2 {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 9px !important;
+      margin-bottom: 10px !important;
+    }
+    html[data-kids="true"] #learningGridCards .learning-card-3d.sq-card-v2 {
+      background: #FFFFFF !important;
+      height: 60px !important;
+      min-height: 60px !important;
+      aspect-ratio: auto !important;
+      padding: 8px 10px !important;
+      border-radius: 16px !important;
+      border: 1.5px solid rgba(124, 58, 237, 0.16) !important;
+      border-bottom: 4px solid #DDD6FE !important;
+      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.08) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+    }
+    html[data-kids="true"] #learningGridCards .learning-card-3d.sq-card-v2 .sq-kids-card-face {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 8px !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    html[data-kids="true"] #learningGridCards .learning-card-3d.sq-card-v2 .sq-kids-card-face img {
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      max-width: 38px !important;
+      flex: 0 0 38px !important;
+      border-radius: 10px !important;
+      object-fit: contain !important;
+      object-position: center !important;
+      position: static !important;
+    }
+    .sq-kcf-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      flex: 1;
+      min-width: 0;
+    }
+    .sq-kcf-text strong {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #1E1B4B;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .sq-kcf-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+    .sq-kcf-pill.purple { background: #7C3AED; }
+    .sq-kcf-pill.mint { background: #10B981; }
+    .sq-kcf-pill.gold { background: #F59E0B; }
+
+    /* 4. Kids Mode Bottom Arcade Banner (Purple-to-Gold Gradient) */
+    html[data-kids="true"] #gamesArenaBanner {
+      background: linear-gradient(125deg, #7C3AED 0%, #9333EA 40%, #D97706 76%, #FACC15 100%) !important;
+      border: none !important;
+      border-bottom: 4px solid #6D28D9 !important;
+      margin-top: 10px;
+      padding: 12px 14px !important;
+    }
+    html[data-kids="true"] #gamesArenaBanner .games-banner-icon-badge,
+    html[data-kids="true"] #gamesArenaBanner .games-banner-pill {
+      display: none !important;
+    }
+    html[data-kids="true"] #gamesArenaBanner .games-banner-title {
+      color: #FFFFFF !important;
+      font-size: 0.94rem !important;
+    }
+    html[data-kids="true"] #gamesArenaBanner .games-banner-desc {
+      color: rgba(255, 255, 255, 0.92) !important;
+      font-size: 0.72rem !important;
+    }
+    html[data-kids="true"] #gamesArenaBanner .games-banner-btn {
+      background: #FFFFFF !important;
+      color: #1E1B4B !important;
+      border-radius: 999px !important;
+      padding: 7px 14px !important;
+      font-weight: 900 !important;
+    }
+
+    /* 5. Inner Kids HD Visuals (Bear, Puppy, Closet Ribbon & Stickers) */
+    .sq-listen-bear-art {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid #DDD6FE;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.16);
+      flex-shrink: 0;
+    }
+    .sq-kpw-puppy-img {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid #DDD6FE;
+      flex-shrink: 0;
+    }
+    .sq-closet-ribbon {
+      padding: 3px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FEF3C7 100%);
+      border: 1.5px solid #FBBF24;
+      color: #5B21B6;
+      font-size: 0.76rem;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(30, 27, 75, 0.16);
+    }
+    .sq-closet-hd-owl {
+      height: 86px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 14px;
+      filter: drop-shadow(0 6px 14px rgba(30, 27, 75, 0.28));
+    }
+    .sq-stk-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    /* Dark Mode Parity for Kids Edition Pack */
+    html[data-kids="true"][data-theme="dark"] .sq-kids-brand-sub,
+    html[data-kids="true"][data-theme="dark"] .sq-egg-count-chip {
+      background: #2B2446;
+      color: #DDD6FE;
+    }
+    html[data-kids="true"][data-theme="dark"] .sq-kids-gem-pill,
+    html[data-kids="true"][data-theme="dark"] #learningGridCards .sq-card-v2 {
+      background: #231D38 !important;
+      border-color: #4C3D75 !important;
+      color: #F5F3FF !important;
+    }
+    html[data-kids="true"][data-theme="dark"] #homeEggTitle,
+    html[data-kids="true"][data-theme="dark"] .sq-kcf-text strong {
+      color: #F5F3FF;
+    }

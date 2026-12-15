@@ -2184,10 +2184,10 @@
   ];
 
   const KIDS_STICKER_BUDDIES = [
-    { id: 'stk_owl', icon: '🦉', name: 'Space Owl' },
-    { id: 'stk_frog', icon: '🐸', name: 'Ninja Frog' },
-    { id: 'stk_dino', icon: '🦖', name: 'Dino Rex' },
-    { id: 'stk_cat', icon: '🐱', name: 'Taco Cat' },
+    { id: 'stk_owl', img: 'assets/speakquest/kids_stk_owl.png', icon: '🦉', name: 'Space Owl' },
+    { id: 'stk_frog', img: 'assets/speakquest/kids_stk_frog.png', icon: '🐸', name: 'Ninja Frog' },
+    { id: 'stk_dino', img: 'assets/speakquest/kids_stk_dino.png', icon: '🦖', name: 'Dino Rex' },
+    { id: 'stk_cat', img: 'assets/speakquest/kids_stk_cat.png', icon: '🐱', name: 'Taco Cat' },
     { id: 'stk_dog', icon: '🐶', name: 'Rocket Pup' },
     { id: 'stk_uni', icon: '🦄', name: 'Star Unicorn' },
     { id: 'stk_bunny', icon: '🐰', name: 'Cloud Bunny' },

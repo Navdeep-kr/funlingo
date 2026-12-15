@@ -79,11 +79,15 @@
             <header class="app-header">
       <div id="headerBrandBadge" class="sq-brand-lockup" title="SpeakQuest" onclick="if(typeof switchScreen==='function')switchScreen('learn');">
         <img class="sq-brand-emblem" src="assets/speakquest/speakquest_logo.png" alt="SpeakQuest">
-        <span class="sq-brand-wordmark">Speak<span>Quest</span></span>
+        <div class="sq-brand-name-col">
+          <span class="sq-brand-wordmark">Speak<span>Quest</span></span>
+          <span class="sq-kids-brand-sub" id="headerKidsSub">Kids Edition</span>
+        </div>
       </div>
 
       <div class="header-actions-group">
         <button type="button" class="sq-kids-mode-pill" id="headerKidsModeBtn" title="Switch between Standard & Kids Mode">✨ Standard</button>
+        <button type="button" class="sq-kids-gem-pill" id="headerKidsGemPill" title="Your Gems">💎 <span id="headerKidsGemCount">45</span></button>
         <div class="header-action-icon-btn sq-bell-btn" id="headerNotifyBtn" title="Streak & Notifications" aria-label="Streak & Notifications">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -114,6 +118,17 @@
 
     <main id="learnScreen" class="screen active">
 
+      <!-- 1A. KIDS EDITION HERO STAGE (Shown when Kids Mode is ON) -->
+      <div class="sq-kids-hero-stage" id="kidsHeroZippyStage">
+        <div class="sq-kids-hero-owl-wrap" id="kidsHeroOwlBtn" title="Tap to Dress Zippy!">
+          <img decoding="async" src="assets/speakquest/kids_zippy_hero_owl.png" alt="Zippy the Owl">
+        </div>
+        <div class="sq-kids-hero-bubble-col">
+          <div class="sq-kids-speech-bubble">Hi! Let’s play &amp; speak!</div>
+          <button type="button" class="sq-kids-dress-pill" id="kidsHeroDressBtn">👕 Dress Zippy</button>
+        </div>
+      </div>
+
             <!-- 1. 3D HERO WELCOME BANNER (HD ARTWORK + CRISP VECTOR TYPOGRAPHY) -->
       <div class="speakquest-hero-banner sq-hero-banner-v2" id="speakquestHeroBanner" title="Welcome to SpeakQuest">
         <img decoding="async" src="assets/speakquest/hero_banner_exact.png" alt="Welcome to SpeakQuest! Learn, Practice and Speak English Confidently!">
@@ -123,6 +138,24 @@
           <h2>Welcome to<br><span>SpeakQuest!</span> 👋</h2>
           <p>Learn, Practice &amp; Speak English Confidently!</p>
         </div>
+      </div>
+
+      <!-- 2A. MYSTERY EGG & STICKER BUDDIES CARD (Compact Top Spot in Kids Mode!) -->
+      <div class="sq-closet-egg-card" id="homeKidsClosetEggCard">
+        <div class="sq-closet-egg-left">
+          <img decoding="async" class="sq-egg-thumb-img" src="assets/speakquest/kids_mystery_egg.png" alt="Mystery Egg">
+          <div class="sq-egg-info-col">
+            <h3 class="sq-mystery-title" id="homeEggTitle">Egg <span id="homeEggCountTxt">1/3</span> • Hatch Next Buddy!</h3>
+            <div class="sq-egg-buddy-row" id="homeStickerMiniStrip">
+              <img src="assets/speakquest/kids_stk_owl.png" alt="Space Owl">
+              <img src="assets/speakquest/kids_stk_frog.png" alt="Ninja Frog">
+              <img src="assets/speakquest/kids_stk_dino.png" alt="Dino Rex">
+              <span class="sq-egg-count-chip" id="homeBuddyCountChip">0/12</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="sq-kids-stickers-cta" id="homeStickersBtn">✨ Stickers</button>
+        <button type="button" class="sq-dw-today-btn sq-std-dress-btn" id="homeDressZippyBtn">👕 Closet</button>
       </div>
 
       <!-- 2. YOUR LEARNING GOAL & DAY STREAK WIDGET (LIVE DYNAMIC CARD + 1-TAP NEXT STEP) -->
@@ -176,61 +209,103 @@
         </button>
       </div>
 
-      <!-- 4. 6-CARD 3D INTERACTIVE LEARNING GRID (HD 3D ICONS + CRISP LABELS) -->
+      <!-- 4. 6-CARD 3D INTERACTIVE LEARNING GRID (HD 3D ICONS + CRISP LABELS + KIDS WHITE CARDS) -->
       <div class="learning-grid-3x2" id="learningGridCards">
-        <!-- Card 1: Daily Lessons -->
+        <!-- Card 1: Daily Lessons / Quests -->
         <div class="learning-card-3d sq-card-v2" id="cardDailyLessons" title="Daily Lessons">
-          <img decoding="async" src="assets/speakquest/card1_daily_lessons.png" alt="Daily Lessons">
-          <span class="sq-card-live-pill purple" id="cardPillDaily">40 Lvls</span>
-          <span class="sq-card-check-badge" aria-hidden="true">✓</span>
-          <div class="sq-card-title-chip">Daily Lessons</div>
+          <img class="sq-std-card-art" decoding="async" src="assets/speakquest/card1_daily_lessons.png" alt="Daily Lessons">
+          <span class="sq-card-live-pill purple sq-std-card-pill" id="cardPillDaily">40 Lvls</span>
+          <span class="sq-card-check-badge sq-std-card-pill" aria-hidden="true">✓</span>
+          <div class="sq-card-title-chip sq-std-card-title">Daily Lessons</div>
+          <div class="sq-kids-card-face">
+            <img decoding="async" src="assets/speakquest/kids_ico_quests.png" alt="Daily Quests">
+            <div class="sq-kcf-text">
+              <strong>Daily Quests</strong>
+              <span class="sq-kcf-pill purple">Lvl 1 ⭐</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Card 2: Listen & Learn -->
+        <!-- Card 2: Listen & Learn / Storyland -->
         <div class="learning-card-3d sq-card-v2" id="cardListenLearn" title="Listen & Learn">
-          <img decoding="async" src="assets/speakquest/card2_listen_learn.png" alt="Listen & Learn">
-          <span class="sq-card-live-pill purple" id="cardPillListen">0/16 🎧</span>
-          <div class="sq-card-title-chip">Listen &amp; Learn</div>
+          <img class="sq-std-card-art" decoding="async" src="assets/speakquest/card2_listen_learn.png" alt="Listen & Learn">
+          <span class="sq-card-live-pill purple sq-std-card-pill" id="cardPillListen">0/16 🎧</span>
+          <div class="sq-card-title-chip sq-std-card-title">Listen &amp; Learn</div>
+          <div class="sq-kids-card-face">
+            <img decoding="async" src="assets/speakquest/kids_ico_story.png" alt="Storyland">
+            <div class="sq-kcf-text">
+              <strong>Storyland</strong>
+              <span class="sq-kcf-pill purple">Funny Voices</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Card 3: Practice Speaking -->
+        <!-- Card 3: Practice Speaking / Speak & Roar -->
         <div class="learning-card-3d sq-card-v2" id="cardPracticeSpeaking" title="Practice Speaking">
-          <img decoding="async" src="assets/speakquest/card3_practice_speaking.png" alt="Practice Speaking">
-          <span class="sq-card-live-pill mint" id="cardPillSpeak">16+ 🎤</span>
-          <div class="sq-card-title-chip">Practice Speaking</div>
+          <img class="sq-std-card-art" decoding="async" src="assets/speakquest/card3_practice_speaking.png" alt="Practice Speaking">
+          <span class="sq-card-live-pill mint sq-std-card-pill" id="cardPillSpeak">16+ 🎤</span>
+          <div class="sq-card-title-chip sq-std-card-title">Practice Speaking</div>
+          <div class="sq-kids-card-face">
+            <img decoding="async" src="assets/speakquest/kids_ico_speak.png" alt="Speak & Roar">
+            <div class="sq-kcf-text">
+              <strong>Speak &amp; Roar</strong>
+              <span class="sq-kcf-pill mint">16+ 🎤</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Card 4: Build Vocabulary -->
+        <!-- Card 4: Build Vocabulary / Picture Words -->
         <div class="learning-card-3d sq-card-v2" id="cardBuildVocab" title="Build Vocabulary">
-          <img decoding="async" src="assets/speakquest/card4_build_vocab.png" alt="Build Vocabulary">
-          <span class="sq-card-live-pill gold" id="cardPillVocab">Today 📅</span>
-          <div class="sq-card-title-chip">Build Vocabulary</div>
+          <img class="sq-std-card-art" decoding="async" src="assets/speakquest/card4_build_vocab.png" alt="Build Vocabulary">
+          <span class="sq-card-live-pill gold sq-std-card-pill" id="cardPillVocab">Today 📅</span>
+          <div class="sq-card-title-chip sq-std-card-title">Build Vocabulary</div>
+          <div class="sq-kids-card-face">
+            <img decoding="async" src="assets/speakquest/kids_ico_words.png" alt="Picture Words">
+            <div class="sq-kcf-text">
+              <strong>Picture Words</strong>
+              <span class="sq-kcf-pill gold">Today</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Card 5: Grammar Made Easy -->
+        <!-- Card 5: Grammar Made Easy / Bubble Pop! -->
         <div class="learning-card-3d sq-card-v2" id="cardGrammarEasy" title="Grammar Made Easy">
-          <img decoding="async" src="assets/speakquest/card5_grammar_easy.png" alt="Grammar Made Easy">
-          <span class="sq-card-live-pill purple" id="cardPillGrammar">10 Slips 😂</span>
-          <div class="sq-card-title-chip">Grammar Made Easy</div>
+          <img class="sq-std-card-art" decoding="async" src="assets/speakquest/card5_grammar_easy.png" alt="Grammar Made Easy">
+          <span class="sq-card-live-pill purple sq-std-card-pill" id="cardPillGrammar">10 Slips 😂</span>
+          <div class="sq-card-title-chip sq-std-card-title">Grammar Made Easy</div>
+          <div class="sq-kids-card-face">
+            <img decoding="async" src="assets/speakquest/kids_ico_bubbles.png" alt="Bubble Pop!">
+            <div class="sq-kcf-text">
+              <strong>Bubble Pop!</strong>
+              <span class="sq-kcf-pill purple">Arcade</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Card 6: Real-Life Conversations -->
+        <!-- Card 6: Real-Life Conversations / Fun Chats -->
         <div class="learning-card-3d sq-card-v2" id="cardRealConversations" title="Real-Life Conversations">
-          <img decoding="async" src="assets/speakquest/card6_real_conversations.png" alt="Real-Life Conversations">
-          <span class="sq-card-live-pill mint" id="cardPillConv">72+ ♾️</span>
-          <div class="sq-card-title-chip">Real-Life Conversations</div>
+          <img class="sq-std-card-art" decoding="async" src="assets/speakquest/card6_real_conversations.png" alt="Real-Life Conversations">
+          <span class="sq-card-live-pill mint sq-std-card-pill" id="cardPillConv">72+ ♾️</span>
+          <div class="sq-card-title-chip sq-std-card-title">Real-Life Conversations</div>
+          <div class="sq-kids-card-face">
+            <img decoding="async" src="assets/speakquest/kids_ico_chats.png" alt="Fun Chats">
+            <div class="sq-kcf-text">
+              <strong>Fun Chats</strong>
+              <span class="sq-kcf-pill mint">Kids Tales</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 4.5. FUN LEARNING GAMES ARENA BANNER (XP & MINI-GAMES) -->
+      <!-- 4.5. FUN LEARNING GAMES ARENA BANNER (XP & MINI-GAMES / KIDS BUBBLE BANNER) -->
       <div class="games-banner-card" id="gamesArenaBanner" title="Play & Earn XP - Fun Learning Games Arena">
         <div class="games-banner-glow"></div>
         <div class="games-banner-inner">
-          <div class="games-banner-icon-badge">🎮</div>
+          <div class="games-banner-icon-badge" id="gamesBannerBadgeIcon">🎮</div>
           <div class="games-banner-info">
-            <div class="games-banner-pill">⚡ XP BOOST • 4 GAMES</div>
-            <h3 class="games-banner-title">Fun Learning Games</h3>
-            <p class="games-banner-desc">Word Blitz, Scramble & Rush</p>
+            <div class="games-banner-pill" id="gamesBannerPill">⚡ XP BOOST • 5 GAMES</div>
+            <h3 class="games-banner-title" id="gamesBannerTitle">Fun Learning Games</h3>
+            <p class="games-banner-desc" id="gamesBannerDesc">Word Blitz, Scramble, Survival &amp; Rush</p>
           </div>
           <button class="games-banner-btn" id="gamesBannerPlayBtn">
             <span>Play</span>
@@ -252,23 +327,7 @@
         <button type="button" class="sq-challenge-v2-cta" id="challengeJoinBtn">Join Now ➔</button>
       </div>
 
-      <!-- 6. ZIPPY CLOSET & MYSTERY EGG BUDDY STICKERS -->
-      <div class="sq-closet-egg-card" id="homeKidsClosetEggCard">
-        <div class="sq-closet-egg-left">
-          <div class="sq-mystery-zippy-wrap sq-closet-zippy-btn" id="homeClosetZippyMount" title="Tap to Dress Zippy!"></div>
-          <div>
-            <span class="sq-mystery-pill" id="homeEggBadgePill">🥚 Egg 1/3</span>
-            <h3 class="sq-mystery-title" id="homeEggTitle">Hatch Buddy Stickers!</h3>
-            <p class="sq-mystery-sub" id="homeStickerMiniStrip">🦉 0/12 Buddies • Dress Zippy with Gems!</p>
-          </div>
-        </div>
-        <div class="sq-closet-egg-btns">
-          <button type="button" class="sq-dw-today-btn" id="homeDressZippyBtn">👕 Dress Zippy</button>
-          <button type="button" class="sq-mystery-open-btn" id="homeStickersBtn">✨ Stickers</button>
-        </div>
-      </div>
-
-      <!-- 7. DAILY MYSTERY CRATE & 2X XP BOOST -->
+      <!-- 6. DAILY MYSTERY CRATE & 2X XP BOOST -->
       <div class="sq-mystery-crate-card" id="homeMysteryCrateCard">
         <div class="sq-mystery-left">
           <div class="sq-mystery-zippy-wrap" id="mysteryCrateZippy" aria-hidden="true"></div>
@@ -661,6 +720,7 @@
       <div class="sq-listen-hero-card">
         <div class="sq-listen-top-badge-row">
           <div class="sq-listen-zippy-badge" id="listenZippyStage" aria-hidden="true"></div>
+          <img class="sq-listen-bear-art" id="listenKidsBearArt" src="assets/speakquest/kids_bear_balloon.png" alt="Storyland Bear" style="display:none;">
           <span class="sq-golden-ear-pill" id="listenGoldenBadge">🎯 No-Peek Challenge: Pass Blind for 🥇</span>
         </div>
         <h1 class="sq-listen-title" id="listenClipTitle">Railway Platform Change Alert</h1>
@@ -872,8 +932,9 @@
       <!-- Kids Picture Words & Finish-the-Blank Adventure Panel (Shown in Kids Mode) -->
       <div class="sq-kids-picture-panel" id="vocabKidsPicturePanel" style="display:none;">
         <div class="sq-kpw-hero">
-          <span class="sq-kpw-big-icon" id="kpwBigIcon">🐶</span>
-          <div>
+          <img class="sq-kpw-puppy-img" id="kpwPuppyArt" src="assets/speakquest/kids_puppy_playful.png" alt="Playful Puppy">
+          <span class="sq-kpw-big-icon" id="kpwBigIcon" style="display:none;">🐶</span>
+          <div style="flex:1; min-width:0;">
             <span class="vocab-pill-badge example" id="kpwDayTag">Today’s Picture Word</span>
             <h2 class="sq-kpw-word" id="kpwWordTitle">PLAYFUL</h2>
             <p class="sq-kpw-def" id="kpwWordDef">Full of energy and fun to play with!</p>
