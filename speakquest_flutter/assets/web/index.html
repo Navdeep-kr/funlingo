@@ -119,13 +119,41 @@
     <main id="learnScreen" class="screen active">
 
       <!-- 1A. KIDS EDITION HERO STAGE (Shown when Kids Mode is ON) -->
-      <div class="sq-kids-hero-stage" id="kidsHeroZippyStage">
+      <div class="sq-kids-hero-stage" id="kidsHeroZippyStage" data-kids-backdrop="castle">
+        <div class="sq-kids-hero-scenery" aria-hidden="true">
+          <span class="sq-kh-star s1">✦</span>
+          <span class="sq-kh-star s2">✨</span>
+          <span class="sq-kh-star s3">✦</span>
+          <svg class="sq-kh-castle-svg" viewBox="0 0 180 120" fill="none">
+            <path d="M18 118 C36 92 66 94 82 110 C98 92 134 90 156 106 L176 120 L14 120 Z" fill="rgba(255,255,255,0.14)"/>
+            <path d="M108 118 V74 H120 V62 L127 42 L134 62 V74 H142 V54 L151 30 L160 54 V74 H168 V66 L174 48 L180 66 V118 Z" fill="rgba(76,29,149,0.52)"/>
+            <rect x="148" y="68" width="6" height="10" rx="3" fill="#FDE047"/>
+            <rect x="125" y="76" width="5" height="8" rx="2.5" fill="#FDE047"/>
+            <rect x="146" y="96" width="10" height="18" rx="5" fill="#FDE047" opacity="0.9"/>
+          </svg>
+          <svg class="sq-kh-galaxy-svg" viewBox="0 0 180 120" fill="none">
+            <circle cx="144" cy="52" r="20" fill="#FDE047" opacity="0.88"/>
+            <ellipse cx="144" cy="54" rx="34" ry="8" transform="rotate(-18 144 54)" stroke="#C4B5FD" stroke-width="3.5" fill="none"/>
+            <circle cx="98" cy="34" r="7" fill="#38BDF8" opacity="0.85"/>
+          </svg>
+          <svg class="sq-kh-jungle-svg" viewBox="0 0 180 120" fill="none">
+            <path d="M110 120 Q135 80 175 110 L180 120 Z" fill="rgba(16,185,129,0.34)"/>
+            <path d="M150 120 C150 92 155 72 162 56" stroke="#065F46" stroke-width="5" stroke-linecap="round"/>
+            <path d="M162 56 Q138 42 126 58 Q144 62 162 56 Z" fill="#34D399"/>
+            <path d="M162 56 Q164 32 178 38 Q174 52 162 56 Z" fill="#10B981"/>
+            <path d="M162 56 Q184 54 186 72 Q170 68 162 56 Z" fill="#6EE7B7"/>
+          </svg>
+        </div>
+        <button type="button" class="sq-kids-backdrop-badge" id="kidsHeroBackdropBadge" title="Change Hero Backdrop">🏰 Castle Sky</button>
         <div class="sq-kids-hero-owl-wrap" id="kidsHeroOwlBtn" title="Tap to Dress Zippy!">
           <img decoding="async" src="assets/speakquest/kids_zippy_hero_owl.png" alt="Zippy the Owl">
         </div>
         <div class="sq-kids-hero-bubble-col">
           <div class="sq-kids-speech-bubble">Hi! Let’s play &amp; speak!</div>
-          <button type="button" class="sq-kids-dress-pill" id="kidsHeroDressBtn">👕 Dress Zippy</button>
+          <div class="sq-kids-hero-pills-row">
+            <button type="button" class="sq-kids-dress-pill" id="kidsHeroDressBtn">👕 Dress Zippy</button>
+            <button type="button" class="sq-kids-dress-pill" id="kidsHeroBackdropsBtn">🎨 Backdrops</button>
+          </div>
         </div>
       </div>
 
@@ -154,7 +182,10 @@
             </div>
           </div>
         </div>
-        <button type="button" class="sq-kids-stickers-cta" id="homeStickersBtn">✨ Stickers</button>
+        <div class="sq-kids-egg-actions">
+          <button type="button" class="sq-kids-stickers-cta" id="homeStickersBtn">✨ Stickers</button>
+          <button type="button" class="sq-kids-chest-pill" id="homeDailyChestPill" title="Daily 3-Star Treasure Chest">⭐ <span id="homeChestStarsTxt">0/3</span> Chest 🧰</button>
+        </div>
         <button type="button" class="sq-dw-today-btn sq-std-dress-btn" id="homeDressZippyBtn">👕 Closet</button>
       </div>
 
@@ -249,7 +280,7 @@
             <img decoding="async" src="assets/speakquest/kids_ico_speak.png" alt="Speak & Roar">
             <div class="sq-kcf-text">
               <strong>Speak &amp; Roar</strong>
-              <span class="sq-kcf-pill mint">16+ 🎤</span>
+              <span class="sq-kcf-pill mint" id="kidsCardSpeakPill">Roar Meter</span>
             </div>
           </div>
         </div>
@@ -274,10 +305,10 @@
           <span class="sq-card-live-pill purple sq-std-card-pill" id="cardPillGrammar">10 Slips 😂</span>
           <div class="sq-card-title-chip sq-std-card-title">Grammar Made Easy</div>
           <div class="sq-kids-card-face">
-            <img decoding="async" src="assets/speakquest/kids_ico_bubbles.png" alt="Bubble Pop!">
+            <img decoding="async" src="assets/speakquest/kids_ico_bubbles.png" alt="Playroom">
             <div class="sq-kcf-text">
-              <strong>Bubble Pop!</strong>
-              <span class="sq-kcf-pill purple">Arcade</span>
+              <strong>Playroom</strong>
+              <span class="sq-kcf-pill purple">3 Kid Games</span>
             </div>
           </div>
         </div>
@@ -852,6 +883,16 @@
         </div>
 
         <span class="speak-prompt-label">Speak This Sentence</span>
+      </div>
+
+      <!-- Kids Speak & Roar Rainbow Power Meter (Kids Mode only) -->
+      <div class="sq-kids-roar-card" id="kidsRoarPowerBar">
+        <div class="sq-kr-head">
+          <span>🦁 Sound Power Meter</span>
+          <span class="sq-kr-badge" id="kidsRoarStateTxt">🌱 Ready to Roar!</span>
+        </div>
+        <div class="sq-kr-track"><div class="sq-kr-fill" id="kidsRoarMeterFill" style="width: 18%;"></div></div>
+        <div class="sq-kr-steps"><span>🌱 Squeak</span><span>🌟 Super</span><span>🦁 MEGA ROAR!</span></div>
       </div>
 
       <!-- Target Sentence Card -->
@@ -1654,12 +1695,20 @@
       <!-- Top Header Bar -->
       <div class="games-header-bar">
         <button class="icon-back-btn" id="gamesArenaBackBtn" title="Back to Home">‹</button>
-        <h2 class="engine-header-title">Games Arena</h2>
+        <h2 class="engine-header-title" id="gamesArenaMainTitle">Games Arena</h2>
         <div class="games-xp-badge" id="gamesArenaXpBadge" title="Your XP Points">
           <span>⭐</span>
           <span id="gamesArenaXpVal">0</span>
           <span>XP</span>
         </div>
+        <button type="button" class="sq-kids-gem-pill" id="gamesKidsGemPill" title="Your Gems">💎 <span id="gamesKidsGemCount">45</span></button>
+      </div>
+
+      <!-- Clean Kids Playroom Mode Pills (Shown in Kids Mode instead of adult levels/games) -->
+      <div class="sq-playroom-tabs" id="kidsPlayroomNav">
+        <button type="button" class="sq-pr-tab active" data-kmode="bubblepop">🎈 Bubble Pop</button>
+        <button type="button" class="sq-pr-tab" data-kmode="dino">🦕 Hungry Dino</button>
+        <button type="button" class="sq-pr-tab" data-kmode="safari">🎧 Sound Safari</button>
       </div>
 
       <!-- Fluency Level Selector -->
@@ -1877,6 +1926,55 @@
           <div id="bubbleZippyMini" aria-hidden="true"></div>
           <span class="sq-bubble-hint-txt" id="bubbleFeedbackTxt">Tap the floating bubble matching the spoken word!</span>
           <button type="button" class="sq-inf-nav-btn primary" id="bubbleRestartBtn">New Round 🔄</button>
+        </div>
+      </div>
+
+      <!-- GAME 7: FEED HUNGRY DINO (KIDS PLAYROOM) -->
+      <div id="viewHungryDino" style="display: none;">
+        <div class="game-status-bar">
+          <div class="game-status-pill timer"><span>⏱️</span><span id="dinoTimer">45s</span></div>
+          <div class="game-status-pill combo"><span>🔥</span><span id="dinoCombo">Combo x1</span></div>
+          <div class="game-status-pill score"><span>⭐</span><span id="dinoScore">0 pts</span></div>
+        </div>
+        <div class="sq-bubble-prompt-bar">
+          <div>
+            <span class="sq-bubble-eyebrow">🍎 TAP &amp; FEED DINO!</span>
+            <h3 class="sq-bubble-target-word" id="dinoTargetPrompt">Feed Dino a word starting with B!</h3>
+          </div>
+          <button type="button" class="sq-dw-today-btn" id="dinoSpeakBtn">🔊 Hear</button>
+        </div>
+        <div class="sq-dino-meadow-stage">
+          <div class="sq-dino-mascot-row">
+            <img decoding="async" class="sq-dino-char-img" id="dinoCharImg" src="assets/speakquest/kids_playroom_dino.png" alt="Hungry Dino">
+            <div class="sq-chomp-burst" id="dinoChompBurst">😋 CHOMP! +20 ⭐</div>
+          </div>
+          <div class="sq-dino-orbs-grid" id="dinoFoodBubbles"></div>
+        </div>
+        <div class="sq-bubble-zippy-footer">
+          <div id="dinoZippyMini" aria-hidden="true"></div>
+          <span class="sq-bubble-hint-txt" id="dinoFeedbackTxt">Tap the yummy bubble Dino asks for!</span>
+          <button type="button" class="sq-inf-nav-btn primary" id="dinoNextBtn">Next Round ↻</button>
+        </div>
+      </div>
+
+      <!-- GAME 8: SOUND SAFARI (KIDS PLAYROOM) -->
+      <div id="viewSoundSafari" style="display: none;">
+        <div class="game-status-bar">
+          <div class="game-status-pill combo"><span>🎧</span><span id="safariRoundBadge">Clue 1 / 6</span></div>
+          <div class="game-status-pill score"><span>⭐</span><span id="safariScore">0 pts</span></div>
+        </div>
+        <div class="sq-bubble-prompt-bar">
+          <div>
+            <span class="sq-bubble-eyebrow">🐾 LISTEN &amp; SPOT THE BUDDY</span>
+            <h3 class="sq-bubble-target-word" id="safariCluePrompt">Who says "MOO" on the sunny farm?</h3>
+          </div>
+          <button type="button" class="sq-dw-today-btn" id="safariSpeakBtn">🔊 Hear</button>
+        </div>
+        <div class="sq-safari-grid" id="safariOptionsGrid"></div>
+        <div class="sq-bubble-zippy-footer">
+          <div id="safariZippyMini" aria-hidden="true"></div>
+          <span class="sq-bubble-hint-txt" id="safariFeedbackTxt">Listen to the sound clue and tap the match!</span>
+          <button type="button" class="sq-inf-nav-btn primary" id="safariNextBtn">Next Clue ↻</button>
         </div>
       </div>
     </section>
@@ -4428,6 +4526,39 @@
     </form>
 
     <button type="button" class="sq-guest-skip-footer" id="sqAuthGuestBtn">🎮 Continue as Guest (Preview 2 Free Levels) ➔</button>
+  </div>
+</div>
+
+<!-- TAP-TO-CRACK MYSTERY EGG HATCH CEREMONY OVERLAY (V63) -->
+<div class="sq-hatch-overlay" id="kidsEggHatchOverlay" role="dialog" aria-modal="true" aria-label="Mystery Egg Hatch Celebration">
+  <div class="sq-hatch-card">
+    <div class="sq-hatch-topbar">
+      <button type="button" class="icon-back-btn" id="hatchCloseBtn" title="Close">‹</button>
+      <h2 class="sq-hatch-title">Mystery Egg Hatch!</h2>
+      <span class="sq-kids-gem-pill" id="hatchGemBadge">💎 45</span>
+    </div>
+
+    <div class="sq-hatch-arena" id="hatchArenaBox">
+      <div class="sq-hatch-banner-pill" id="hatchPromptBanner">TAP THE EGG TO CRACK! ✨</div>
+      <div class="sq-hatch-taps-row">⚡ <span id="hatchTapCount">0</span> / 3</div>
+
+      <div class="sq-hatch-stage-center">
+        <span class="sq-hatch-sticker left" id="hatchLeftBadge" style="display:none;">🎉 NEW BUDDY!</span>
+        <span class="sq-hatch-sticker right" id="hatchRightBadge" style="display:none;">+15 💎</span>
+        <button type="button" class="sq-hatch-egg-btn" id="hatchEggTapBtn" title="Tap to crack open!">
+          <img id="hatchMainVisualImg" src="assets/speakquest/kids_mystery_egg.png" alt="Mystery Egg">
+        </button>
+      </div>
+
+      <div class="sq-hatch-ribbon" id="hatchUnlockedRibbon" style="display:none;">Dino Rex Unlocked! (1/12 Buddies)</div>
+    </div>
+
+    <div class="sq-treehouse-card">
+      <div class="sq-treehouse-title">🌳 Zippy’s Buddy Treehouse (Tap to Hear!)</div>
+      <div class="sq-treehouse-row" id="hatchTreehouseRow"></div>
+    </div>
+
+    <button type="button" class="sq-hatch-save-btn" id="hatchSaveCloseBtn">🦖 High-Five &amp; Save Buddy! ➔</button>
   </div>
 </div>
 

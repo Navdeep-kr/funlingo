@@ -2378,6 +2378,106 @@
     }
   ];
 
+  const KIDS_HERO_BACKDROPS = [
+    { id: 'castle', icon: '🏰', name: 'Castle Sky', cost: 0, desc: 'Magical purple aurora with glowing fairy castle spires.' },
+    { id: 'galaxy', icon: '🚀', name: 'Space Galaxy', cost: 25, desc: 'Twinkling cosmic stars, glowing moons & ringed planets!' },
+    { id: 'jungle', icon: '🦕', name: 'Dino Jungle', cost: 25, desc: 'Sunny emerald meadow & giant palm tree leaves!' }
+  ];
+
+  const KIDS_BUDDY_LINES = {
+    stk_owl: 'Hoo-hoo! Let’s blast off into English space!',
+    stk_frog: 'Ribbit! Super ninja jump and speak fast!',
+    stk_dino: 'Roar! Feed me yummy words in Hungry Dino!',
+    stk_cat: 'Meow! Taco Cat says you are awesome!',
+    stk_dog: 'Woof! Ready for a rocket ride, explorer?',
+    stk_uni: 'Sparkle! Believe in your magic voice!',
+    stk_bunny: 'Hop-hop! You speak so smoothly today!',
+    stk_panda: 'Yum! Bamboo crunch and high-five!',
+    stk_bear: 'Hugs! Barnaby Bear loves your story voice!',
+    stk_koala: 'Chill! Slow, calm English sounds great!',
+    stk_parrot: 'Squawk! Repeat after me like a pro!',
+    stk_penguin: 'Waddle! Captain Pip salutes your streak!'
+  };
+
+  const KIDS_HUNGRY_DINO_ROUNDS = [
+    {
+      prompt: 'Feed Dino a word starting with B!',
+      hint: 'Starts with letter B!',
+      answer: 'Banana',
+      choices: [
+        { word: 'Banana', icon: '🍌', color: 'gold' },
+        { word: 'Apple', icon: '🍎', color: 'coral' },
+        { word: 'Cookie', icon: '🍪', color: 'mint' },
+        { word: 'Star', icon: '⭐', color: 'sky' },
+        { word: 'Rocket', icon: '🚀', color: 'purple' }
+      ]
+    },
+    {
+      prompt: 'Feed Dino a sweet red fruit!',
+      answer: 'Apple',
+      choices: [
+        { word: 'Apple', icon: '🍎', color: 'coral' },
+        { word: 'Turtle', icon: '🐢', color: 'mint' },
+        { word: 'Bicycle', icon: '🚲', color: 'purple' },
+        { word: 'Star', icon: '⭐', color: 'gold' },
+        { word: 'Books', icon: '📚', color: 'sky' }
+      ]
+    },
+    {
+      prompt: 'Feed Dino something you fly to space in!',
+      answer: 'Rocket',
+      choices: [
+        { word: 'Rocket', icon: '🚀', color: 'purple' },
+        { word: 'Cookie', icon: '🍪', color: 'gold' },
+        { word: 'Puppy', icon: '🐶', color: 'mint' },
+        { word: 'Banana', icon: '🍌', color: 'coral' },
+        { word: 'Butterfly', icon: '🦋', color: 'sky' }
+      ]
+    },
+    {
+      prompt: 'Feed Dino a yummy baked snack!',
+      answer: 'Cookie',
+      choices: [
+        { word: 'Cookie', icon: '🍪', color: 'gold' },
+        { word: 'Train', icon: '🚂', color: 'sky' },
+        { word: 'Elephant', icon: '🐘', color: 'purple' },
+        { word: 'Guitar', icon: '🎸', color: 'coral' },
+        { word: 'Rainbow', icon: '🌈', color: 'mint' }
+      ]
+    },
+    {
+      prompt: 'Feed Dino a word starting with G!',
+      answer: 'Guitar',
+      choices: [
+        { word: 'Guitar', icon: '🎸', color: 'coral' },
+        { word: 'Banana', icon: '🍌', color: 'gold' },
+        { word: 'Castle', icon: '🏰', color: 'purple' },
+        { word: 'Turtle', icon: '🐢', color: 'mint' },
+        { word: 'Star', icon: '⭐', color: 'sky' }
+      ]
+    },
+    {
+      prompt: 'Feed Dino a cold sweet treat!',
+      answer: 'Ice Cream',
+      choices: [
+        { word: 'Ice Cream', icon: '🍦', color: 'coral' },
+        { word: 'Bicycle', icon: '🚲', color: 'purple' },
+        { word: 'Puppy', icon: '🐶', color: 'gold' },
+        { word: 'Turtle', icon: '🐢', color: 'mint' },
+        { word: 'Rocket', icon: '🚀', color: 'sky' }
+      ]
+    }
+  ];
+
+  const KIDS_SOUND_SAFARI_ROUNDS = [
+    { clue: 'Who says "MOO" on the sunny farm?', answer: 'Cow', choices: [{ word: 'Cow', icon: '🐮', color: 'mint' }, { word: 'Lion', icon: '🦁', color: 'gold' }, { word: 'Frog', icon: '🐸', color: 'sky' }, { word: 'Duck', icon: '🦆', color: 'purple' }] },
+    { clue: 'Who lets out a big jungle "ROAR!"?', answer: 'Lion', choices: [{ word: 'Lion', icon: '🦁', color: 'gold' }, { word: 'Bunny', icon: '🐰', color: 'coral' }, { word: 'Cat', icon: '🐱', color: 'purple' }, { word: 'Fish', icon: '🐠', color: 'sky' }] },
+    { clue: 'Who hops by the pond and says "RIBBIT"?', answer: 'Frog', choices: [{ word: 'Frog', icon: '🐸', color: 'mint' }, { word: 'Elephant', icon: '🐘', color: 'purple' }, { word: 'Puppy', icon: '🐶', color: 'gold' }, { word: 'Bee', icon: '🐝', color: 'coral' }] },
+    { clue: 'Who says "QUACK QUACK" while swimming?', answer: 'Duck', choices: [{ word: 'Duck', icon: '🦆', color: 'gold' }, { word: 'Owl', icon: '🦉', color: 'purple' }, { word: 'Tiger', icon: '🐯', color: 'coral' }, { word: 'Penguin', icon: '🐧', color: 'sky' }] },
+    { clue: 'Who zooms up high into starry space?', answer: 'Rocket', choices: [{ word: 'Rocket', icon: '🚀', color: 'purple' }, { word: 'Train', icon: '🚂', color: 'mint' }, { word: 'Bicycle', icon: '🚲', color: 'gold' }, { word: 'Boat', icon: '⛵', color: 'sky' }] },
+    { clue: 'Who wags a happy tail and says "WOOF!"?', answer: 'Puppy', choices: [{ word: 'Puppy', icon: '🐶', color: 'gold' }, { word: 'Duck', icon: '🦆', color: 'sky' }, { word: 'Lion', icon: '🦁', color: 'coral' }, { word: 'Panda', icon: '🐼', color: 'mint' }] }
+  ];
+
   window.SpeakQuestContentData = {
     DAILY_VOCAB_STREAM,
     getTodayVocabIndex,
@@ -2396,6 +2496,10 @@
     KIDS_PICTURE_WORDS,
     KIDS_ADVENTURE_CHATS,
     KIDS_SPEAKING_DECK,
+    KIDS_HERO_BACKDROPS,
+    KIDS_BUDDY_LINES,
+    KIDS_HUNGRY_DINO_ROUNDS,
+    KIDS_SOUND_SAFARI_ROUNDS,
     buildTrackModules
   };
 })();

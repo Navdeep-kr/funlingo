@@ -1,5 +1,5 @@
-// SpeakQuest Network-First PWA Service Worker v62
-const CACHE_NAME = 'speakquest-pwa-v62';
+// SpeakQuest Network-First PWA Service Worker v63
+const CACHE_NAME = 'speakquest-pwa-v63';
 const ASSETS = [
   './',
   './index.html',
@@ -57,7 +57,9 @@ const ASSETS = [
   './assets/speakquest/kids_stk_owl.png',
   './assets/speakquest/kids_stk_frog.png',
   './assets/speakquest/kids_stk_dino.png',
-  './assets/speakquest/kids_stk_cat.png'
+  './assets/speakquest/kids_stk_cat.png',
+  './assets/speakquest/kids_hatch_dino.png',
+  './assets/speakquest/kids_playroom_dino.png'
 ];
 
 self.addEventListener('install', (evt) => {

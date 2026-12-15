@@ -3279,17 +3279,38 @@
           let hatched = JSON.parse(localStorage.getItem('sq_kids_stickers') || '[]');
           if (!Array.isArray(hatched)) hatched = [];
           let eggProg = parseInt(localStorage.getItem('sq_egg_progress') || '0', 10) + 1;
+          let freshlyHatchedBuddy = null;
           if (eggProg >= 3 && buddies.length > hatched.length) {
             eggProg = 0;
             const nextBuddy = buddies.find(b => !hatched.includes(b.id));
             if (nextBuddy) {
               hatched.push(nextBuddy.id);
+              freshlyHatchedBuddy = nextBuddy;
               localStorage.setItem('sq_kids_stickers', JSON.stringify(hatched));
+              localStorage.setItem('sq_pending_hatch_buddy', nextBuddy.id);
               if (window.sounds?.playChestOpen) window.sounds.playChestOpen();
               if (typeof showToast === 'function') showToast(`🥚 Egg Hatched! New Sticker: ${nextBuddy.icon} ${nextBuddy.name}!`, nextBuddy.icon);
             }
           }
           localStorage.setItem('sq_egg_progress', String(eggProg));
+
+          // Update Daily 3-Star Treasure Chest progress
+          const chestDay = new Date().toISOString().slice(0, 10);
+          if (localStorage.getItem('sq_daily_chest_date') !== chestDay) {
+            localStorage.setItem('sq_daily_chest_date', chestDay);
+            localStorage.setItem('sq_daily_chest_stars', '1');
+            localStorage.removeItem('sq_daily_chest_claimed');
+          } else {
+            const curStars = Math.min(3, parseInt(localStorage.getItem('sq_daily_chest_stars') || '0', 10) + 1);
+            localStorage.setItem('sq_daily_chest_stars', String(curStars));
+          }
+          if (freshlyHatchedBuddy && localStorage.getItem('sq_kids_mode') === 'true' && typeof window.openKidsEggHatchCeremony === 'function') {
+            setTimeout(() => {
+              if (!document.getElementById('sqSheetOverlay')?.classList.contains('active')) {
+                window.openKidsEggHatchCeremony(freshlyHatchedBuddy.id);
+              }
+            }, 180);
+          }
         } catch (e) {}
         if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
         syncProgressAnalytics();
@@ -4545,6 +4566,12 @@
         const waveform = document.getElementById('speakingWaveformContainer');
         const feedback = document.getElementById('speechFeedbackBanner');
         const feedbackText = document.getElementById('speechFeedbackText');
+        const setKidsRoarMeter = (pct, txt) => {
+          const fill = document.getElementById('kidsRoarMeterFill');
+          const lbl = document.getElementById('kidsRoarStateTxt');
+          if (fill) fill.style.width = `${Math.max(12, Math.min(100, pct))}%`;
+          if (lbl) lbl.textContent = txt;
+        };
         let isRecording = false;
         if (micBtn && waveform && feedback) {
           micBtn.onclick = () => {
@@ -4555,16 +4582,19 @@
               waveform.classList.add('recording');
               feedback.className = 'speech-feedback-banner listening';
               feedbackText.textContent = 'Listening... Speak clearly into your mic!';
+              setKidsRoarMeter(48, '🌟 Listening... Roar loud!');
 
               window.SpeakQuestSpeechEngine.capture(targetText, {
                 onInterim: (heard) => {
                   feedbackText.textContent = `Heard: "${heard}"`;
+                  setKidsRoarMeter(68, '🔥 Keep going, superstar!');
                 },
                 onResult: (evalRes) => {
                   waveform.classList.remove('recording');
                   isRecording = false;
                   feedback.className = 'speech-feedback-banner success';
                   feedbackText.innerHTML = `✨ <strong>${evalRes.pct}% Match</strong> (${evalRes.matched}/${evalRes.total} words) • +10 XP<br><small style="display:inline-block;margin-top:4px;">${evalRes.highlightedHtml}</small>`;
+                  setKidsRoarMeter(evalRes.pct >= 75 ? 100 : 75, evalRes.pct >= 75 ? '🦁 MEGA ROAR! ⭐⭐⭐ (+10 XP)' : '🌟 Super Voice! (+10 XP)');
                   awardLearningXP(10);
                   if (evalRes.pct < 80 && window.SpeakQuestReviewEngine) {
                     window.SpeakQuestReviewEngine.enqueue({
@@ -4582,6 +4612,7 @@
                   isRecording = false;
                   feedback.className = 'speech-feedback-banner success';
                   feedbackText.innerHTML = `✨ Great Practice! ${reason} (+10 XP)`;
+                  setKidsRoarMeter(100, '🦁 MEGA ROAR! ⭐⭐⭐ (+10 XP)');
                   awardLearningXP(10);
                   if (sounds?.playLevelUp) sounds.playLevelUp();
                 }
@@ -4590,6 +4621,7 @@
               window.SpeakQuestSpeechEngine.stop();
               waveform.classList.remove('recording');
               feedback.style.display = 'none';
+              setKidsRoarMeter(18, '🌱 Ready to Roar!');
             }
           };
         }
@@ -5343,16 +5375,27 @@
           const gBannerTitle = document.getElementById('gamesBannerTitle');
           const gBannerDesc = document.getElementById('gamesBannerDesc');
           if (gBannerIcon) gBannerIcon.textContent = kidsOn ? '🎈' : '🎮';
-          if (gBannerPill) gBannerPill.textContent = kidsOn ? '🎈 BUBBLE ARCADE' : '⚡ XP BOOST • 5 GAMES';
-          if (gBannerTitle) gBannerTitle.textContent = kidsOn ? 'Word Bubble Pop & Sticker Games' : 'Fun Learning Games';
-          if (gBannerDesc) gBannerDesc.textContent = kidsOn ? 'Tap floating bubbles when you hear the word!' : 'Word Blitz, Scramble, Survival & Rush';
+          if (gBannerPill) gBannerPill.textContent = kidsOn ? '🎈 PLAYROOM ARCADE' : '⚡ XP BOOST • 5 GAMES';
+          if (gBannerTitle) gBannerTitle.textContent = kidsOn ? 'Playroom: Bubble Pop & Hungry Dino' : 'Fun Learning Games';
+          if (gBannerDesc) gBannerDesc.textContent = kidsOn ? 'Tap bubbles & feed friendly Dino!' : 'Word Blitz, Scramble, Survival & Rush';
 
-          // Sync Zippy Closet & Mystery Egg Card (#homeKidsClosetEggCard)
+          // Sync Kids Hero Backdrops (Castle Sky / Space Galaxy / Dino Jungle)
+          const heroStage = document.getElementById('kidsHeroZippyStage');
+          const heroBackdropBadge = document.getElementById('kidsHeroBackdropBadge');
+          const heroBackdropsBtn = document.getElementById('kidsHeroBackdropsBtn');
+          const activeBackdropId = localStorage.getItem('sq_kids_backdrop') || 'castle';
+          const backdropList = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_HERO_BACKDROPS) || [];
+          const activeBdObj = backdropList.find(b => b.id === activeBackdropId) || { id: 'castle', icon: '🏰', name: 'Castle Sky' };
+          if (heroStage) heroStage.setAttribute('data-kids-backdrop', activeBdObj.id);
+          if (heroBackdropBadge) heroBackdropBadge.textContent = `${activeBdObj.icon} ${activeBdObj.name}`;
+
+          // Sync Zippy Closet, 3-Star Daily Chest & Mystery Egg Card (#homeKidsClosetEggCard)
           if (typeof window.renderZippyTo === 'function') {
             window.renderZippyTo('homeClosetZippyMount', 'excited', 44);
           }
           const eggCountTxt = document.getElementById('homeEggCountTxt');
           const buddyCountChip = document.getElementById('homeBuddyCountChip');
+          const chestPill = document.getElementById('homeDailyChestPill');
           const dressBtn = document.getElementById('homeDressZippyBtn');
           const stickersBtn = document.getElementById('homeStickersBtn');
           const eggCardEl = document.getElementById('homeKidsClosetEggCard');
@@ -5370,7 +5413,232 @@
               im.classList.toggle('locked', !isUnl);
               im.classList.toggle('hatched', isUnl);
             });
+            if (chestPill) {
+              const todayStr = new Date().toISOString().slice(0, 10);
+              const isToday = localStorage.getItem('sq_daily_chest_date') === todayStr;
+              const starsNow = isToday ? Math.min(3, parseInt(localStorage.getItem('sq_daily_chest_stars') || '0', 10)) : 0;
+              const chestClaimed = isToday && localStorage.getItem('sq_daily_chest_claimed') === 'true';
+              chestPill.classList.toggle('ready', starsNow >= 3 && !chestClaimed);
+              chestPill.classList.toggle('claimed', chestClaimed);
+              chestPill.innerHTML = chestClaimed
+                ? '✓ Chest Claimed!'
+                : (starsNow >= 3 ? '🎁 Open Chest +25💎' : `⭐ <span id="homeChestStarsTxt">${starsNow}/3</span> Chest 🧰`);
+              chestPill.onclick = (e) => {
+                if (e) e.stopPropagation();
+                if (chestClaimed) {
+                  if (sounds?.playPop) sounds.playPop();
+                  if (typeof showToast === 'function') showToast('Today’s 3-Star Chest already opened! Come back tomorrow!', '🧰');
+                  return;
+                }
+                if (starsNow < 3) {
+                  if (sounds?.playPop) sounds.playPop();
+                  if (typeof showToast === 'function') showToast(`Finish ${3 - starsNow} more quest${3 - starsNow > 1 ? 's' : ''} or game${3 - starsNow > 1 ? 's' : ''} to open your +25 💎 Chest!`, '⭐');
+                  return;
+                }
+                localStorage.setItem('sq_daily_chest_claimed', 'true');
+                const gNew = parseInt(localStorage.getItem('sq_user_gems') || '45', 10) + 25;
+                localStorage.setItem('sq_user_gems', String(gNew));
+                if (window.appState) window.appState.gems = gNew;
+                if (sounds?.playChestOpen) sounds.playChestOpen();
+                if (typeof showToast === 'function') showToast('🧰 3-Star Treasure Chest Opened! +25 💎 Gems!', '💎');
+                syncHomeGoalAndStreak();
+              };
+            }
           } catch (e) {}
+
+          if (!window.openKidsBackdropsSheet) {
+            window.openKidsBackdropsSheet = function() {
+              const list = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_HERO_BACKDROPS) || [];
+              let ownedBd = ['castle'];
+              try {
+                ownedBd = JSON.parse(localStorage.getItem('sq_kids_backdrops_owned') || '["castle"]') || ['castle'];
+              } catch (e) {}
+              const curBd = localStorage.getItem('sq_kids_backdrop') || 'castle';
+              const gNow = parseInt(localStorage.getItem('sq_user_gems') || '45', 10);
+              const renderBd = () => {
+                const html = `
+                  <div class="sq-closet-sheet-stage" style="margin-bottom:10px;">
+                    <div class="sq-closet-ribbon"><span>🎨 Hero Backdrops</span></div>
+                    <p style="color:#EDE9FE; font-size:0.8rem; text-align:center; margin:6px 0 0;">Pick a magical sky behind Zippy on your Home screen!</p>
+                    <div class="sq-closet-gem-pill">💎 ${parseInt(localStorage.getItem('sq_user_gems') || String(gNow), 10)} Gems</div>
+                  </div>
+                  <div class="sq-closet-grid">
+                    ${list.map(b => {
+                      const isUnl = b.cost === 0 || ownedBd.includes(b.id);
+                      const isEq = (localStorage.getItem('sq_kids_backdrop') || 'castle') === b.id;
+                      return `
+                        <button type="button" class="sq-closet-item-btn ${isEq ? 'equipped' : ''}" data-bd-id="${b.id}">
+                          <span class="sq-cl-icon">${b.icon}</span>
+                          <span class="sq-cl-name">${b.name}</span>
+                          <span class="sq-cl-price">${isEq ? '✓ Active' : (isUnl ? 'Equip Free' : `${b.cost} 💎`)}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                `;
+                if (typeof window.openSqSheet === 'function') {
+                  window.openSqSheet('🎨 Zippy’s Hero Backdrops', html);
+                  document.querySelectorAll('#sqSheetBody [data-bd-id]').forEach(btn => {
+                    btn.onclick = () => {
+                      const b = list.find(x => x.id === btn.dataset.bdId);
+                      if (!b) return;
+                      let remGems = parseInt(localStorage.getItem('sq_user_gems') || '45', 10);
+                      const isUnl = b.cost === 0 || ownedBd.includes(b.id);
+                      if (!isUnl) {
+                        if (remGems < b.cost) {
+                          if (sounds?.playWrong) sounds.playWrong();
+                          if (typeof showToast === 'function') showToast(`Need ${b.cost} 💎! Open Daily Chest or Playroom to earn Gems!`, '💎');
+                          return;
+                        }
+                        remGems -= b.cost;
+                        ownedBd.push(b.id);
+                        localStorage.setItem('sq_user_gems', String(remGems));
+                        localStorage.setItem('sq_kids_backdrops_owned', JSON.stringify(ownedBd));
+                        if (sounds?.playGemSpend) sounds.playGemSpend();
+                      }
+                      localStorage.setItem('sq_kids_backdrop', b.id);
+                      if (sounds?.playSuccessChime) sounds.playSuccessChime();
+                      renderBd();
+                      syncHomeGoalAndStreak();
+                    };
+                  });
+                }
+              };
+              renderBd();
+            };
+          }
+
+          if (!window.openKidsEggHatchCeremony) {
+            window.closeKidsEggHatchCeremony = function() {
+              const ov = document.getElementById('kidsEggHatchOverlay');
+              if (ov) ov.classList.remove('active');
+            };
+            window.openKidsEggHatchCeremony = function(buddyId) {
+              const ov = document.getElementById('kidsEggHatchOverlay');
+              const buddies = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_STICKER_BUDDIES) || [];
+              const lines = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_BUDDY_LINES) || {};
+              let hatched = [];
+              try { hatched = JSON.parse(localStorage.getItem('sq_kids_stickers') || '[]') || []; } catch (e) {}
+              const targetBuddy = buddies.find(b => b.id === buddyId) || buddies.find(b => hatched.includes(b.id)) || buddies[0];
+              if (!ov || !targetBuddy) return;
+
+              let taps = 0;
+              const tapCountEl = document.getElementById('hatchTapCount');
+              const bannerEl = document.getElementById('hatchPromptBanner');
+              const leftBadge = document.getElementById('hatchLeftBadge');
+              const rightBadge = document.getElementById('hatchRightBadge');
+              const ribbonEl = document.getElementById('hatchUnlockedRibbon');
+              const mainImg = document.getElementById('hatchMainVisualImg');
+              const gemEl = document.getElementById('hatchGemBadge');
+              const eggBtn = document.getElementById('hatchEggTapBtn');
+              const treeRow = document.getElementById('hatchTreehouseRow');
+              const closeBtn = document.getElementById('hatchCloseBtn');
+              const saveBtn = document.getElementById('hatchSaveCloseBtn');
+
+              const updateGemsBadge = () => {
+                if (gemEl) gemEl.textContent = `💎 ${parseInt(localStorage.getItem('sq_user_gems') || '45', 10)}`;
+              };
+              const drawTreehouse = () => {
+                if (!treeRow) return;
+                const showList = buddies.slice(0, 4);
+                treeRow.innerHTML = showList.map((b, idx) => {
+                  const unl = hatched.includes(b.id);
+                  const isCur = b.id === targetBuddy.id && taps >= 3;
+                  return `
+                    <button type="button" class="sq-treehouse-buddy ${unl ? 'unlocked' : 'locked'} ${isCur ? 'fresh' : ''}" data-th-buddy="${b.id}">
+                      ${isCur ? '<span class="sq-th-new-tag">NEW!</span>' : ''}
+                      ${unl && b.img ? `<img src="${b.img}" alt="${b.name}">` : `<span class="sq-th-em">${unl ? b.icon : `Egg #${idx + 1}`}</span>`}
+                      <span class="sq-th-badge">${unl ? '🔊' : '🔒'}</span>
+                    </button>
+                  `;
+                }).join('');
+                treeRow.querySelectorAll('[data-th-buddy]').forEach(btn => {
+                  btn.onclick = () => {
+                    const b = buddies.find(x => x.id === btn.dataset.thBuddy);
+                    if (!b) return;
+                    if (!hatched.includes(b.id)) {
+                      if (sounds?.playWrong) sounds.playWrong();
+                      if (typeof showToast === 'function') showToast(`Finish 3 quests/games to hatch ${b.name}!`, '🥚');
+                      return;
+                    }
+                    btn.classList.remove('pop');
+                    void btn.offsetWidth;
+                    btn.classList.add('pop');
+                    if (sounds?.playBubble) sounds.playBubble();
+                    const phrase = lines[b.id] || `Hi! I am ${b.name}! Let us speak English!`;
+                    speakTextClean(phrase, 0.96, 1.12);
+                    if (typeof showToast === 'function') showToast(`${b.icon} ${b.name}: "${phrase}"`, b.icon);
+                  };
+                });
+              };
+
+              if (tapCountEl) tapCountEl.textContent = '0';
+              if (bannerEl) bannerEl.textContent = 'TAP THE EGG TO CRACK! ✨';
+              if (leftBadge) leftBadge.style.display = 'none';
+              if (rightBadge) rightBadge.style.display = 'none';
+              if (ribbonEl) ribbonEl.style.display = 'none';
+              if (mainImg) {
+                mainImg.src = 'assets/speakquest/kids_mystery_egg.png';
+                mainImg.classList.remove('cracked-pop');
+              }
+              if (saveBtn) saveBtn.textContent = `${targetBuddy.icon} High-Five & Save Buddy! ➔`;
+              updateGemsBadge();
+              drawTreehouse();
+              ov.classList.add('active');
+
+              const doCrack = () => {
+                if (taps >= 3) {
+                  const p = lines[targetBuddy.id] || `Yay! ${targetBuddy.name} is ready to play!`;
+                  speakTextClean(p, 0.96, 1.12);
+                  return;
+                }
+                taps++;
+                if (tapCountEl) tapCountEl.textContent = String(taps);
+                if (eggBtn) {
+                  eggBtn.classList.remove('shaking');
+                  void eggBtn.offsetWidth;
+                  eggBtn.classList.add('shaking');
+                }
+                if (sounds?.playBubble) sounds.playBubble();
+                if (taps < 3) {
+                  if (bannerEl) bannerEl.textContent = taps === 1 ? 'CRACK! TAP AGAIN! 💥' : 'ALMOST OPEN! ONE MORE TAP! ✨';
+                  return;
+                }
+                // Hatched at 3 taps!
+                if (!hatched.includes(targetBuddy.id)) {
+                  hatched.push(targetBuddy.id);
+                  localStorage.setItem('sq_kids_stickers', JSON.stringify(hatched));
+                }
+                const gPlus = parseInt(localStorage.getItem('sq_user_gems') || '45', 10) + 15;
+                localStorage.setItem('sq_user_gems', String(gPlus));
+                updateGemsBadge();
+                if (bannerEl) bannerEl.textContent = `🎉 ${targetBuddy.name.toUpperCase()} HATCHED!`;
+                if (leftBadge) leftBadge.style.display = 'inline-block';
+                if (rightBadge) rightBadge.style.display = 'inline-block';
+                if (ribbonEl) {
+                  ribbonEl.style.display = 'inline-block';
+                  ribbonEl.textContent = `${targetBuddy.name} Unlocked! (${hatched.length}/${buddies.length || 12} Buddies)`;
+                }
+                if (mainImg) {
+                  mainImg.src = targetBuddy.id === 'stk_dino' || !targetBuddy.img
+                    ? 'assets/speakquest/kids_hatch_dino.png'
+                    : targetBuddy.img;
+                  mainImg.classList.add('cracked-pop');
+                }
+                if (sounds?.playSuccessChime) sounds.playSuccessChime();
+                speakTextClean(lines[targetBuddy.id] || `${targetBuddy.name} unlocked! Yay!`, 0.96, 1.12);
+                drawTreehouse();
+                syncHomeGoalAndStreak();
+              };
+
+              if (eggBtn) eggBtn.onclick = doCrack;
+              if (closeBtn) closeBtn.onclick = window.closeKidsEggHatchCeremony;
+              if (saveBtn) saveBtn.onclick = () => {
+                if (taps < 3) { taps = 2; doCrack(); }
+                else { window.closeKidsEggHatchCeremony(); }
+              };
+            };
+          }
 
           if (!window.openZippyClosetSheet) {
             window.openZippyClosetSheet = function(tab = 'closet') {
@@ -5410,23 +5678,42 @@
                       `;
                     }).join('')}
                   </div>
-                  <h4 style="margin:14px 0 6px; font-weight:900; color:var(--text-primary);">🥚 Sticker Album (${hatched.length}/${buddies.length} Hatched)</h4>
-                  <p style="font-size:0.75rem; color:#64748B; margin:0 0 8px;">Finish 3 lessons or games to crack open a new Buddy Sticker!</p>
+                  <h4 style="margin:14px 0 6px; font-weight:900; color:var(--text-primary);">🌳 Buddy Treehouse (${hatched.length}/${buddies.length} Hatched — Tap to Hear!)</h4>
+                  <p style="font-size:0.75rem; color:#64748B; margin:0 0 8px;">Finish 3 quests or games to crack open a Buddy Egg! Tap hatched buddies to hear them talk.</p>
                   <div class="sq-sticker-album-grid">
                     ${buddies.map((b, i) => {
                       const unl = hatched.includes(b.id);
                       return `
-                        <div class="sq-sticker-tile ${unl ? 'unlocked' : ''}">
+                        <button type="button" class="sq-sticker-tile ${unl ? 'unlocked' : ''}" data-album-buddy="${b.id}">
                           ${unl && b.img ? `<img class="sq-stk-img" src="${b.img}" alt="${b.name}">` : `<span class="sq-stk-em">${unl ? b.icon : '🔒'}</span>`}
-                          <span class="sq-stk-nm">${unl ? b.name : `Egg #${i + 1}`}</span>
-                        </div>
+                          <span class="sq-stk-nm">${unl ? `${b.name} 🔊` : `Egg #${i + 1}`}</span>
+                        </button>
                       `;
                     }).join('')}
                   </div>
                 `;
                 if (typeof window.openSqSheet === 'function') {
-                  window.openSqSheet(tab === 'stickers' ? '🥚 Mystery Eggs & Stickers' : '👕 Zippy’s Closet & Stickers', bodyHtml);
+                  window.openSqSheet(tab === 'stickers' ? '🥚 Mystery Eggs & Treehouse' : '👕 Zippy’s Closet & Treehouse', bodyHtml);
                   if (!useHdSpotlight && typeof window.renderZippyTo === 'function') window.renderZippyTo('sheetZippyStageMount', 'excited', 76);
+                  document.querySelectorAll('#sqSheetBody [data-album-buddy]').forEach(tile => {
+                    tile.onclick = () => {
+                      const bId = tile.dataset.albumBuddy;
+                      const b = buddies.find(x => x.id === bId);
+                      if (!b) return;
+                      if (!hatched.includes(bId)) {
+                        if (typeof window.openKidsEggHatchCeremony === 'function') {
+                          window.closeSqSheet();
+                          window.openKidsEggHatchCeremony(bId);
+                        }
+                        return;
+                      }
+                      const lines = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_BUDDY_LINES) || {};
+                      const line = lines[bId] || `Hi! I am ${b.name}!`;
+                      if (sounds?.playBubble) sounds.playBubble();
+                      speakTextClean(line, 0.96, 1.12);
+                      if (typeof showToast === 'function') showToast(`${b.icon} ${b.name}: "${line}"`, b.icon);
+                    };
+                  });
                   document.querySelectorAll('#sqSheetBody [data-gear-id]').forEach(btn => {
                     btn.onclick = () => {
                       const it = items.find(x => x.id === btn.dataset.gearId);
@@ -5464,6 +5751,8 @@
           if (heroDressBtn) heroDressBtn.onclick = (e) => { if (e) e.stopPropagation(); window.openZippyClosetSheet('closet'); };
           if (heroOwlBtn) heroOwlBtn.onclick = () => window.openZippyClosetSheet('closet');
           if (headerGemPill) headerGemPill.onclick = () => window.openZippyClosetSheet('closet');
+          if (heroBackdropsBtn) heroBackdropsBtn.onclick = (e) => { if (e) e.stopPropagation(); window.openKidsBackdropsSheet(); };
+          if (heroBackdropBadge) heroBackdropBadge.onclick = (e) => { if (e) e.stopPropagation(); window.openKidsBackdropsSheet(); };
 
           // Sync Daily Mystery Crate & 2x XP Status
           const crateCard = document.getElementById('homeMysteryCrateCard');
@@ -5594,6 +5883,7 @@
           if (sounds && sounds.playPop) sounds.playPop();
         }
         function openSqSheet(titleText, htmlContent) {
+          if (typeof window.closeKidsEggHatchCeremony === 'function') window.closeKidsEggHatchCeremony();
           if (sheetTitle) sheetTitle.textContent = titleText;
           if (sheetBody) sheetBody.innerHTML = htmlContent;
           if (sheetOverlay) sheetOverlay.classList.add('active');
@@ -7339,16 +7629,192 @@
         }, 1000);
       }
 
-      window.openBubblePopGameMode = function() {
-        currentMode = 'bubblepop';
-        switchScreen('gamesArena');
-        document.querySelectorAll('.games-mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === 'bubblepop'));
-        ['viewWordBlitz', 'viewSentenceScramble', 'viewVoiceEcho', 'viewGrammarRush', 'viewSurvivalBoss'].forEach(id => {
+      // -------------------------------------------------------------
+      // 7. KIDS PLAYROOM ARCADE (HUNGRY DINO & SOUND SAFARI)
+      // -------------------------------------------------------------
+      let dinoTimerInterval = null;
+      let dinoTimeLeft = 45;
+      let dinoScore = 0;
+      let dinoCombo = 1;
+      let dinoRoundIdx = 0;
+      let safariIdx = 0;
+      let safariScore = 0;
+
+      function stopDinoTimer() {
+        if (dinoTimerInterval) { clearInterval(dinoTimerInterval); dinoTimerInterval = null; }
+      }
+
+      function renderHungryDinoRound() {
+        const rounds = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_HUNGRY_DINO_ROUNDS) || [];
+        const stage = document.getElementById('dinoFoodBubbles');
+        const promptEl = document.getElementById('dinoTargetPrompt');
+        const scoreEl = document.getElementById('dinoScore');
+        const comboEl = document.getElementById('dinoCombo');
+        const fbEl = document.getElementById('dinoFeedbackTxt');
+        const chompEl = document.getElementById('dinoChompBurst');
+        if (!stage || !rounds.length) return;
+
+        const r = rounds[dinoRoundIdx % rounds.length];
+        if (promptEl) promptEl.textContent = r.prompt;
+        if (scoreEl) scoreEl.textContent = `${dinoScore} pts`;
+        if (comboEl) comboEl.textContent = `Combo x${dinoCombo}`;
+        if (chompEl) chompEl.classList.remove('active');
+        if (typeof window.renderZippyTo === 'function') window.renderZippyTo('dinoZippyMini', 'happy', 38);
+
+        const orbs = [...r.choices].sort(() => Math.random() - 0.5);
+        stage.innerHTML = orbs.map((c, idx) => `
+          <button type="button" class="sq-bubble-orb sq-dino-orb color-${c.color}" data-dino-w="${c.word}" style="animation-delay:${(idx * 0.16).toFixed(2)}s;">
+            <span class="sq-bubble-em">${c.icon}</span>
+            <span class="sq-bubble-lbl">${c.word}</span>
+          </button>
+        `).join('');
+
+        stage.querySelectorAll('[data-dino-w]').forEach(btn => {
+          btn.onclick = () => {
+            if (btn.classList.contains('popped')) return;
+            const w = btn.dataset.dinoW;
+            if (w === r.answer) {
+              btn.classList.add('popped');
+              const pts = 20 * dinoCombo;
+              dinoScore += pts;
+              dinoCombo = Math.min(4, dinoCombo + 1);
+              if (chompEl) {
+                chompEl.textContent = `😋 CHOMP! +${pts} ⭐`;
+                chompEl.classList.add('active');
+              }
+              if (scoreEl) scoreEl.textContent = `${dinoScore} pts`;
+              if (comboEl) comboEl.textContent = `Combo x${dinoCombo}`;
+              if (fbEl) fbEl.textContent = `Woohoo! Dino loved that ${w}! (+${pts} ⭐)`;
+              if (typeof window.renderZippyTo === 'function') window.renderZippyTo('dinoZippyMini', 'excited', 38);
+              if (sounds?.playKaraokeStep) sounds.playKaraokeStep(dinoCombo);
+              setTimeout(() => {
+                if (dinoTimeLeft > 0 && currentMode === 'dino') {
+                  dinoRoundIdx++;
+                  renderHungryDinoRound();
+                }
+              }, 550);
+            } else {
+              btn.classList.add('wobble');
+              dinoCombo = 1;
+              if (comboEl) comboEl.textContent = 'Combo x1';
+              if (sounds?.playWrong) sounds.playWrong();
+              if (fbEl) fbEl.textContent = `Not ${w}! Listen closely & feed Dino!`;
+              setTimeout(() => btn.classList.remove('wobble'), 400);
+            }
+          };
+        });
+      }
+
+      function initHungryDinoGame() {
+        stopDinoTimer();
+        dinoTimeLeft = 45;
+        dinoScore = 0;
+        dinoCombo = 1;
+        const timerEl = document.getElementById('dinoTimer');
+        if (timerEl) timerEl.textContent = '45s';
+        renderHungryDinoRound();
+        dinoTimerInterval = setInterval(() => {
+          dinoTimeLeft--;
+          if (timerEl) timerEl.textContent = `${dinoTimeLeft}s`;
+          if (dinoTimeLeft <= 0) {
+            stopDinoTimer();
+            addRewards(dinoScore + 25, 6, '🦕 Hungry Dino Full!', `Yum! You fed Dino for ${dinoScore} pts!`);
+          }
+        }, 1000);
+      }
+
+      function renderSoundSafariRound() {
+        const rounds = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_SOUND_SAFARI_ROUNDS) || [];
+        const grid = document.getElementById('safariOptionsGrid');
+        const clueEl = document.getElementById('safariCluePrompt');
+        const roundEl = document.getElementById('safariRoundBadge');
+        const scoreEl = document.getElementById('safariScore');
+        const fbEl = document.getElementById('safariFeedbackTxt');
+        if (!grid || !rounds.length) return;
+
+        const r = rounds[safariIdx % rounds.length];
+        if (clueEl) clueEl.textContent = r.clue;
+        if (roundEl) roundEl.textContent = `Clue ${(safariIdx % rounds.length) + 1} / ${rounds.length}`;
+        if (scoreEl) scoreEl.textContent = `${safariScore} pts`;
+        if (typeof window.renderZippyTo === 'function') window.renderZippyTo('safariZippyMini', 'curious', 38);
+
+        grid.innerHTML = r.choices.map(c => `
+          <button type="button" class="sq-safari-card color-${c.color}" data-safari-w="${c.word}">
+            <span class="sq-safari-icon">${c.icon}</span>
+            <span class="sq-safari-lbl">${c.word}</span>
+          </button>
+        `).join('');
+
+        grid.querySelectorAll('[data-safari-w]').forEach(btn => {
+          btn.onclick = () => {
+            if (btn.classList.contains('correct')) return;
+            const picked = btn.dataset.safariW;
+            if (picked === r.answer) {
+              btn.classList.add('correct');
+              safariScore += 20;
+              if (scoreEl) scoreEl.textContent = `${safariScore} pts`;
+              if (fbEl) fbEl.textContent = `🎉 Yes! It’s the ${r.answer}! (+20 ⭐)`;
+              if (typeof window.renderZippyTo === 'function') window.renderZippyTo('safariZippyMini', 'excited', 38);
+              if (sounds?.playCorrect) sounds.playCorrect();
+              if (typeof window.awardLearningXP === 'function') window.awardLearningXP(10, `🎧 Sound Safari Match: ${r.answer}!`);
+              setTimeout(() => {
+                if (currentMode === 'safari') {
+                  safariIdx++;
+                  renderSoundSafariRound();
+                }
+              }, 650);
+            } else {
+              btn.classList.add('wrong');
+              if (sounds?.playWrong) sounds.playWrong();
+              if (fbEl) fbEl.textContent = `Oops! Listen again — who says that?`;
+              setTimeout(() => btn.classList.remove('wrong'), 420);
+            }
+          };
+        });
+      }
+
+      function switchPlayroomSubview(mode) {
+        currentMode = mode;
+        const isKids = localStorage.getItem('sq_kids_mode') === 'true';
+        const gTitle = document.getElementById('gamesArenaMainTitle');
+        if (gTitle) gTitle.textContent = isKids ? 'Playroom Arcade 🎮' : 'Games Arena';
+        const gGem = document.getElementById('gamesKidsGemCount');
+        if (gGem) gGem.textContent = localStorage.getItem('sq_user_gems') || '45';
+
+        stopBubblePopTimer();
+        stopDinoTimer();
+        clearInterval(blitzTimerInterval);
+        stopSurvivalTimer();
+
+        document.querySelectorAll('.games-mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+        document.querySelectorAll('#kidsPlayroomNav .sq-pr-tab').forEach(t => t.classList.toggle('active', t.dataset.kmode === mode));
+
+        ['viewWordBlitz', 'viewSentenceScramble', 'viewVoiceEcho', 'viewGrammarRush', 'viewSurvivalBoss', 'viewBubblePop', 'viewHungryDino', 'viewSoundSafari'].forEach(id => {
           const el = document.getElementById(id); if (el) el.style.display = 'none';
         });
-        const vb = document.getElementById('viewBubblePop');
-        if (vb) vb.style.display = 'block';
-        initBubblePopGame();
+        if (mode === 'bubblepop') {
+          const el = document.getElementById('viewBubblePop'); if (el) el.style.display = 'block';
+          initBubblePopGame();
+        } else if (mode === 'dino') {
+          const el = document.getElementById('viewHungryDino'); if (el) el.style.display = 'block';
+          initHungryDinoGame();
+        } else if (mode === 'safari') {
+          const el = document.getElementById('viewSoundSafari'); if (el) el.style.display = 'block';
+          renderSoundSafariRound();
+        }
+      }
+
+      window.openBubblePopGameMode = function() {
+        switchScreen('gamesArena');
+        switchPlayroomSubview('bubblepop');
+      };
+      window.openHungryDinoGameMode = function() {
+        switchScreen('gamesArena');
+        switchPlayroomSubview('dino');
+      };
+      window.openSoundSafariGameMode = function() {
+        switchScreen('gamesArena');
+        switchPlayroomSubview('safari');
       };
 
       // Global lifecycle hooks for switchScreen
@@ -7356,12 +7822,19 @@
         clearInterval(blitzTimerInterval);
         stopSurvivalTimer();
         stopBubblePopTimer();
+        stopDinoTimer();
       };
 
       window.openGamesArenaMode = function() {
         clearInterval(blitzTimerInterval);
         stopSurvivalTimer();
         stopBubblePopTimer();
+        stopDinoTimer();
+        const isKids = localStorage.getItem('sq_kids_mode') === 'true';
+        const gTitle = document.getElementById('gamesArenaMainTitle');
+        if (gTitle) gTitle.textContent = isKids ? 'Playroom Arcade 🎮' : 'Games Arena';
+        const gGem = document.getElementById('gamesKidsGemCount');
+        if (gGem) gGem.textContent = localStorage.getItem('sq_user_gems') || '45';
         const storedLvl = localStorage.getItem('sq_user_level');
         if (storedLvl && GAMES_DATA[storedLvl]) currentLevel = storedLvl;
         userXP = parseInt(localStorage.getItem('sq_user_xp') || userXP, 10);
@@ -7372,6 +7845,8 @@
         if (currentMode === 'grammar') initGrammarRush();
         if (currentMode === 'survival') initSurvivalBoss();
         if (currentMode === 'bubblepop') initBubblePopGame();
+        if (currentMode === 'dino') initHungryDinoGame();
+        if (currentMode === 'safari') renderSoundSafariRound();
       };
 
       // -------------------------------------------------------------
@@ -7458,6 +7933,10 @@
             if (viewGrammar) viewGrammar.style.display = currentMode === 'grammar' ? 'block' : 'none';
             if (viewSurvival) viewSurvival.style.display = currentMode === 'survival' ? 'block' : 'none';
             if (viewBubble) viewBubble.style.display = currentMode === 'bubblepop' ? 'block' : 'none';
+            const viewDinoEl = document.getElementById('viewHungryDino');
+            const viewSafariEl = document.getElementById('viewSoundSafari');
+            if (viewDinoEl) viewDinoEl.style.display = 'none';
+            if (viewSafariEl) viewSafariEl.style.display = 'none';
 
             if (currentMode === 'blitz') initWordBlitz();
             if (currentMode === 'scramble') initSentenceScramble();
@@ -7481,6 +7960,34 @@
           }
         };
         if (bRestart) bRestart.onclick = () => { if (sounds?.playPop) sounds.playPop(); initBubblePopGame(); };
+
+        // Kids Playroom Arcade navigation & game buttons
+        document.querySelectorAll('#kidsPlayroomNav .sq-pr-tab').forEach(tab => {
+          tab.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            switchPlayroomSubview(tab.dataset.kmode || 'bubblepop');
+          };
+        });
+        const gamesGemPill = document.getElementById('gamesKidsGemPill');
+        if (gamesGemPill) gamesGemPill.onclick = () => { if (typeof window.openZippyClosetSheet === 'function') window.openZippyClosetSheet('closet'); };
+
+        const dSpeak = document.getElementById('dinoSpeakBtn');
+        const dNext = document.getElementById('dinoNextBtn');
+        if (dSpeak) dSpeak.onclick = () => {
+          const rounds = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_HUNGRY_DINO_ROUNDS) || [];
+          const r = rounds[dinoRoundIdx % rounds.length];
+          if (r) speakTextClean(r.prompt, 0.9);
+        };
+        if (dNext) dNext.onclick = () => { dinoRoundIdx++; if (sounds?.playPop) sounds.playPop(); renderHungryDinoRound(); };
+
+        const sSpeak = document.getElementById('safariSpeakBtn');
+        const sNext = document.getElementById('safariNextBtn');
+        if (sSpeak) sSpeak.onclick = () => {
+          const rounds = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_SOUND_SAFARI_ROUNDS) || [];
+          const r = rounds[safariIdx % rounds.length];
+          if (r) speakTextClean(r.clue, 0.88);
+        };
+        if (sNext) sNext.onclick = () => { safariIdx++; if (sounds?.playPop) sounds.playPop(); renderSoundSafariRound(); };
 
         const srvSwitchBtn = document.getElementById('survivalNextMissionBtn');
         const srvRestartBtn = document.getElementById('survivalRestartBtn');
