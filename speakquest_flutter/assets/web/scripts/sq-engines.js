@@ -2241,18 +2241,7 @@
         const viewAllBtn = document.getElementById('learningViewAllBtn');
         if (viewAllBtn) viewAllBtn.onclick = openLearnHub;
         const cardDaily = document.getElementById('cardDailyLessons');
-        if (cardDaily) {
-          cardDaily.onclick = () => {
-            if (localStorage.getItem('sq_kids_mode') === 'true') {
-              if (sounds?.playPop) sounds.playPop();
-              currentTrackId = 'basics';
-              renderCourseDetail();
-              switchScreen('courseDetail');
-              return;
-            }
-            openLearnHub();
-          };
-        }
+        if (cardDaily) cardDaily.onclick = openLearnHub;
 
         // Back buttons
         const backHomeBtn = document.getElementById('learnHubBackHomeBtn');
@@ -3208,11 +3197,10 @@
 
         window.openListenAndShadowMode = function() {
           listenBlindMode = true;
-          if (localStorage.getItem('sq_kids_mode') === 'true') listenPack = 'kids_stories';
           renderListenLearnScreen();
           switchScreen('listenLearn');
           if (typeof showToast === 'function') {
-            showToast('🎧 Listen & Learn Studio: Listen first, shadow, or catch the missing word!', '🎧');
+            showToast('🎧 Listen & Storyland Studio: Listen first, shadow, or switch to Kids Tales!', '🎧');
           }
         };
         if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
@@ -3304,9 +3292,11 @@
             const curStars = Math.min(3, parseInt(localStorage.getItem('sq_daily_chest_stars') || '0', 10) + 1);
             localStorage.setItem('sq_daily_chest_stars', String(curStars));
           }
-          if (freshlyHatchedBuddy && localStorage.getItem('sq_kids_mode') === 'true' && typeof window.openKidsEggHatchCeremony === 'function') {
+          if (freshlyHatchedBuddy && typeof window.openKidsEggHatchCeremony === 'function') {
             setTimeout(() => {
-              if (!document.getElementById('sqSheetOverlay')?.classList.contains('active')) {
+              const onHome = document.getElementById('learnScreen')?.classList.contains('active');
+              const modalBusy = document.getElementById('sqSheetOverlay')?.classList.contains('active') || document.getElementById('gameRewardModal')?.classList.contains('active');
+              if (onHome && !modalBusy) {
                 window.openKidsEggHatchCeremony(freshlyHatchedBuddy.id);
               }
             }, 180);
@@ -3639,10 +3629,8 @@
         const panel = document.getElementById('vocabKidsPicturePanel');
         const mainFlash = document.querySelector('#vocabBuilderScreen .vocab-flashcard');
         if (!panel) return;
-        const kidsOn = localStorage.getItem('sq_kids_mode') === 'true';
-        panel.style.display = kidsOn ? 'block' : 'none';
-        if (mainFlash) mainFlash.style.display = kidsOn ? 'none' : '';
-        if (!kidsOn) return;
+        panel.style.display = 'block';
+        if (mainFlash) mainFlash.style.display = '';
 
         const pics = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_PICTURE_WORDS) || [];
         const chats = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_ADVENTURE_CHATS) || [];
@@ -3873,8 +3861,7 @@
       }
 
       function getCurrentConversationScenario() {
-        const isKids = localStorage.getItem('sq_kids_mode') === 'true';
-        if (isKids && !convCustomTopic) {
+        if (convCategory === 'kids' && !convCustomTopic) {
           const kidsChats = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_ADVENTURE_CHATS) || [];
           if (kidsChats.length) {
             const kIdx = ((convStreamIdx % kidsChats.length) + kidsChats.length) % kidsChats.length;
@@ -3899,7 +3886,7 @@
         return levelGroup[convCategory] || levelGroup.travel;
       }
 
-      // Render Screen 12: Real-Life Conversations (Infinity Scenario Stream)
+      // Render Screen 12: Real-Life Conversations & Kids Fun Chats (Infinity Scenario Stream)
       function renderConversationScenario(cat) {
         if (cat && cat !== convCategory) {
           convCategory = cat;
@@ -3910,9 +3897,9 @@
           if (customInp) customInp.value = '';
         }
 
-        const isKids = localStorage.getItem('sq_kids_mode') === 'true';
+        const isKidsTalesCat = convCategory === 'kids' && !convCustomTopic;
         const convHeaderTitle = document.querySelector('#realConversationsScreen .engine-header-title');
-        if (convHeaderTitle) convHeaderTitle.textContent = isKids ? 'Fun Chats 💬' : 'Real-Life Conversations';
+        if (convHeaderTitle) convHeaderTitle.textContent = 'Real-Life Conversations';
 
         const sc = getCurrentConversationScenario();
         const isDone = !!convCompleted[sc.id];
@@ -3926,12 +3913,12 @@
         const browseBtn = document.getElementById('convBrowseAllBtn');
         const kidsChatsLen = ((window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_ADVENTURE_CHATS) || []).length || 6;
         const totalCurated = window.SpeakQuestContentData?.getInfinityPoolCount ? window.SpeakQuestContentData.getInfinityPoolCount() : 72;
-        if (browseBtn) browseBtn.textContent = isKids ? `🎒 ${kidsChatsLen} Chats` : `📋 ${totalCurated}+`;
+        if (browseBtn) browseBtn.textContent = `📋 ${totalCurated}+`;
         if (badgeEl) {
           badgeEl.textContent = convCustomTopic
             ? `✨ Custom Live Scenario`
-            : (isKids
-              ? `💬 Fun Chat #${(convStreamIdx % kidsChatsLen) + 1} / ${kidsChatsLen} • Kids`
+            : (isKidsTalesCat
+              ? `💬 Kids Tale #${(convStreamIdx % kidsChatsLen) + 1} / ${kidsChatsLen} • Fun Chats`
               : `♾️ Scenario #${convStreamIdx + 1} / ${totalCurated}+ • Endless`);
         }
         if (prevInfBtn) prevInfBtn.disabled = !convCustomTopic && convStreamIdx <= 0;
@@ -4397,7 +4384,7 @@
         let currentSpeakItem = null;
 
         const getSpeakingFilteredDeck = () => {
-          if (localStorage.getItem('sq_kids_mode') === 'true' && window.SpeakQuestContentData?.KIDS_SPEAKING_DECK?.length) {
+          if (activeSpeakCat === 'kids' && window.SpeakQuestContentData?.KIDS_SPEAKING_DECK?.length) {
             return window.SpeakQuestContentData.KIDS_SPEAKING_DECK;
           }
           const base = SPEAKING_PROMPTS[activeLevel] || SPEAKING_PROMPTS.intermediate || [];
@@ -4491,12 +4478,11 @@
         });
 
         const updateSpeakingPrompt = () => {
-          const kidsOnNow = localStorage.getItem('sq_kids_mode') === 'true';
           const spHeaderTitle = document.querySelector('#practiceSpeakingScreen .engine-header-title');
-          if (spHeaderTitle) spHeaderTitle.textContent = kidsOnNow ? 'Speak & Roar 🎤' : 'Practice Speaking';
+          if (spHeaderTitle) spHeaderTitle.textContent = 'Speak & Roar 🎤';
           const deck = getSpeakingFilteredDeck();
           let item = null;
-          if (kidsOnNow && deck.length) {
+          if (activeSpeakCat === 'kids' && deck.length) {
             item = deck[speakingPromptIdx % deck.length];
             renderSpeakingCard(item, deck.length, (speakingPromptIdx % deck.length) + 1);
           } else {
@@ -5162,6 +5148,7 @@
 
         // Screen 15: Load & Sync Profile Info (Name, Avatar, Level)
         const AVATAR_OPTIONS = [
+          'assets/speakquest/kids_avatar_explorer.png',
           'assets/speakquest/avatar_navdeep_clean.png',
           'assets/speakquest/welcome_girl_art.png',
           'assets/speakquest/character_master.png',
@@ -5267,49 +5254,25 @@
             };
           }
 
-          // Sync Kids Mode UI, Zippy Closet Preview & Mystery Egg / Sticker Album
-          const kidsOn = localStorage.getItem('sq_kids_mode') === 'true';
-          if (kidsOn) document.documentElement.setAttribute('data-kids', 'true');
-          else document.documentElement.removeAttribute('data-kids');
+          // Unified SpeakQuest Theme (Always primary Cartoon-Kids visuals + ALL features!)
+          document.documentElement.setAttribute('data-kids', 'true');
 
           const headerAvatarImg = document.querySelector('#headerProfileAvatarBtn img');
           if (headerAvatarImg) {
-            const curSrc = headerAvatarImg.getAttribute('src') || '';
-            if (!headerAvatarImg.dataset.stdSrc && curSrc && !curSrc.includes('kids_avatar_explorer')) {
-              headerAvatarImg.dataset.stdSrc = curSrc;
-            }
-            headerAvatarImg.src = kidsOn
-              ? 'assets/speakquest/kids_avatar_explorer.png'
-              : (headerAvatarImg.dataset.stdSrc || 'assets/speakquest/header_avatar_exact.png');
+            headerAvatarImg.src = localStorage.getItem('sq_user_avatar') || 'assets/speakquest/kids_avatar_explorer.png';
           }
 
           const curGemsTop = parseInt(localStorage.getItem('sq_user_gems') || '45', 10);
           const headerKidsGemCount = document.getElementById('headerKidsGemCount');
           if (headerKidsGemCount) headerKidsGemCount.textContent = String(curGemsTop);
 
-          const kidsBtn = document.getElementById('headerKidsModeBtn');
-          if (kidsBtn) {
-            kidsBtn.classList.toggle('kids-on', kidsOn);
-            kidsBtn.textContent = kidsOn ? '🧒 Kids Mode' : '✨ Standard';
-            kidsBtn.onclick = () => {
-              const next = localStorage.getItem('sq_kids_mode') !== 'true';
-              localStorage.setItem('sq_kids_mode', next ? 'true' : 'false');
-              if (sounds?.playPop) sounds.playPop();
-              if (typeof showToast === 'function') showToast(next ? '🧒 Kids Mode ON! Adventures & Stickers active!' : '✨ Standard Everyday English Mode restored!', next ? '🧒' : '✨');
-              syncHomeGoalAndStreak();
-              if (typeof window.renderKidsPictureVocabPanel === 'function') window.renderKidsPictureVocabPanel();
-              if (typeof window._sqRefreshSpeakingDeck === 'function') window._sqRefreshSpeakingDeck();
-              if (typeof window.renderConversationScenario === 'function') window.renderConversationScenario();
-            };
-          }
-
-          // Update screen titles & Kids Daily Quest card pill cleanly on sync
+          // Update screen titles & dynamic badge pills cleanly on sync
           const vocabHeaderTitle = document.querySelector('#vocabBuilderScreen .engine-header-title');
-          if (vocabHeaderTitle) vocabHeaderTitle.textContent = kidsOn ? 'Picture Words 🧩' : 'Build Vocabulary';
+          if (vocabHeaderTitle) vocabHeaderTitle.textContent = 'Build Vocabulary & Pics';
           const coursesHeaderTitle = document.querySelector('#learnCoursesScreen .learn-header-title');
-          if (coursesHeaderTitle) coursesHeaderTitle.textContent = kidsOn ? 'Daily Quests 🌟' : 'Learn';
+          if (coursesHeaderTitle) coursesHeaderTitle.textContent = 'Learn';
           const coursesEyebrow = document.querySelector('#coursesHeroSummary .sq-chs-eyebrow');
-          if (coursesEyebrow) coursesEyebrow.textContent = kidsOn ? 'STARTER ADVENTURE QUESTS' : 'CURRICULUM PROGRESS';
+          if (coursesEyebrow) coursesEyebrow.textContent = 'CURRICULUM PROGRESS';
           const kidsDailyPill = document.getElementById('kidsCardDailyPill');
           if (kidsDailyPill) {
             let doneModCount = 0;
@@ -5317,7 +5280,15 @@
               const modsObj = JSON.parse(localStorage.getItem('sq_course_modules_done') || '{}') || {};
               doneModCount = Object.keys(modsObj).filter(k => modsObj[k]).length;
             } catch (e) {}
-            kidsDailyPill.textContent = `Lvl ${Math.min(40, doneModCount + 1)} ⭐`;
+            kidsDailyPill.textContent = doneModCount > 0 ? `Lvl ${Math.min(40, doneModCount + 1)} ⭐` : '40 Lvls ⭐';
+          }
+          const kidsListenPill = document.getElementById('kidsCardListenPill');
+          if (kidsListenPill) {
+            try {
+              const lMap = JSON.parse(localStorage.getItem('sq_listen_clips_done') || '{}') || {};
+              const lCnt = Object.values(lMap).filter(Boolean).length;
+              kidsListenPill.textContent = `${lCnt}/20 🎧`;
+            } catch (e) {}
           }
 
           // Sync Home Hero Zippy visual with live equipped Closet gear
@@ -5346,38 +5317,15 @@
             }
           } catch (e) {}
 
-          // Hero & 6-card playful label adaptation for Kids Mode (reversible cleanly)
-          const heroBadge = document.querySelector('#speakquestHeroBanner .sq-hero-badge');
-          const heroH2 = document.querySelector('#speakquestHeroBanner .sq-hero-copy h2');
-          const cardTitleNodes = document.querySelectorAll('#learningGridCards .sq-card-title-chip');
-          const cardTitlesStd = ['Daily Lessons', 'Listen & Learn', 'Practice Speaking', 'Build Vocabulary', 'Grammar Made Easy', 'Real-Life Conversations'];
-          const cardTitlesKids = ['Daily Quests', 'Storyland 🎧', 'Speak & Roar', 'Picture Words', 'Bubble Pop!', 'Fun Chats'];
-          if (heroBadge) heroBadge.textContent = kidsOn ? '🧒 KIDS FUN ENGLISH' : '✨ DAILY SPOKEN ENGLISH';
-          if (heroH2) heroH2.innerHTML = kidsOn ? 'Hi, Explorer!<br><span>Play &amp; Speak!</span> 🚀' : 'Welcome to<br><span>SpeakQuest!</span> 👋';
-          cardTitleNodes.forEach((el, idx) => { el.textContent = kidsOn ? cardTitlesKids[idx] : cardTitlesStd[idx]; });
-          const gCardEl = document.getElementById('cardGrammarEasy');
-          if (gCardEl && !gCardEl.dataset.kidsWrapped) {
-            gCardEl.dataset.kidsWrapped = '1';
-            const origGrammarClick = gCardEl.onclick;
-            gCardEl.onclick = (e) => {
-              if (localStorage.getItem('sq_kids_mode') === 'true' && typeof window.openBubblePopGameMode === 'function') {
-                if (sounds?.playBubble) sounds.playBubble();
-                window.openBubblePopGameMode();
-                return;
-              }
-              if (origGrammarClick) origGrammarClick.call(gCardEl, e);
-            };
-          }
-
-          // Games Arcade Bottom Banner copy adaptation
+          // Playroom & Learning Games Bottom Banner unified copy
           const gBannerIcon = document.getElementById('gamesBannerBadgeIcon');
           const gBannerPill = document.getElementById('gamesBannerPill');
           const gBannerTitle = document.getElementById('gamesBannerTitle');
           const gBannerDesc = document.getElementById('gamesBannerDesc');
-          if (gBannerIcon) gBannerIcon.textContent = kidsOn ? '🎈' : '🎮';
-          if (gBannerPill) gBannerPill.textContent = kidsOn ? '🎈 PLAYROOM ARCADE' : '⚡ XP BOOST • 5 GAMES';
-          if (gBannerTitle) gBannerTitle.textContent = kidsOn ? 'Playroom: Bubble Pop & Hungry Dino' : 'Fun Learning Games';
-          if (gBannerDesc) gBannerDesc.textContent = kidsOn ? 'Tap bubbles & feed friendly Dino!' : 'Word Blitz, Scramble, Survival & Rush';
+          if (gBannerIcon) gBannerIcon.textContent = '🎈';
+          if (gBannerPill) gBannerPill.textContent = '🎈 PLAYROOM & ARCADE • 8 GAMES';
+          if (gBannerTitle) gBannerTitle.textContent = 'Playroom & Learning Games';
+          if (gBannerDesc) gBannerDesc.textContent = 'Bubble Pop, Hungry Dino, Sound Safari, Blitz & Boss!';
 
           // Sync Kids Hero Backdrops (Castle Sky / Space Galaxy / Dino Jungle)
           const heroStage = document.getElementById('kidsHeroZippyStage');
@@ -7775,9 +7723,8 @@
 
       function switchPlayroomSubview(mode) {
         currentMode = mode;
-        const isKids = localStorage.getItem('sq_kids_mode') === 'true';
         const gTitle = document.getElementById('gamesArenaMainTitle');
-        if (gTitle) gTitle.textContent = isKids ? 'Playroom Arcade 🎮' : 'Games Arena';
+        if (gTitle) gTitle.textContent = 'Playroom & Games 🎮';
         const gGem = document.getElementById('gamesKidsGemCount');
         if (gGem) gGem.textContent = localStorage.getItem('sq_user_gems') || '45';
 
@@ -7830,9 +7777,8 @@
         stopSurvivalTimer();
         stopBubblePopTimer();
         stopDinoTimer();
-        const isKids = localStorage.getItem('sq_kids_mode') === 'true';
         const gTitle = document.getElementById('gamesArenaMainTitle');
-        if (gTitle) gTitle.textContent = isKids ? 'Playroom Arcade 🎮' : 'Games Arena';
+        if (gTitle) gTitle.textContent = 'Playroom & Games 🎮';
         const gGem = document.getElementById('gamesKidsGemCount');
         if (gGem) gGem.textContent = localStorage.getItem('sq_user_gems') || '45';
         const storedLvl = localStorage.getItem('sq_user_level');
@@ -7855,12 +7801,12 @@
       function wireGamesArena() {
         syncLevelAndXpDisplay();
 
-        // Home Banner Click ➔ Opens Bubble Pop in Kids Mode, or Games Arena in Standard
+        // Home Banner Click ➔ Opens Bubble Pop inside Unified Playroom & Games Arena
         const banner = document.getElementById('gamesArenaBanner');
         const playBtn = document.getElementById('gamesBannerPlayBtn');
         const openArena = () => {
           if (window.sounds && sounds.playBubble) sounds.playBubble();
-          if (localStorage.getItem('sq_kids_mode') === 'true' && typeof window.openBubblePopGameMode === 'function') {
+          if (typeof window.openBubblePopGameMode === 'function') {
             window.openBubblePopGameMode();
             return;
           }
@@ -7922,11 +7868,13 @@
             modeTabs.forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
             currentMode = tab.dataset.mode;
+            document.querySelectorAll('#kidsPlayroomNav .sq-pr-tab').forEach(pt => pt.classList.toggle('active', pt.dataset.kmode === currentMode));
             if (window.sounds && sounds.playPop) sounds.playPop();
 
             clearInterval(blitzTimerInterval);
             stopSurvivalTimer();
             stopBubblePopTimer();
+            stopDinoTimer();
             if (viewBlitz) viewBlitz.style.display = currentMode === 'blitz' ? 'block' : 'none';
             if (viewScramble) viewScramble.style.display = currentMode === 'scramble' ? 'block' : 'none';
             if (viewEcho) viewEcho.style.display = currentMode === 'echo' ? 'block' : 'none';

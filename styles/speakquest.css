@@ -21281,28 +21281,6 @@
     .sq-kids-card-face {
       display: none;
     }
-    html:not([data-kids="true"]) #homeKidsClosetEggCard {
-      display: none;
-    }
-    html[data-kids="true"] .sq-kids-brand-sub {
-      display: inline-block;
-      margin-top: 2px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: #EDE9FE;
-      color: #5B21B6;
-      font-size: 0.62rem;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-    }
-    html[data-kids="true"] #headerNotifyBtn {
-      display: none !important;
-    }
-    html[data-kids="true"] .sq-kids-mode-pill.kids-on {
-      background: #ECFDF5;
-      border: 1.5px solid #10B981;
-      color: #047857;
-    }
     html[data-kids="true"] .sq-kids-gem-pill {
       display: inline-flex;
       align-items: center;
@@ -21319,16 +21297,22 @@
       box-shadow: 0 3px 10px rgba(124, 58, 237, 0.1);
     }
 
-    /* Hide adult banners & card artwork in Kids Mode */
+    /* Hide legacy adult photo banners while keeping Goal Card, Fluency Challenge & Mystery Crate in Candy-Gloss 3D! */
     html[data-kids="true"] #speakquestHeroBanner,
-    html[data-kids="true"] #speakquestGoalCard,
-    html[data-kids="true"] #fluencyChallengeBanner,
-    html[data-kids="true"] #homeMysteryCrateCard,
     html[data-kids="true"] .sq-std-card-art,
     html[data-kids="true"] .sq-std-card-pill,
     html[data-kids="true"] .sq-std-card-title,
     html[data-kids="true"] .sq-std-dress-btn {
       display: none !important;
+    }
+    html[data-kids="true"] #speakquestGoalCard,
+    html[data-kids="true"] #fluencyChallengeBanner,
+    html[data-kids="true"] #homeMysteryCrateCard {
+      margin-top: 10px;
+      border-radius: 18px !important;
+      border: 1.5px solid rgba(124, 58, 237, 0.18) !important;
+      border-bottom: 4px solid #DDD6FE !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 6px 18px rgba(124, 58, 237, 0.08) !important;
     }
 
     /* 1. Kids Hero Stage (Zippy Owl + Speech Bubble + Dress Zippy) */
@@ -21630,19 +21614,6 @@
       border-color: #7C3AED;
       box-shadow: 0 2px 6px rgba(124, 58, 237, 0.28);
     }
-    html[data-kids="true"] #vocabDailyBanner,
-    html[data-kids="true"] #vocabBuilderScreen .vocab-progress-header,
-    html[data-kids="true"] #vocabBuilderScreen .vocab-flashcard,
-    html[data-kids="true"] #vocabBuilderScreen .vocab-footer-controls,
-    html[data-kids="true"] #speakingLevelPills,
-    html[data-kids="true"] #speakingCatPills,
-    html[data-kids="true"] #openRoleplayFromSpeakBtn,
-    html[data-kids="true"] #realConversationsScreen .sq-level-pills,
-    html[data-kids="true"] #realConversationsScreen .scenario-filter-pills,
-    html[data-kids="true"] #realConversationsScreen .sq-conv-custom-row,
-    html[data-kids="true"] #openRoleplayFromConvBtn {
-      display: none !important;
-    }
 
     /* Dark Mode Parity for Kids Edition Pack */
     html[data-kids="true"][data-theme="dark"] .sq-kids-brand-sub,
@@ -21849,17 +21820,20 @@
       color: #64748B;
     }
 
-    /* Playroom Arcade Clean UI (Kids Mode hides adult tabs/level bars) */
-    html[data-kids="true"] #gamesLevelSelector,
-    html[data-kids="true"] #gamesModeTabs,
-    html[data-kids="true"] #gamesArenaXpBadge {
-      display: none !important;
-    }
+    /* Unified Playroom & Challenge Games Arena Tabs */
     html[data-kids="true"] .sq-playroom-tabs {
       display: flex;
       align-items: center;
       gap: 7px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+    html[data-kids="true"] .games-mode-tab {
+      border-radius: 999px !important;
+      border-bottom: 3px solid rgba(124, 58, 237, 0.2) !important;
+      font-weight: 800;
+    }
+    html[data-kids="true"] .games-mode-tab.games-mode-tab-kids {
+      display: none !important;
     }
     .sq-pr-tab {
       flex: 1;
