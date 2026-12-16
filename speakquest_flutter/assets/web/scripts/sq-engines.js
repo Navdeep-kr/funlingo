@@ -3147,6 +3147,7 @@
               doneBtn.classList.toggle('completed', nextSt);
               doneBtn.textContent = nextSt ? '✓ Heard!' : '✓ Done';
               if (nextSt) {
+                if (typeof window.markDailyQuestStep === 'function') window.markDailyQuestStep('listen');
                 if (window.sounds?.playCorrect) window.sounds.playCorrect();
                 if (typeof window.awardLearningXP === 'function') window.awardLearningXP(20, `🎧 Completed "${clip.title}" (+20 XP)!`);
               } else if (window.sounds?.playPop) {
@@ -3625,12 +3626,30 @@
       // Render Screen 10: Daily Vocabulary Builder (Level-Free Word of the Day + Practical Contexts)
       let kidsPicIdx = 0;
       let kidsChatIdx = 0;
-      function renderKidsPictureVocabPanel() {
+      let activeVocabSubTab = 'all';
+      function applyVocabSubTab(tabMode) {
+        activeVocabSubTab = tabMode || 'all';
         const panel = document.getElementById('vocabKidsPicturePanel');
         const mainFlash = document.querySelector('#vocabBuilderScreen .vocab-flashcard');
+        if (panel) panel.style.display = activeVocabSubTab === 'daily' ? 'none' : 'block';
+        if (mainFlash) mainFlash.style.display = activeVocabSubTab === 'pics' ? 'none' : '';
+        document.querySelectorAll('#vocabModeTabs .sq-pr-tab').forEach(b => {
+          b.classList.toggle('active', b.dataset.vtab === activeVocabSubTab);
+        });
+      }
+      function renderKidsPictureVocabPanel() {
+        const panel = document.getElementById('vocabKidsPicturePanel');
         if (!panel) return;
-        panel.style.display = 'block';
-        if (mainFlash) mainFlash.style.display = '';
+        applyVocabSubTab(activeVocabSubTab);
+        document.querySelectorAll('#vocabModeTabs .sq-pr-tab').forEach(b => {
+          if (!b.dataset.bound) {
+            b.dataset.bound = '1';
+            b.onclick = () => {
+              if (sounds?.playPop) sounds.playPop();
+              applyVocabSubTab(b.dataset.vtab || 'all');
+            };
+          }
+        });
 
         const pics = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_PICTURE_WORDS) || [];
         const chats = (window.SpeakQuestContentData && window.SpeakQuestContentData.KIDS_ADVENTURE_CHATS) || [];
@@ -4208,27 +4227,81 @@
             normalize(txt) {
               return String(txt || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
             },
+            buildDrillTokens(targetText, spokenText, forceAllClickable) {
+              const targetRawWords = String(targetText || '').trim().split(/\s+/).filter(Boolean);
+              const spokenSet = new Set(this.normalize(spokenText || '').split(/\s+/).filter(Boolean));
+              return targetRawWords.map(origWord => {
+                const clean = this.normalize(origWord) || origWord;
+                const safeWord = clean.replace(/"/g, '&quot;');
+                const hit = !forceAllClickable && clean && spokenSet.has(clean);
+                return `<button type="button" class="sq-drill-word ${hit ? 'hit' : 'miss'}" data-drill-word="${safeWord}" title="Tap to hear slowly">${origWord}</button>`;
+              }).join(' ');
+            },
             evaluateWords(targetText, spokenText) {
               const targetRawWords = String(targetText || '').trim().split(/\s+/).filter(Boolean);
               const spokenSet = new Set(this.normalize(spokenText).split(/\s+/).filter(Boolean));
               let matched = 0;
-              const htmlTokens = targetRawWords.map(origWord => {
+              targetRawWords.forEach(origWord => {
                 const clean = this.normalize(origWord);
-                const hit = clean && spokenSet.has(clean);
-                if (hit) matched++;
-                return hit
-                  ? `<span style="color:#047857; font-weight:800;">${origWord}</span>`
-                  : `<span style="color:#B45309; text-decoration:underline wavy;">${origWord}</span>`;
+                if (clean && spokenSet.has(clean)) matched++;
               });
               const pct = targetRawWords.length ? Math.round((matched / targetRawWords.length) * 100) : 0;
-              return { pct, matched, total: targetRawWords.length, highlightedHtml: htmlTokens.join(' '), spokenText };
+              const highlightedHtml = this.buildDrillTokens(targetText, spokenText, false);
+              return { pct, matched, total: targetRawWords.length, highlightedHtml, spokenText };
             },
             activeRec: null,
             activeFallbackTimer: null,
             activeNativeSafetyTimer: null,
+            micMonitorStream: null,
+            micMonitorCtx: null,
+            micMonitorRaf: null,
+            startMicVolumeMonitor(onVolume) {
+              this.stopMicVolumeMonitor();
+              if (typeof onVolume !== 'function' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+              try {
+                navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                  if (!AudioCtx) { stream.getTracks().forEach(t => t.stop()); return; }
+                  const ctx = new AudioCtx();
+                  const src = ctx.createMediaStreamSource(stream);
+                  const analyser = ctx.createAnalyser();
+                  analyser.fftSize = 256;
+                  src.connect(analyser);
+                  const data = new Uint8Array(analyser.frequencyBinCount);
+                  this.micMonitorStream = stream;
+                  this.micMonitorCtx = ctx;
+                  const loop = () => {
+                    if (!this.micMonitorStream) return;
+                    analyser.getByteTimeDomainData(data);
+                    let sum = 0;
+                    for (let i = 0; i < data.length; i++) {
+                      const v = (data[i] - 128) / 128;
+                      sum += v * v;
+                    }
+                    const rms = Math.sqrt(sum / data.length);
+                    const pct = Math.min(100, Math.max(22, Math.round(22 + rms * 280)));
+                    onVolume(pct);
+                    this.micMonitorRaf = requestAnimationFrame(loop);
+                  };
+                  this.micMonitorRaf = requestAnimationFrame(loop);
+                }).catch(() => {});
+              } catch (e) {}
+            },
+            stopMicVolumeMonitor() {
+              if (this.micMonitorRaf) { cancelAnimationFrame(this.micMonitorRaf); this.micMonitorRaf = null; }
+              if (this.micMonitorStream) {
+                try { this.micMonitorStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+                this.micMonitorStream = null;
+              }
+              if (this.micMonitorCtx) {
+                try { this.micMonitorCtx.close(); } catch (e) {}
+                this.micMonitorCtx = null;
+              }
+            },
             stop() {
               if (this.activeFallbackTimer) { clearTimeout(this.activeFallbackTimer); this.activeFallbackTimer = null; }
               if (this.activeNativeSafetyTimer) { clearTimeout(this.activeNativeSafetyTimer); this.activeNativeSafetyTimer = null; }
+              this.stopMicVolumeMonitor();
               window.onNativeSpeechEvent = null;
               if (window.SpeakQuestNative) {
                 try { window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'sttStop' })); } catch (e) {}
@@ -4238,8 +4311,9 @@
                 this.activeRec = null;
               }
             },
-            capture(targetSentence, { onInterim, onResult, onFallback }) {
+            capture(targetSentence, { onInterim, onResult, onFallback, onVolume }) {
               this.stop();
+              this.startMicVolumeMonitor(onVolume);
 
               // 1. Prefer Native Android SpeechRecognizer bridge inside APK
               if (window.SpeakQuestNative) {
@@ -4560,6 +4634,19 @@
         };
         let isRecording = false;
         if (micBtn && waveform && feedback) {
+          if (feedbackText && !feedbackText.dataset.drillWired) {
+            feedbackText.dataset.drillWired = '1';
+            feedbackText.addEventListener('click', (evt) => {
+              const drillBtn = evt.target.closest('[data-drill-word]');
+              if (!drillBtn) return;
+              const word = drillBtn.dataset.drillWord;
+              if (!word) return;
+              if (sounds?.playPop) sounds.playPop();
+              speakTextClean(word, 0.72, 1.04);
+              drillBtn.classList.add('playing');
+              setTimeout(() => drillBtn.classList.remove('playing'), 650);
+            });
+          }
           micBtn.onclick = () => {
             if (sounds?.playBubble) sounds.playBubble();
             isRecording = !isRecording;
@@ -4571,16 +4658,20 @@
               setKidsRoarMeter(48, '🌟 Listening... Roar loud!');
 
               window.SpeakQuestSpeechEngine.capture(targetText, {
+                onVolume: (pct) => {
+                  if (isRecording) setKidsRoarMeter(pct, pct > 62 ? '🔥 Strong Voice! Keep going!' : '🌟 Listening... Roar loud!');
+                },
                 onInterim: (heard) => {
                   feedbackText.textContent = `Heard: "${heard}"`;
-                  setKidsRoarMeter(68, '🔥 Keep going, superstar!');
+                  setKidsRoarMeter(72, '🔥 Keep going, superstar!');
                 },
                 onResult: (evalRes) => {
                   waveform.classList.remove('recording');
                   isRecording = false;
                   feedback.className = 'speech-feedback-banner success';
-                  feedbackText.innerHTML = `✨ <strong>${evalRes.pct}% Match</strong> (${evalRes.matched}/${evalRes.total} words) • +10 XP<br><small style="display:inline-block;margin-top:4px;">${evalRes.highlightedHtml}</small>`;
+                  feedbackText.innerHTML = `✨ <strong>${evalRes.pct}% Match</strong> (${evalRes.matched}/${evalRes.total} words) • +10 XP<br><small style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${evalRes.highlightedHtml}</small><div class="sq-drill-hint">👆 Tap any highlighted word above to hear it slowly (0.72×)</div>`;
                   setKidsRoarMeter(evalRes.pct >= 75 ? 100 : 75, evalRes.pct >= 75 ? '🦁 MEGA ROAR! ⭐⭐⭐ (+10 XP)' : '🌟 Super Voice! (+10 XP)');
+                  if (typeof window.markDailyQuestStep === 'function') window.markDailyQuestStep('speak');
                   awardLearningXP(10);
                   if (evalRes.pct < 80 && window.SpeakQuestReviewEngine) {
                     window.SpeakQuestReviewEngine.enqueue({
@@ -4591,16 +4682,20 @@
                       explain: `You scored ${evalRes.pct}%. Repeat slowly and emphasize each stressed word to hit 80%+.`
                     });
                   }
-                  if (sounds?.playLevelUp) sounds.playLevelUp();
+                  if (evalRes.pct >= 75 && sounds?.playRoarFanfare) sounds.playRoarFanfare();
+                  else if (sounds?.playLevelUp) sounds.playLevelUp();
                 },
                 onFallback: (reason) => {
                   waveform.classList.remove('recording');
                   isRecording = false;
+                  const tokensHtml = window.SpeakQuestSpeechEngine.buildDrillTokens(targetText, '', true);
                   feedback.className = 'speech-feedback-banner success';
-                  feedbackText.innerHTML = `✨ Great Practice! ${reason} (+10 XP)`;
+                  feedbackText.innerHTML = `✨ Great Practice! ${reason} (+10 XP)<small style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${tokensHtml}</small><div class="sq-drill-hint">👆 Tap any word above to practice slowly (0.72×)</div>`;
                   setKidsRoarMeter(100, '🦁 MEGA ROAR! ⭐⭐⭐ (+10 XP)');
+                  if (typeof window.markDailyQuestStep === 'function') window.markDailyQuestStep('speak');
                   awardLearningXP(10);
-                  if (sounds?.playLevelUp) sounds.playLevelUp();
+                  if (sounds?.playRoarFanfare) sounds.playRoarFanfare();
+                  else if (sounds?.playLevelUp) sounds.playLevelUp();
                 }
               });
             } else {
@@ -5337,6 +5432,51 @@
           if (heroStage) heroStage.setAttribute('data-kids-backdrop', activeBdObj.id);
           if (heroBackdropBadge) heroBackdropBadge.textContent = `${activeBdObj.icon} ${activeBdObj.name}`;
 
+          // Daily 3-Step Quest Strip (#homeDailyQuestStrip) & Hero Zippy Cheer helper
+          if (!window.markDailyQuestStep) {
+            window.markDailyQuestStep = function(stepName) {
+              try {
+                const todayStr = new Date().toISOString().slice(0, 10);
+                let data = JSON.parse(localStorage.getItem('sq_daily_quest_steps') || '{}') || {};
+                if (data.date !== todayStr) data = { date: todayStr, listen: false, play: false, speak: false };
+                if (stepName) data[stepName] = true;
+                localStorage.setItem('sq_daily_quest_steps', JSON.stringify(data));
+                if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+              } catch (e) {}
+            };
+          }
+          if (!window.triggerZippyCheer) {
+            window.triggerZippyCheer = function() {
+              const owlWrap = document.getElementById('kidsHeroOwlBtn');
+              if (!owlWrap) return;
+              owlWrap.classList.remove('sq-zippy-cheer');
+              void owlWrap.offsetWidth;
+              owlWrap.classList.add('sq-zippy-cheer');
+              setTimeout(() => owlWrap.classList.remove('sq-zippy-cheer'), 900);
+            };
+          }
+          try {
+            const todayDqStr = new Date().toISOString().slice(0, 10);
+            let dq = JSON.parse(localStorage.getItem('sq_daily_quest_steps') || '{}') || {};
+            if (dq.date !== todayDqStr) dq = { date: todayDqStr, listen: false, play: false, speak: false };
+            const dqMap = [
+              { id: 'dqStepListen', ok: !!dq.listen, go: () => switchScreen('listenLearn') },
+              { id: 'dqStepPlay', ok: !!dq.play, go: () => { if (typeof window.openBubblePopGameMode === 'function') window.openBubblePopGameMode(); else switchScreen('gamesArena'); } },
+              { id: 'dqStepSpeak', ok: !!dq.speak, go: () => switchScreen('practiceSpeaking') }
+            ];
+            dqMap.forEach(item => {
+              const btn = document.getElementById(item.id);
+              if (btn) {
+                btn.classList.toggle('done', item.ok);
+                btn.onclick = (e) => {
+                  if (e) e.stopPropagation();
+                  if (sounds?.playPop) sounds.playPop();
+                  item.go();
+                };
+              }
+            });
+          } catch (e) {}
+
           // Sync Zippy Closet, 3-Star Daily Chest & Mystery Egg Card (#homeKidsClosetEggCard)
           if (typeof window.renderZippyTo === 'function') {
             window.renderZippyTo('homeClosetZippyMount', 'excited', 44);
@@ -5522,9 +5662,14 @@
 
               if (tapCountEl) tapCountEl.textContent = '0';
               if (bannerEl) bannerEl.textContent = 'TAP THE EGG TO CRACK! ✨';
-              if (leftBadge) leftBadge.style.display = 'none';
+              if (leftBadge) {
+                leftBadge.style.display = 'none';
+                leftBadge.textContent = `${targetBuddy.icon} ${targetBuddy.name}!`;
+              }
               if (rightBadge) rightBadge.style.display = 'none';
               if (ribbonEl) ribbonEl.style.display = 'none';
+              const arenaBox = document.querySelector('#kidsEggHatchOverlay .sq-hatch-arena');
+              if (arenaBox) arenaBox.setAttribute('data-buddy-theme', targetBuddy.id);
               if (mainImg) {
                 mainImg.src = 'assets/speakquest/kids_mystery_egg.png';
                 mainImg.classList.remove('cracked-pop');
@@ -5547,7 +5692,8 @@
                   void eggBtn.offsetWidth;
                   eggBtn.classList.add('shaking');
                 }
-                if (sounds?.playBubble) sounds.playBubble();
+                if (sounds?.playEggCrack) sounds.playEggCrack(taps);
+                else if (sounds?.playBubble) sounds.playBubble();
                 if (taps < 3) {
                   if (bannerEl) bannerEl.textContent = taps === 1 ? 'CRACK! TAP AGAIN! 💥' : 'ALMOST OPEN! ONE MORE TAP! ✨';
                   return;
@@ -5565,7 +5711,7 @@
                 if (rightBadge) rightBadge.style.display = 'inline-block';
                 if (ribbonEl) {
                   ribbonEl.style.display = 'inline-block';
-                  ribbonEl.textContent = `${targetBuddy.name} Unlocked! (${hatched.length}/${buddies.length || 12} Buddies)`;
+                  ribbonEl.textContent = `${targetBuddy.icon} ${targetBuddy.name} Unlocked! (${hatched.length}/${buddies.length || 12} Buddies)`;
                 }
                 if (mainImg) {
                   mainImg.src = targetBuddy.id === 'stk_dino' || !targetBuddy.img
@@ -5573,7 +5719,9 @@
                     : targetBuddy.img;
                   mainImg.classList.add('cracked-pop');
                 }
-                if (sounds?.playSuccessChime) sounds.playSuccessChime();
+                if (sounds?.playRoarFanfare) sounds.playRoarFanfare();
+                else if (sounds?.playSuccessChime) sounds.playSuccessChime();
+                if (typeof window.triggerZippyCheer === 'function') window.triggerZippyCheer();
                 speakTextClean(lines[targetBuddy.id] || `${targetBuddy.name} unlocked! Yay!`, 0.96, 1.12);
                 drawTreehouse();
                 syncHomeGoalAndStreak();
@@ -5697,7 +5845,11 @@
           if (stickersBtn) stickersBtn.onclick = (e) => { if (e) e.stopPropagation(); window.openZippyClosetSheet('stickers'); };
           if (eggCardEl) eggCardEl.onclick = () => window.openZippyClosetSheet('stickers');
           if (heroDressBtn) heroDressBtn.onclick = (e) => { if (e) e.stopPropagation(); window.openZippyClosetSheet('closet'); };
-          if (heroOwlBtn) heroOwlBtn.onclick = () => window.openZippyClosetSheet('closet');
+          if (heroOwlBtn) heroOwlBtn.onclick = () => {
+            if (sounds?.playZippyGiggle) sounds.playZippyGiggle();
+            if (typeof window.triggerZippyCheer === 'function') window.triggerZippyCheer();
+            window.openZippyClosetSheet('closet');
+          };
           if (headerGemPill) headerGemPill.onclick = () => window.openZippyClosetSheet('closet');
           if (heroBackdropsBtn) heroBackdropsBtn.onclick = (e) => { if (e) e.stopPropagation(); window.openKidsBackdropsSheet(); };
           if (heroBackdropBadge) heroBackdropBadge.onclick = (e) => { if (e) e.stopPropagation(); window.openKidsBackdropsSheet(); };
@@ -6473,7 +6625,7 @@
             const exportBtn = document.getElementById('settExportBackupBtn');
             if (exportBtn) {
               exportBtn.onclick = () => {
-                const sqKeys = ['sq_user_name', 'sq_user_avatar', 'sq_user_level', 'sq_vocab_bookmarks', 'sq_course_bookmarks', 'sq_vocab_done', 'sq_grammar_done', 'sq_conv_done', 'sq_lesson_done', 'sq_video_notes', 'sq_offline_packs', 'sq_daily_reminders'];
+                const sqKeys = ['sq_user_name', 'sq_user_avatar', 'sq_user_level', 'sq_user_xp', 'sq_user_streak', 'sq_user_gems', 'sq_vocab_bookmarks', 'sq_course_bookmarks', 'sq_vocab_done', 'sq_vocab_mastered', 'sq_grammar_done', 'sq_conv_done', 'sq_lesson_done', 'sq_course_modules_done', 'sq_listen_clips_done', 'sq_video_notes', 'sq_offline_packs', 'sq_daily_reminders', 'sq_kids_stickers', 'sq_zippy_owned', 'sq_zippy_gear', 'sq_kids_backdrop', 'sq_daily_quest_steps', 'sq_review_queue', 'sq_review_spaced_schedule'];
                 const extra = {};
                 sqKeys.forEach(k => {
                   const v = localStorage.getItem(k);
@@ -6838,6 +6990,7 @@
         if (window.SpeakQuestProgressEngine) {
           window.SpeakQuestProgressEngine.recordSession(xpGained, title || 'Games Arena Challenge', 'game');
         }
+        if (typeof window.markDailyQuestStep === 'function') window.markDailyQuestStep('play');
         if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
 
         const titleEl = document.getElementById('rewardModalTitle');
@@ -7553,6 +7706,15 @@
               if (comboEl) comboEl.textContent = 'x1';
               if (sounds?.playWrong) sounds.playWrong();
               if (fbEl) fbEl.textContent = `Oops! Look for "${bubbleTargetWord.word}"!`;
+              if (window.SpeakQuestReviewEngine && bubbleTargetWord) {
+                window.SpeakQuestReviewEngine.enqueue({
+                  id: 'bp_' + String(bubbleTargetWord.word || 'word').toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+                  type: 'vocab',
+                  title: `Bubble Word: ${bubbleTargetWord.word}`,
+                  answer: bubbleTargetWord.word,
+                  explain: `Look closely at the icon (${bubbleTargetWord.icon}) and sound out "${bubbleTargetWord.word}".`
+                });
+              }
               setTimeout(() => orb.classList.remove('wobble'), 400);
             }
           };
@@ -7634,7 +7796,8 @@
               if (comboEl) comboEl.textContent = `Combo x${dinoCombo}`;
               if (fbEl) fbEl.textContent = `Woohoo! Dino loved that ${w}! (+${pts} ⭐)`;
               if (typeof window.renderZippyTo === 'function') window.renderZippyTo('dinoZippyMini', 'excited', 38);
-              if (sounds?.playKaraokeStep) sounds.playKaraokeStep(dinoCombo);
+              if (sounds?.playChomp) sounds.playChomp();
+              else if (sounds?.playKaraokeStep) sounds.playKaraokeStep(dinoCombo);
               setTimeout(() => {
                 if (dinoTimeLeft > 0 && currentMode === 'dino') {
                   dinoRoundIdx++;
@@ -7647,6 +7810,15 @@
               if (comboEl) comboEl.textContent = 'Combo x1';
               if (sounds?.playWrong) sounds.playWrong();
               if (fbEl) fbEl.textContent = `Not ${w}! Listen closely & feed Dino!`;
+              if (window.SpeakQuestReviewEngine && r) {
+                window.SpeakQuestReviewEngine.enqueue({
+                  id: 'hd_' + String(r.answer || 'food').toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+                  type: 'vocab',
+                  title: `Hungry Dino: ${r.answer}`,
+                  answer: r.answer,
+                  explain: r.prompt
+                });
+              }
               setTimeout(() => btn.classList.remove('wobble'), 400);
             }
           };
@@ -7704,6 +7876,7 @@
               if (fbEl) fbEl.textContent = `🎉 Yes! It’s the ${r.answer}! (+20 ⭐)`;
               if (typeof window.renderZippyTo === 'function') window.renderZippyTo('safariZippyMini', 'excited', 38);
               if (sounds?.playCorrect) sounds.playCorrect();
+              if (typeof window.markDailyQuestStep === 'function') window.markDailyQuestStep('play');
               if (typeof window.awardLearningXP === 'function') window.awardLearningXP(10, `🎧 Sound Safari Match: ${r.answer}!`);
               setTimeout(() => {
                 if (currentMode === 'safari') {
@@ -7721,12 +7894,26 @@
         });
       }
 
+      function applyGamesCategoryView(cat) {
+        const gCat = cat || 'all';
+        const prNav = document.getElementById('kidsPlayroomNav');
+        const chNav = document.querySelector('#gamesArenaScreen .games-mode-tabs');
+        const lvlSel = document.getElementById('gamesLevelSelector');
+        if (prNav) prNav.style.display = gCat === 'challenges' ? 'none' : '';
+        if (chNav) chNav.style.display = gCat === 'playroom' ? 'none' : '';
+        if (lvlSel) lvlSel.style.display = gCat === 'playroom' ? 'none' : '';
+        document.querySelectorAll('#gamesCategorySwitch .sq-pr-tab').forEach(b => {
+          b.classList.toggle('active', b.dataset.gcat === gCat);
+        });
+      }
+
       function switchPlayroomSubview(mode) {
         currentMode = mode;
         const gTitle = document.getElementById('gamesArenaMainTitle');
         if (gTitle) gTitle.textContent = 'Playroom & Games 🎮';
         const gGem = document.getElementById('gamesKidsGemCount');
         if (gGem) gGem.textContent = localStorage.getItem('sq_user_gems') || '45';
+        applyGamesCategoryView('all');
 
         stopBubblePopTimer();
         stopDinoTimer();
@@ -7910,6 +8097,19 @@
         if (bRestart) bRestart.onclick = () => { if (sounds?.playPop) sounds.playPop(); initBubblePopGame(); };
 
         // Kids Playroom Arcade navigation & game buttons
+        document.querySelectorAll('#gamesCategorySwitch .sq-pr-tab').forEach(btn => {
+          btn.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            const cat = btn.dataset.gcat || 'all';
+            applyGamesCategoryView(cat);
+            if (cat === 'playroom' && !['bubblepop', 'dino', 'safari'].includes(currentMode)) {
+              switchPlayroomSubview('bubblepop');
+            } else if (cat === 'challenges' && ['bubblepop', 'dino', 'safari'].includes(currentMode)) {
+              const firstTab = document.querySelector('.games-mode-tab[data-mode="blitz"]');
+              if (firstTab) firstTab.click();
+            }
+          };
+        });
         document.querySelectorAll('#kidsPlayroomNav .sq-pr-tab').forEach(tab => {
           tab.onclick = () => {
             if (sounds?.playPop) sounds.playPop();

@@ -57,10 +57,39 @@
   // --------------------------------------------------------------------------
   // 1. SMART MISTAKES REVIEW QUEUE (SPACED REPETITION)
   // --------------------------------------------------------------------------
+  const REVIEW_SPACED_KEY = 'sq_review_spaced_schedule';
   const ReviewEngine = {
     getAll() {
+      this.resurfaceDueItems();
       const list = getJson(REVIEW_KEY, []);
       return Array.isArray(list) ? list : [];
+    },
+    resurfaceDueItems() {
+      const spaced = getJson(REVIEW_SPACED_KEY, []);
+      if (!Array.isArray(spaced) || !spaced.length) return;
+      const now = Date.now();
+      const stillScheduled = [];
+      let active = getJson(REVIEW_KEY, []);
+      if (!Array.isArray(active)) active = [];
+      let changed = false;
+      spaced.forEach(item => {
+        if (item && item.nextReviewAt && item.nextReviewAt <= now) {
+          if (!active.some(x => x.id === item.id)) {
+            active.unshift({ ...item, dueNow: true, updatedAt: now });
+          }
+          changed = true;
+        } else if (item) {
+          stillScheduled.push(item);
+        }
+      });
+      if (changed) {
+        setJson(REVIEW_SPACED_KEY, stillScheduled);
+        setJson(REVIEW_KEY, active.slice(0, 40));
+      }
+    },
+    getScheduledCount() {
+      const spaced = getJson(REVIEW_SPACED_KEY, []);
+      return Array.isArray(spaced) ? spaced.length : 0;
     },
     enqueue(item) {
       if (!item || !item.id || !item.title) return;
@@ -68,6 +97,7 @@
       const existing = list.find(x => x.id === item.id);
       if (existing) {
         existing.mistakes = (existing.mistakes || 1) + 1;
+        existing.intervalDays = 1;
         existing.updatedAt = Date.now();
         if (item.explain) existing.explain = item.explain;
         if (item.answer) existing.answer = item.answer;
@@ -79,6 +109,8 @@
           answer: item.answer || item.title,
           explain: item.explain || 'Practice saying this slowly and clearly aloud.',
           mistakes: 1,
+          reps: 0,
+          intervalDays: 1,
           updatedAt: Date.now()
         });
       }
@@ -86,23 +118,41 @@
       this.refreshUI();
     },
     markDone(id) {
-      const next = this.getAll().filter(x => x.id !== id);
+      const all = this.getAll();
+      const target = all.find(x => x.id === id);
+      const next = all.filter(x => x.id !== id);
       setJson(REVIEW_KEY, next);
+      if (target) {
+        const nextReps = (target.reps || 0) + 1;
+        const nextInterval = nextReps === 1 ? 1 : (nextReps === 2 ? 3 : 7);
+        const spaced = getJson(REVIEW_SPACED_KEY, []);
+        const filteredSpaced = (Array.isArray(spaced) ? spaced : []).filter(x => x.id !== id);
+        filteredSpaced.push({
+          ...target,
+          reps: nextReps,
+          intervalDays: nextInterval,
+          nextReviewAt: Date.now() + nextInterval * 86400000
+        });
+        setJson(REVIEW_SPACED_KEY, filteredSpaced.slice(-40));
+      }
       addXpDirect(10);
       if (window.sounds?.playCorrect) window.sounds.playCorrect();
-      if (typeof showToast === 'function') showToast('Weak item mastered! (+10 XP)', '🎉');
+      if (typeof showToast === 'function') showToast('Weak item mastered! Scheduled for spaced review (+10 XP)', '🎉');
       this.refreshUI();
       if (typeof window.syncProgressAnalytics === 'function') window.syncProgressAnalytics();
     },
     refreshUI() {
       const list = this.getAll();
+      const scheduled = this.getScheduledCount();
       const badge = document.getElementById('vocabReviewBadgeCount');
       const summary = document.getElementById('progressReviewSummaryText');
+      const dueBadge = document.getElementById('progressDueBadge');
       if (badge) badge.textContent = String(list.length);
+      if (dueBadge) dueBadge.textContent = `${list.length} Due • ${scheduled} Memory`;
       if (summary) {
         summary.textContent = list.length === 0
-          ? 'All caught up! Missed words & grammar items appear here automatically.'
-          : `${list.length} item${list.length === 1 ? '' : 's'} ready for targeted review`;
+          ? (scheduled > 0 ? `All caught up! ${scheduled} word${scheduled > 1 ? 's' : ''} scheduled in spaced memory.` : 'All caught up! Missed words & grammar items appear here automatically.')
+          : `${list.length} item${list.length === 1 ? '' : 's'} due now for targeted review`;
       }
     },
     openSheet() {

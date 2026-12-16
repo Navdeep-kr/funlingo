@@ -338,12 +338,14 @@
       const xp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
       const streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
       const goal = getDailyGoal();
-      const reviewCount = window.SpeakQuestReviewEngine ? window.SpeakQuestReviewEngine.getAll().length : 0;
+      const reviewCount = window.SpeakQuestReviewEngine ? (window.SpeakQuestReviewEngine.resurfaceDueItems?.() || 0, window.SpeakQuestReviewEngine.getAll().length) : 0;
+      const schedCount = window.SpeakQuestReviewEngine && window.SpeakQuestReviewEngine.getScheduledCount ? window.SpeakQuestReviewEngine.getScheduledCount() : 0;
       const acctId = localStorage.getItem('sq_active_account_id') || '';
       const logLen = (localStorage.getItem(LOG_KEY) || '').length;
       const histStr = localStorage.getItem(XP_HIST_KEY) || '';
       const masteryStr = localStorage.getItem('sq_track_mastery_badges') || '';
-      const sig = `${acctId}|${stats.overallPct}|${stats.totalLessons}|${stats.totalWords}|${xp}|${streak}|${goal}|${selectedDayKey}|${reviewCount}|${logLen}|${histStr}|${masteryStr}`;
+      const stickersStr = localStorage.getItem('sq_kids_stickers') || '[]';
+      const sig = `${acctId}|${stats.overallPct}|${stats.totalLessons}|${stats.totalWords}|${xp}|${streak}|${goal}|${selectedDayKey}|${reviewCount}|${schedCount}|${logLen}|${histStr}|${masteryStr}|${stickersStr.length}`;
       if (sig === lastProgressSyncSig) return;
       lastProgressSyncSig = sig;
 
@@ -353,6 +355,33 @@
       const revPill = document.getElementById('progressReviewCountPill');
       if (revPill && window.SpeakQuestReviewEngine) {
         revPill.textContent = reviewCount === 0 ? 'All caught up' : `${reviewCount} queued`;
+      }
+
+      const dueBadge = document.getElementById('progressDueBadge');
+      if (dueBadge) {
+        dueBadge.textContent = reviewCount > 0 ? `${reviewCount} Due Now` : (schedCount > 0 ? `${schedCount} Scheduled` : 'All Caught Up');
+      }
+      const sessEl = document.getElementById('insightSessionsCount');
+      if (sessEl) {
+        const logs = getJson(LOG_KEY, []);
+        sessEl.textContent = `${Array.isArray(logs) ? logs.length : 0} plays`;
+      }
+      const speakMatchEl = document.getElementById('insightSpeakMatch');
+      if (speakMatchEl) speakMatchEl.textContent = `${stats.speakingPct}%`;
+      const buddiesEl = document.getElementById('insightBuddiesCount');
+      if (buddiesEl) {
+        const hatched = getJson('sq_kids_stickers', []);
+        buddiesEl.textContent = `${Array.isArray(hatched) ? hatched.length : 0}/12`;
+      }
+      const topSkillEl = document.getElementById('insightTopSkill');
+      if (topSkillEl) {
+        const pairs = [
+          ['Listening', stats.listeningPct],
+          ['Vocabulary', stats.vocabPct],
+          ['Grammar', stats.grammarPct],
+          ['Speaking', stats.speakingPct]
+        ].sort((a, b) => b[1] - a[1]);
+        topSkillEl.textContent = pairs[0][1] > 0 ? pairs[0][0] : 'Storyland';
       }
 
       this.renderHero(stats);

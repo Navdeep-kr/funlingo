@@ -220,6 +220,11 @@
             <span class="sq-streak-sub">Day Streak</span>
           </button>
         </div>
+        <div class="sq-daily-quest-strip" id="homeDailyQuestStrip">
+          <span class="sq-dq-chip" id="dqStepListen">🎧 Storyland</span>
+          <span class="sq-dq-chip" id="dqStepPlay">🎈 Playroom</span>
+          <span class="sq-dq-chip" id="dqStepSpeak">🦁 Speak &amp; Roar</span>
+        </div>
         <button type="button" class="sq-next-step-btn" id="homeNextStepBtn" title="Resume Your Recommended Next Step">
           <span id="homeNextStepText">▶ Continue Today's Plan</span>
           <span aria-hidden="true">➔</span>
@@ -949,6 +954,13 @@
         <button type="button" class="sq-next-prompt-chip" id="vocabOpenReviewBtn" title="Smart Weak Words Review">🔁 <span id="vocabReviewBadgeCount">0</span></button>
       </div>
 
+      <!-- Decluttered 2-Mode Vocabulary Switcher -->
+      <div class="sq-playroom-tabs" id="vocabModeTabs" style="margin-bottom: 10px;">
+        <button type="button" class="sq-pr-tab active" data-vtab="all">✨ Both</button>
+        <button type="button" class="sq-pr-tab" data-vtab="pics">🧩 Picture Words</button>
+        <button type="button" class="sq-pr-tab" data-vtab="daily">📅 Today’s Word</button>
+      </div>
+
       <!-- Daily Word Header (No Level Locks — Fresh Word Every Day) -->
       <div class="sq-daily-word-banner" id="vocabDailyBanner">
         <div class="sq-dw-left">
@@ -1408,6 +1420,20 @@
         </div>
       </div>
 
+      <!-- Weekly Mastery & Play-Time Insights Card (V65) -->
+      <div class="skills-breakdown-card sq-mastery-insights-card" id="progressMasteryInsightsCard">
+        <div class="sq-ls-head" style="margin-bottom: 8px;">
+          <span class="takeaways-title" style="margin:0;">📊 Learning &amp; Play-Time Insights</span>
+          <span class="sq-acc-badge" id="progressDueBadge">0 Due</span>
+        </div>
+        <div class="sq-insights-grid">
+          <div class="sq-insight-tile"><strong id="insightSessionsCount">0</strong><span>Sessions</span></div>
+          <div class="sq-insight-tile"><strong id="insightSpeakMatch">--%</strong><span>Voice Match</span></div>
+          <div class="sq-insight-tile"><strong id="insightBuddiesCount">0/12</strong><span>Buddies</span></div>
+          <div class="sq-insight-tile"><strong id="insightTopSkill">Speaking</strong><span>Top Focus</span></div>
+        </div>
+      </div>
+
       <!-- Collapsible 4: Badges & Practice History -->
       <div class="skills-breakdown-card sq-acc-card" data-acc="milestones" id="progressMilestonesCard">
         <button type="button" class="sq-acc-header" data-acc-toggle="milestones">
@@ -1702,6 +1728,13 @@
           <span>XP</span>
         </div>
         <button type="button" class="sq-kids-gem-pill" id="gamesKidsGemPill" title="Your Gems">💎 <span id="gamesKidsGemCount">45</span></button>
+      </div>
+
+      <!-- Clean 2-Category Games Switcher -->
+      <div class="sq-playroom-tabs" id="gamesCategorySwitch" style="margin-bottom: 8px;">
+        <button type="button" class="sq-pr-tab" data-gcat="playroom">🎈 Playroom (3)</button>
+        <button type="button" class="sq-pr-tab" data-gcat="challenges">⚡ Challenges (5)</button>
+        <button type="button" class="sq-pr-tab active" data-gcat="all">🎮 All (8)</button>
       </div>
 
       <!-- Clean Kids Playroom Mode Pills (Shown in Kids Mode instead of adult levels/games) -->
