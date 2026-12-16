@@ -20768,10 +20768,10 @@
     }
 
     /* ==========================================================================
-       GLOBAL 20% COMPACT SCALE ACROSS ALL SCREENS, CARDS & CONTROLS (V59)
+       GLOBAL SWEET-SPOT COMPACT & READABILITY SCALE (14px Root + 11px Floor)
        ========================================================================== */
     html {
-      font-size: 12.8px !important; /* -20% proportional scale from 16px root */
+      font-size: 14px !important; /* Sweet-spot compact root: spacious cards + crisp typography */
     }
     .app-header {
       padding: 8px 14px !important;
@@ -20829,7 +20829,8 @@
       margin-bottom: 10px !important;
     }
     .learning-card-3d.sq-card-v2 {
-      height: 76px !important;
+      min-height: 80px !important;
+      height: auto !important;
       border-radius: 16px !important;
     }
     .sq-card-check-badge {
@@ -22344,4 +22345,49 @@
     [data-theme="dark"] html[data-kids="true"] .grammar-lesson-card,
     [data-theme="dark"] html[data-kids="true"] .scenario-hero-frame {
       border-bottom-color: #4C3D75;
+    }
+
+    /* ================================================================
+       v66 SWEET-SPOT TYPOGRAPHY POLISH (PLAYFUL HEADINGS & 11px FLOOR)
+       ================================================================ */
+    .learning-section-title,
+    .engine-header-title,
+    .learn-header-title {
+      font-family: var(--font-family-display);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .sq-kids-speech-bubble {
+      font-size: 0.96rem !important;
+      line-height: 1.32;
+    }
+    .sq-card-v2-title {
+      font-size: 0.94rem !important;
+      line-height: 1.22;
+    }
+    .sq-kids-backdrop-badge,
+    .sq-kids-dress-pill,
+    .sq-kids-chest-pill,
+    .sq-kids-mini-pill,
+    .sq-dq-chip,
+    .sq-acc-badge,
+    .nav-label {
+      font-size: max(0.76rem, 10.6px) !important;
+    }
+    .sq-dq-chip {
+      padding: 6px 4px;
+      letter-spacing: -0.01em;
+    }
+    #targetSentenceDisplay,
+    .vocab-main-word,
+    .kpw-word-title {
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    #videoTranscriptList .transcript-line-row,
+    #scenarioPhrasesContainer .phrase-pill-card,
+    .grammar-lesson-desc,
+    .grammar-example-item,
+    .sq-listen-line-row {
+      line-height: 1.45;
     }
