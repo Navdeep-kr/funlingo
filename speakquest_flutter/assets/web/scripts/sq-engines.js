@@ -3256,7 +3256,12 @@
           localStorage.setItem('sq_last_active_date', today);
         } catch (e) {}
         const xpEl = document.getElementById('gamesArenaXpVal');
-        if (xpEl) xpEl.textContent = cur.toLocaleString();
+        if (xpEl) {
+          xpEl.textContent = cur.toLocaleString();
+          xpEl.classList.remove('sq-xp-pop');
+          void xpEl.offsetWidth;
+          xpEl.classList.add('sq-xp-pop');
+        }
         if (window.SpeakQuestProgressEngine) {
           window.SpeakQuestProgressEngine.recordSession(finalAmount, msg || 'English Practice', 'practice');
         }
@@ -3631,8 +3636,14 @@
         activeVocabSubTab = tabMode || 'all';
         const panel = document.getElementById('vocabKidsPicturePanel');
         const mainFlash = document.querySelector('#vocabBuilderScreen .vocab-flashcard');
+        const dailyBanner = document.getElementById('vocabDailyBanner');
+        const progHeader = document.querySelector('#vocabBuilderScreen .vocab-progress-header');
+        const footerCtrl = document.querySelector('#vocabBuilderScreen .vocab-footer-controls');
         if (panel) panel.style.display = activeVocabSubTab === 'daily' ? 'none' : 'block';
         if (mainFlash) mainFlash.style.display = activeVocabSubTab === 'pics' ? 'none' : '';
+        if (dailyBanner) dailyBanner.style.display = activeVocabSubTab === 'pics' ? 'none' : '';
+        if (progHeader) progHeader.style.display = activeVocabSubTab === 'pics' ? 'none' : '';
+        if (footerCtrl) footerCtrl.style.display = activeVocabSubTab === 'pics' ? 'none' : '';
         document.querySelectorAll('#vocabModeTabs .sq-pr-tab').forEach(b => {
           b.classList.toggle('active', b.dataset.vtab === activeVocabSubTab);
         });
@@ -5420,7 +5431,7 @@
           if (gBannerIcon) gBannerIcon.textContent = '🎈';
           if (gBannerPill) gBannerPill.textContent = '🎈 PLAYROOM & ARCADE • 8 GAMES';
           if (gBannerTitle) gBannerTitle.textContent = 'Playroom & Learning Games';
-          if (gBannerDesc) gBannerDesc.textContent = 'Bubble Pop, Hungry Dino, Sound Safari, Blitz & Boss!';
+          if (gBannerDesc) gBannerDesc.textContent = '8 playful speech & word games';
 
           // Sync Kids Hero Backdrops (Castle Sky / Space Galaxy / Dino Jungle)
           const heroStage = document.getElementById('kidsHeroZippyStage');

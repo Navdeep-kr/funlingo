@@ -20560,7 +20560,7 @@
       animation: sqScreenGlideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Signature 4px Tactile Lavender Bottom-Lip Elevation */
+    /* Signature Soft Studio Card Elevation & Tactile Micro-Press */
     .sq-live-goal-card,
     .learning-card-3d.sq-card-v2,
     .games-banner-card,
@@ -20574,17 +20574,18 @@
     .vocab-flashcard-stage,
     .scenario-card {
       border-radius: 22px !important;
-      border: 1.5px solid rgba(124, 58, 237, 0.16) !important;
-      border-bottom-width: 4px !important;
-      border-bottom-color: rgba(124, 58, 237, 0.24) !important;
-      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08) !important;
+      border: 1px solid rgba(124, 58, 237, 0.14) !important;
+      border-bottom: 2px solid rgba(124, 58, 237, 0.18) !important;
+      box-shadow: 0 10px 26px rgba(109, 40, 217, 0.06), 0 2px 6px rgba(30, 27, 75, 0.03) !important;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
     }
     .learning-card-3d.sq-card-v2:active,
     .games-banner-card:active,
     .fluency-challenge-banner.sq-challenge-v2:active,
     .sq-mystery-open-btn:active,
-    .sq-next-step-btn:active {
-      transform: translateY(2px) !important;
+    .sq-next-step-btn:active,
+    .icon-back-btn:active {
+      transform: scale(0.975) !important;
     }
     [data-theme="dark"] .sq-live-goal-card,
     [data-theme="dark"] .learning-card-3d.sq-card-v2,
@@ -20598,9 +20599,9 @@
     [data-theme="dark"] .grammar-lesson-card,
     [data-theme="dark"] .vocab-flashcard-stage,
     [data-theme="dark"] .scenario-card {
-      border-color: rgba(167, 139, 250, 0.24) !important;
-      border-bottom-color: rgba(124, 58, 237, 0.48) !important;
-      box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.14), 0 10px 26px rgba(0, 0, 0, 0.35) !important;
+      border-color: rgba(167, 139, 250, 0.2) !important;
+      border-bottom-color: rgba(124, 58, 237, 0.34) !important;
+      box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.12), 0 10px 26px rgba(0, 0, 0, 0.34) !important;
     }
 
     /* Hero Banner Sheen & Rounded Frame */
@@ -20717,14 +20718,14 @@
     /* Floating Capsule Bottom Navigation Dock */
     .bottom-nav.sq-dock-wrap {
       display: block !important;
-      background: transparent !important;
+      background: linear-gradient(180deg, rgba(244, 239, 254, 0) 0%, rgba(244, 239, 254, 0.92) 34%, #F4EFFE 100%) !important;
       border: none !important;
       box-shadow: none !important;
-      padding: 0 10px max(10px, var(--sab, 10px)) !important;
+      padding: 14px 10px max(10px, var(--sab, 10px)) !important;
       pointer-events: none;
     }
     [data-theme="dark"] .bottom-nav.sq-dock-wrap {
-      background: transparent !important;
+      background: linear-gradient(180deg, rgba(19, 17, 28, 0) 0%, rgba(19, 17, 28, 0.92) 34%, #13111C 100%) !important;
       border: none !important;
       box-shadow: none !important;
     }
@@ -20795,7 +20796,7 @@
       font-size: 1.25rem !important;
     }
     .app-shell > .screen {
-      padding: 10px 12px 78px !important;
+      padding: 10px 12px 94px !important;
     }
 
     /* Home Screen Compact Proportions */
@@ -22390,4 +22391,71 @@
     .grammar-example-item,
     .sq-listen-line-row {
       line-height: 1.45;
+    }
+
+    /* ================================================================
+       v67 STUDIO POLISH: SOFT BORDERS, SVG ICON CENTERING & XP POP
+       ================================================================ */
+    .bottom-nav.sq-dock-wrap {
+      padding: 16px 10px max(10px, var(--sab, 10px)) !important;
+    }
+    .icon-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sq-next-prompt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sq-dq-chip,
+    .sq-pr-tab,
+    .sq-insight-tile,
+    html[data-kids="true"] .sq-closet-egg-card,
+    html[data-kids="true"] .course-track-card,
+    html[data-kids="true"] .scenario-hero-frame,
+    html[data-kids="true"] #videoTranscriptList .transcript-line-row,
+    html[data-kids="true"] #scenarioPhrasesContainer .phrase-pill-card {
+      border: 1px solid rgba(124, 58, 237, 0.14);
+      border-bottom: 1.5px solid rgba(124, 58, 237, 0.18);
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.05);
+    }
+    .sq-pr-tab.active {
+      border: 1px solid rgba(253, 224, 71, 0.85);
+      border-bottom: 3px solid #047857;
+    }
+    .sq-dq-chip.done {
+      border: 1px solid #6EE7B7;
+      border-bottom: 1.5px solid #10B981;
+    }
+    html[data-kids="true"] .sq-kids-hero-stage {
+      padding: 14px 12px 12px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom: 3px solid #4C1D95;
+    }
+    .sq-kids-backdrop-badge,
+    .sq-kids-dress-pill {
+      border-color: rgba(255, 255, 255, 0.34);
+      background: rgba(76, 29, 149, 0.58);
+      box-shadow: 0 2px 8px rgba(30, 27, 75, 0.18);
+    }
+    .sq-xp-pop {
+      display: inline-block;
+      animation: sqXpPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes sqXpPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    [data-theme="dark"] .sq-dq-chip,
+    [data-theme="dark"] .sq-pr-tab,
+    [data-theme="dark"] .sq-insight-tile,
+    [data-theme="dark"] html[data-kids="true"] .sq-closet-egg-card,
+    [data-theme="dark"] html[data-kids="true"] .course-track-card,
+    [data-theme="dark"] html[data-kids="true"] .scenario-hero-frame {
+      border-color: rgba(167, 139, 250, 0.22);
+      border-bottom-color: rgba(124, 58, 237, 0.36);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
