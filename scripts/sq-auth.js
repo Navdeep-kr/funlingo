@@ -463,8 +463,10 @@
     },
 
     closeWelcomeLanding() {
-      const wl = document.getElementById('sqWelcomeLanding');
-      if (wl) wl.classList.remove('active');
+      const ov = document.getElementById('onboardingOverlay');
+      if (ov && document.getElementById('obStepLevel')?.classList.contains('active')) {
+        ov.classList.remove('active');
+      }
     },
 
     async socialQuickSignIn(provider) {
@@ -747,10 +749,6 @@
     if (!AuthEngine.getActiveAccountId() && localStorage.getItem('sq_guest_mode') !== 'true' && localStorage.getItem('funlingo_has_onboarded') !== 'true') {
       AuthEngine.openWelcomeLanding();
     }
-
-    document.getElementById('welcomeStartFreeBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('signup'));
-    document.getElementById('welcomeLoginBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('login'));
-    document.getElementById('welcomeGuestBtn')?.addEventListener('click', () => AuthEngine.enterGuestTrial());
 
     document.querySelectorAll('#sqAuthTabs .sq-auth-tab').forEach(btn => {
       btn.onclick = () => AuthEngine.setAuthTab(btn.dataset.authTab);

@@ -22785,13 +22785,38 @@
     body {
       background: linear-gradient(180deg, #F3EEFF 0%, #FAF8FF 100%) !important;
       color: var(--sq-bp-navy);
+      overflow-x: hidden !important;
     }
     .app-shell {
       background: linear-gradient(180deg, #F3EEFF 0%, #FAF8FF 100%) !important;
       padding-bottom: 24px !important;
+      max-width: 440px !important;
+      margin: 0 auto !important;
+      min-height: 100dvh !important;
     }
     body.sq-on-tabbar .app-shell {
       padding-bottom: 92px !important;
+    }
+
+    /* Hide any stray non-blueprint overlays unless actively triggered */
+    .onboarding-overlay:not(.active),
+    .sq-auth-overlay:not(.active),
+    .sq-sheet-overlay:not(.active),
+    .settings-modal-overlay:not(.active),
+    .streak-modal-overlay:not(.active),
+    .celebration-modal-overlay:not(.active),
+    .shop-modal-overlay:not(.active),
+    .confirm-reset-overlay:not(.active),
+    .review-modal-overlay:not(.active),
+    .phrase-bank-overlay:not(.active),
+    .checkin-modal-overlay:not(.active),
+    .mystery-modal-overlay:not(.active),
+    .mock-call-modal-overlay:not(.active),
+    .mouth-guide-overlay:not(.active),
+    .ai-freetalk-overlay:not(.active),
+    .duos-overlay:not(.active),
+    .roadmap-modal-overlay:not(.active) {
+      display: none !important;
     }
 
     /* GLOBAL CHROME VISIBILITY:
@@ -22805,10 +22830,13 @@
       display: none !important;
     }
 
-    /* SCREEN 1: SPLASH SCREEN */
+    /* SCREEN 1: SPLASH SCREEN (CENTERED MOBILE FRAME EVEN ON DESKTOP) */
     .speakquest-splash-screen {
       position: fixed;
       inset: 0;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
       z-index: 99999;
       background: radial-gradient(circle at 50% 62%, rgba(251, 191, 36, 0.34), transparent 54%),
                   linear-gradient(180deg, #430A96 0%, #6D28D9 46%, #7C3AED 74%, #4C1D95 100%) !important;
@@ -22979,7 +23007,11 @@
       box-shadow: 0 12px 28px rgba(91, 33, 182, 0.22) !important;
       margin: 0 !important; padding: 0 !important; background: transparent !important; border: none !important;
     }
-    .sq-hero-master-img { width: 100% !important; height: auto !important; display: block !important; border-radius: 22px !important; }
+    .sq-hero-master-img {
+      width: 100% !important; height: auto !important;
+      transform: scale(1.07) !important; transform-origin: center 54% !important;
+      display: block !important; border-radius: 22px !important;
+    }
     .sq-home-goal-row-card {
       background: #FFFFFF; border: 1.5px solid rgba(124, 58, 237, 0.12); border-radius: 20px; padding: 12px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;

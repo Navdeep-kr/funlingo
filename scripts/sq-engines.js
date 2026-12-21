@@ -5069,11 +5069,12 @@
         function syncHomeGoalAndStreak() {
           const goalKey = localStorage.getItem('sq_user_goal') || (window.appState && appState.learningGoal) || 'speak';
           const goalTitles = {
-            speak: 'Speak English confidently',
-            vocab: 'Build daily vocabulary',
-            grammar: 'Master grammar cleanly',
+            speak: 'Speak confidently in 3 months',
+            vocab: 'Build daily vocabulary cleanly',
+            grammar: 'Master grammar step by step',
             studies: 'Ace academic speaking',
-            work: 'Advance career fluency'
+            work: 'Advance career fluency',
+            daily: 'Speak naturally in daily life'
           };
           const xp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
           const streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
