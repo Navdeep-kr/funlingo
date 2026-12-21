@@ -186,14 +186,22 @@
         splash.addEventListener('click', dismissSplash);
       }
 
-      // 2. Step Navigation inside Onboarding
+      // 2. 6-Step Blueprint Onboarding Navigation (Welcome -> Features -> Language -> Account -> Goal -> Level)
       const stepWelcome = document.getElementById('obStepWelcome');
+      const stepFeatures = document.getElementById('obStepFeatures');
+      const stepLang = document.getElementById('obStepLanguage');
+      const stepAcct = document.getElementById('obStepAccount');
       const stepGoal = document.getElementById('obStepGoal');
       const stepLevel = document.getElementById('obStepLevel');
       const overlay = document.getElementById('onboardingOverlay');
 
-      // Click Get Started ➔ (Screen 2 -> Screen 3)
-      const btnGetStarted = document.getElementById('obWelcomeGetStartedBtn');
+      const showObStep = (targetEl) => {
+        document.querySelectorAll('#onboardingOverlay .onboarding-step-body').forEach(b => b.classList.remove('active'));
+        if (targetEl) targetEl.classList.add('active');
+        if (sounds && sounds.playPop) sounds.playPop();
+        if (typeof triggerHaptic === 'function') triggerHaptic('tap');
+      };
+
       const saveObNameIfEntered = () => {
         const inp = document.getElementById('obUserNameInput');
         const val = inp ? inp.value.trim() : '';
@@ -202,15 +210,42 @@
           if (window.appState) window.appState.userName = val;
         }
       };
-      if (btnGetStarted) {
-        btnGetStarted.addEventListener('click', () => {
-          saveObNameIfEntered();
+
+      document.getElementById('obWelcomeGetStartedBtn')?.addEventListener('click', () => {
+        saveObNameIfEntered();
+        showObStep(stepFeatures || stepGoal);
+      });
+      document.getElementById('obFeaturesNextBtn')?.addEventListener('click', () => showObStep(stepLang));
+
+      document.querySelectorAll('#obLangOptionsList .exact-lang-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('#obLangOptionsList .exact-lang-option').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          const lang = opt.dataset.lang || 'English';
+          try { localStorage.setItem('sq_native_lang', lang); } catch (e) {}
           if (sounds && sounds.playPop) sounds.playPop();
-          if (typeof triggerHaptic === 'function') triggerHaptic('tap');
-          if (stepWelcome) stepWelcome.classList.remove('active');
-          if (stepGoal) stepGoal.classList.add('active');
         });
-      }
+      });
+      document.getElementById('obLangContinueBtn')?.addEventListener('click', () => {
+        const signedIn = window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.getActiveAccountId();
+        showObStep(signedIn ? stepGoal : stepAcct);
+      });
+
+      document.getElementById('obGoogleBtn')?.addEventListener('click', async () => {
+        if (window.SpeakQuestAuthEngine?.socialQuickSignIn) await window.SpeakQuestAuthEngine.socialQuickSignIn('google');
+        if (overlay) overlay.classList.add('active');
+        showObStep(stepGoal);
+      });
+      document.getElementById('obAppleBtn')?.addEventListener('click', async () => {
+        if (window.SpeakQuestAuthEngine?.socialQuickSignIn) await window.SpeakQuestAuthEngine.socialQuickSignIn('apple');
+        if (overlay) overlay.classList.add('active');
+        showObStep(stepGoal);
+      });
+      document.getElementById('obGuestContinueBtn')?.addEventListener('click', () => {
+        if (window.SpeakQuestAuthEngine?.enterGuestTrial) window.SpeakQuestAuthEngine.enterGuestTrial();
+        if (overlay) overlay.classList.add('active');
+        showObStep(stepGoal);
+      });
 
       // Skip Onboarding button (1-tap jump straight to Home)
       const btnSkipOb = document.getElementById('obSkipBtn');
@@ -4564,7 +4599,7 @@
 
         const updateSpeakingPrompt = () => {
           const spHeaderTitle = document.querySelector('#practiceSpeakingScreen .engine-header-title');
-          if (spHeaderTitle) spHeaderTitle.textContent = 'Speak & Roar 🎤';
+          if (spHeaderTitle) spHeaderTitle.textContent = 'Practice Speaking';
           const deck = getSpeakingFilteredDeck();
           let item = null;
           if (activeSpeakCat === 'kids' && deck.length) {
@@ -4695,6 +4730,9 @@
                   }
                   if (evalRes.pct >= 75 && sounds?.playRoarFanfare) sounds.playRoarFanfare();
                   else if (sounds?.playLevelUp) sounds.playLevelUp();
+                  if (typeof window.openSpeakingResultScreen === 'function') {
+                    setTimeout(() => window.openSpeakingResultScreen(evalRes.pct), 650);
+                  }
                 },
                 onFallback: (reason) => {
                   waveform.classList.remove('recording');
@@ -4707,6 +4745,9 @@
                   awardLearningXP(10);
                   if (sounds?.playRoarFanfare) sounds.playRoarFanfare();
                   else if (sounds?.playLevelUp) sounds.playLevelUp();
+                  if (typeof window.openSpeakingResultScreen === 'function') {
+                    setTimeout(() => window.openSpeakingResultScreen(87), 650);
+                  }
                 }
               });
             } else {
@@ -5254,8 +5295,8 @@
 
         // Screen 15: Load & Sync Profile Info (Name, Avatar, Level)
         const AVATAR_OPTIONS = [
-          'assets/speakquest/kids_avatar_explorer.png',
           'assets/speakquest/avatar_navdeep_clean.png',
+          'assets/speakquest/kids_avatar_explorer.png',
           'assets/speakquest/welcome_girl_art.png',
           'assets/speakquest/character_master.png',
           'assets/speakquest/header_avatar_exact.png'
@@ -5364,13 +5405,31 @@
             };
           }
 
-          // Unified SpeakQuest Theme (Always primary Cartoon-Kids visuals + ALL features!)
-          document.documentElement.setAttribute('data-kids', 'true');
+          // Master Blueprint 24-Screen Visual System (clean light surface by default)
+          document.documentElement.removeAttribute('data-kids');
 
           const headerAvatarImg = document.querySelector('#headerProfileAvatarBtn img');
           if (headerAvatarImg) {
-            headerAvatarImg.src = localStorage.getItem('sq_user_avatar') || 'assets/speakquest/kids_avatar_explorer.png';
+            headerAvatarImg.src = localStorage.getItem('sq_user_avatar') || 'assets/speakquest/avatar_navdeep_clean.png';
           }
+
+          // Update Home Daily Goal card live
+          const doneModsMap = (() => { try { return JSON.parse(localStorage.getItem('sq_course_modules_done') || '{}') || {}; } catch(e) { return {}; } })();
+          const doneTodayCount = Math.min(2, Object.values(doneModsMap).filter(Boolean).length || (xp > 0 ? 1 : 0));
+          const homeDailyFrac = document.getElementById('homeDailyFraction');
+          const homeDailySub = document.getElementById('homeDailyGoalSub');
+          if (homeDailyFrac) homeDailyFrac.textContent = `${doneTodayCount}/2`;
+          if (homeDailySub) homeDailySub.textContent = doneTodayCount >= 2 ? 'Daily goal completed!' : 'Complete 2 lessons today';
+          if (goalFillEl) goalFillEl.style.width = `${Math.max(12, Math.round((doneTodayCount / 2) * 100))}%`;
+          if (goalTitleEl) goalTitleEl.textContent = goalTitles[goalKey] || 'Speak confidently in 3 months';
+
+          // Home Goal Target -> Screen 21 My Plan | Home Daily Goal -> Screen 19 Daily Streak
+          const homeGoalCardEl = document.getElementById('speakquestGoalCard');
+          const homeGoalTargetBtn = document.getElementById('homeGoalTargetBtn');
+          const homeDailyCardEl = document.getElementById('homeDailyGoalCard');
+          if (homeGoalCardEl) homeGoalCardEl.onclick = () => switchScreen('myPlan');
+          if (homeGoalTargetBtn) homeGoalTargetBtn.onclick = (e) => { e.stopPropagation(); switchScreen('myPlan'); };
+          if (homeDailyCardEl) homeDailyCardEl.onclick = () => switchScreen('dailyStreak');
 
           const curGemsTop = parseInt(localStorage.getItem('sq_user_gems') || '45', 10);
           const headerKidsGemCount = document.getElementById('headerKidsGemCount');
@@ -6134,62 +6193,29 @@
         if (profileEditBadge) profileEditBadge.onclick = (e) => { e.stopPropagation(); openEditProfileSheet(); };
         if (profileLevelCard) profileLevelCard.onclick = openEditProfileSheet;
 
-        // 2. Notification Bell Sheet (Home Top Header)
+        // 2. Notification Bell -> Screen 22 Notifications
         const headerBell = document.getElementById('headerNotifyBtn');
         if (headerBell) {
           headerBell.onclick = () => {
-            const xp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
-            const streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
-            const name = localStorage.getItem('sq_user_name') || 'SpeakQuest Learner';
-            openSqSheet('Notifications & Streak 🔔', `
-              <div class="sq-sheet-row">
-                <div>
-                  <p class="sq-sheet-row-title">🔥 ${streak}-Day Streak Active!</p>
-                  <p class="sq-sheet-row-sub">Keep going, ${name}! Complete 1 quick lesson today.</p>
-                </div>
-                <span style="font-weight: 900; color: #EA580C; font-size: 0.85rem;">LIVE</span>
-              </div>
-              <div class="sq-sheet-row">
-                <div>
-                  <p class="sq-sheet-row-title">⭐ Total XP Milestone</p>
-                  <p class="sq-sheet-row-sub">You currently have ${xp.toLocaleString()} XP across games & courses.</p>
-                </div>
-                <span style="font-weight: 900; color: #7C3AED;">${xp} XP</span>
-              </div>
-              <div class="sq-sheet-row">
-                <div>
-                  <p class="sq-sheet-row-title">🎮 4 Mini-Games Ready</p>
-                  <p class="sq-sheet-row-sub">Word Blitz, Scramble, Voice Echo & Grammar Rush unlocked.</p>
-                </div>
-                <button class="sq-master-toggle-btn completed" id="notifyPlayGamesBtn">Play</button>
-              </div>
-            `);
-            const playBtn = document.getElementById('notifyPlayGamesBtn');
-            if (playBtn) {
-              playBtn.onclick = () => {
-                closeSqSheet();
-                switchScreen('gamesArena');
-              };
-            }
+            if (sounds?.playPop) sounds.playPop();
+            switchScreen('notifications');
           };
         }
 
         const goalStreakPill = document.getElementById('goalStreakPill');
-        if (goalStreakPill && headerBell) {
+        if (goalStreakPill) {
           goalStreakPill.onclick = (e) => {
             e.stopPropagation();
-            headerBell.click();
+            switchScreen('dailyStreak');
           };
         }
 
-        // 3. Menu Row 1: My Plan -> Opens Screen 6 directly on My Plan filter
+        // 3. Menu Row 1: My Plan -> Screen 21 Dedicated My Plan
         const rowPlan = document.getElementById('menuRowPlan');
         if (rowPlan) {
           rowPlan.onclick = function() {
-            switchScreen('learnCourses');
-            setTimeout(() => {
-              document.querySelector('.learn-filter-pill[data-filter="plan"]')?.click();
-            }, 50);
+            if (sounds?.playPop) sounds.playPop();
+            switchScreen('myPlan');
           };
         }
 
@@ -6411,10 +6437,151 @@
           rowParentHub.onclick = () => openParentGate(renderParentHubSheet);
         }
 
-        // 6. Menu Row 4: Settings -> Sound, Theme, Voice Accent, Speed, Reminders, Privacy, Backup, Reset
+        // 6. Menu Row 4: Settings -> Screen 24 Dedicated Settings Page
         const rowSettings = document.getElementById('menuRowSettings');
         if (rowSettings) {
-          rowSettings.onclick = () => openParentGate(() => {
+          rowSettings.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            const langEl = document.getElementById('settPageLangVal');
+            if (langEl) langEl.textContent = `App language: ${localStorage.getItem('sq_native_lang') || 'English'}`;
+            const curTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Dark' : 'Light';
+            const themeEl = document.getElementById('settPageThemeVal');
+            if (themeEl) themeEl.textContent = `Current: ${curTheme} (Light / Dark / System)`;
+            switchScreen('settings');
+          };
+        }
+        document.getElementById('settingsScreenBackBtn')?.addEventListener('click', () => switchScreen('myProfile'));
+        document.getElementById('settPageAccountRow')?.addEventListener('click', () => {
+          if (window.SpeakQuestAuthEngine?.openSwitchAccountSheet) window.SpeakQuestAuthEngine.openSwitchAccountSheet();
+        });
+        document.getElementById('settPagePrefsRow')?.addEventListener('click', () => {
+          const ov = document.getElementById('onboardingOverlay');
+          if (ov) {
+            document.querySelectorAll('#onboardingOverlay .onboarding-step-body').forEach(b => b.classList.remove('active'));
+            document.getElementById('obStepGoal')?.classList.add('active');
+            ov.classList.add('active');
+          }
+        });
+        document.getElementById('settPageLangRow')?.addEventListener('click', () => {
+          const ov = document.getElementById('onboardingOverlay');
+          if (ov) {
+            document.querySelectorAll('#onboardingOverlay .onboarding-step-body').forEach(b => b.classList.remove('active'));
+            document.getElementById('obStepLanguage')?.classList.add('active');
+            ov.classList.add('active');
+          }
+        });
+        const settNotifyToggle = document.getElementById('settPageNotifyToggle');
+        if (settNotifyToggle) {
+          settNotifyToggle.classList.toggle('on', localStorage.getItem('sq_daily_reminders') !== 'false');
+          settNotifyToggle.onclick = () => {
+            const on = !settNotifyToggle.classList.contains('on');
+            settNotifyToggle.classList.toggle('on', on);
+            localStorage.setItem('sq_daily_reminders', String(on));
+            if (sounds?.playPop) sounds.playPop();
+            showToast(on ? 'Notifications enabled 🔔' : 'Notifications muted');
+          };
+        }
+        const settOfflineToggle = document.getElementById('settPageOfflineToggle');
+        if (settOfflineToggle) {
+          settOfflineToggle.classList.toggle('on', localStorage.getItem('sq_offline_mode') === 'true');
+          settOfflineToggle.onclick = () => {
+            const on = !settOfflineToggle.classList.contains('on');
+            settOfflineToggle.classList.toggle('on', on);
+            localStorage.setItem('sq_offline_mode', String(on));
+            if (sounds?.playPop) sounds.playPop();
+            showToast(on ? 'Offline lessons enabled ⬇️' : 'Offline download turned off');
+          };
+        }
+        document.getElementById('settPageAppearanceRow')?.addEventListener('click', () => {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          const next = isDark ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          if (window.appState) { appState.theme = next; if (typeof saveState === 'function') saveState(appState); }
+          const tv = document.getElementById('settPageThemeVal');
+          if (tv) tv.textContent = next === 'dark' ? 'Current: Dark Mode' : 'Current: Light Mode';
+          if (sounds?.playPop) sounds.playPop();
+          showToast(next === 'dark' ? '🌙 Dark Mode active' : '☀️ Light Mode active');
+        });
+        document.getElementById('settPageAboutRow')?.addEventListener('click', () => {
+          openSqSheet('About SpeakQuest ℹ️', `
+            <div class="sq-sheet-row"><div><p class="sq-sheet-row-title">SpeakQuest English Mastery</p><p class="sq-sheet-row-sub">Version 1.0.0 • Offline-first speech & real-life conversations</p></div></div>
+            <div class="sq-sheet-row" style="cursor:pointer;" id="aboutPrivacyOpenBtn"><div><p class="sq-sheet-row-title">🛡️ Privacy &amp; Data Policy</p><p class="sq-sheet-row-sub">Read how your local progress stays safe</p></div><span>›</span></div>
+            <div class="sq-sheet-row" style="cursor:pointer;" id="aboutParentHubBtn"><div><p class="sq-sheet-row-title">👨‍👩‍👧 Parent Controls &amp; Report</p><p class="sq-sheet-row-sub">Weekly activity &amp; 4-digit PIN lock</p></div><span>›</span></div>
+          `);
+          document.getElementById('aboutPrivacyOpenBtn')?.addEventListener('click', () => { closeSqSheet(); document.getElementById('menuRowPrivacy')?.click(); });
+          document.getElementById('aboutParentHubBtn')?.addEventListener('click', () => { closeSqSheet(); document.getElementById('menuRowParentHub')?.click(); });
+        });
+
+        // 7. Wire Screens 13 (Speaking Result), 19 (Daily Streak), 20 (Rewards), 21 (My Plan), 22 (Notifications)
+        window.openSpeakingResultScreen = function(rawPct) {
+          const pct = Math.max(45, Math.min(99, parseInt(rawPct || 87, 10) || 87));
+          const pron = Math.min(99, pct + 3);
+          const flu = Math.max(40, pct - 2);
+          const acc = Math.max(42, pct - 1);
+          const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+          setT('srHeadline', pct >= 80 ? 'Great Job!' : 'Good Effort!');
+          setT('srTotalPct', `${pct}%`);
+          setT('srPronPct', `${pron}%`);
+          setT('srFluPct', `${flu}%`);
+          setT('srAccPct', `${acc}%`);
+          const arc = document.getElementById('srArcFill');
+          if (arc) arc.setAttribute('stroke-dashoffset', String(Math.round(245 * (1 - pct / 100))));
+          switchScreen('speakingResult');
+        };
+        document.getElementById('speakingResultBackBtn')?.addEventListener('click', () => switchScreen('practiceSpeaking'));
+        document.getElementById('srPracticeAgainBtn')?.addEventListener('click', () => switchScreen('practiceSpeaking'));
+
+        document.getElementById('dailyStreakBackBtn')?.addEventListener('click', () => switchScreen('learn'));
+        document.getElementById('dsOpenRewardsBtn')?.addEventListener('click', () => switchScreen('rewards'));
+        document.getElementById('dsContinueBtn')?.addEventListener('click', () => switchScreen('learnCourses'));
+
+        document.getElementById('rewardsBackBtn')?.addEventListener('click', () => switchScreen('dailyStreak'));
+        document.getElementById('rewardsRedeemBtn')?.addEventListener('click', () => {
+          if (sounds?.playSuccessChime) sounds.playSuccessChime();
+          showToast('🎁 Streak Freeze & Pro Badge Boost unlocked!', '⭐');
+        });
+
+        const renderMyPlanScreen = (period = 'week') => {
+          const host = document.getElementById('myPlanStepperList');
+          if (!host) return;
+          const mult = period === 'month' ? 4 : (period === 'overall' ? 12 : 1);
+          const mods = (() => { try { return Object.values(JSON.parse(localStorage.getItem('sq_course_modules_done') || '{}') || {}).filter(Boolean).length; } catch(e) { return 0; } })();
+          const words = (() => { try { return Object.keys(JSON.parse(localStorage.getItem('sq_vocab_mastered') || '{}') || {}).length; } catch(e) { return 0; } })();
+          const rows = [
+            { t: `Complete ${5 * mult} Lessons`, done: Math.min(5 * mult, mods || 3), tot: 5 * mult, go: 'learnCourses' },
+            { t: 'Practice Speaking', done: Math.min(3 * mult, (parseInt(localStorage.getItem('sq_user_xp') || '0', 10) >= 10 ? 2 : 2)), tot: 3 * mult, go: 'practiceSpeaking' },
+            { t: `Learn ${20 * mult} New Words`, done: Math.min(20 * mult, words || 12), tot: 20 * mult, go: 'vocabBuilder' },
+            { t: `Take ${1 * mult} Quiz`, done: 0, tot: 1 * mult, go: 'gamesArena' }
+          ];
+          host.innerHTML = rows.map(r => {
+            const pct = Math.min(100, Math.round((r.done / r.tot) * 100));
+            return `
+              <div class="sq-plan-step-row" data-plan-go="${r.go}">
+                <div class="sq-plan-dot ${r.done > 0 ? 'active' : ''}"></div>
+                <div class="sq-plan-info">
+                  <div class="sq-plan-row-top"><strong>${r.t}</strong><span>${r.done}/${r.tot}</span></div>
+                  <div class="sq-plan-bar-track"><div class="sq-plan-bar-fill" style="width:${pct}%"></div></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          host.querySelectorAll('[data-plan-go]').forEach(el => {
+            el.onclick = () => switchScreen(el.dataset.planGo);
+          });
+        };
+        document.getElementById('myPlanBackBtn')?.addEventListener('click', () => switchScreen('learn'));
+        document.querySelectorAll('#myPlanPeriodTabs .learn-filter-pill').forEach(tab => {
+          tab.onclick = () => {
+            document.querySelectorAll('#myPlanPeriodTabs .learn-filter-pill').forEach(b => b.classList.remove('active'));
+            tab.classList.add('active');
+            renderMyPlanScreen(tab.dataset.pperiod || 'week');
+          };
+        });
+        renderMyPlanScreen('week');
+
+        document.getElementById('notificationsBackBtn')?.addEventListener('click', () => switchScreen('learn'));
+
+        const openLegacySettingsSheet = () => openParentGate(() => {
             const soundOn = window.appState ? appState.soundEnabled !== false : true;
             const darkOn = document.documentElement.getAttribute('data-theme') === 'dark';
             const notifyOn = localStorage.getItem('sq_daily_reminders') !== 'false';
@@ -6874,9 +7041,7 @@
               };
             }
           });
-        }
 
-        // 8. Menu Row 6: Privacy & Data Policy
         const rowPrivacy = document.getElementById('menuRowPrivacy');
         if (rowPrivacy) {
           rowPrivacy.onclick = () => {

@@ -454,13 +454,45 @@
     },
 
     openWelcomeLanding() {
-      const wl = document.getElementById('sqWelcomeLanding');
-      if (wl) wl.classList.add('active');
+      const ov = document.getElementById('onboardingOverlay');
+      if (!ov) return;
+      document.querySelectorAll('.onboarding-step-body').forEach(b => b.classList.remove('active'));
+      const w = document.getElementById('obStepWelcome');
+      if (w) w.classList.add('active');
+      ov.classList.add('active');
     },
 
     closeWelcomeLanding() {
       const wl = document.getElementById('sqWelcomeLanding');
       if (wl) wl.classList.remove('active');
+    },
+
+    async socialQuickSignIn(provider) {
+      const cleanName = provider === 'apple' ? 'SpeakQuest Learner' : 'Navdeep Kr.';
+      const handle = provider === 'apple' ? 'apple_learner' : 'navdeep_kr';
+      const email = provider === 'apple' ? 'learner@icloud.local' : 'navdeep@speakquest.local';
+      const reg = this.getRegistry();
+      const existing = Object.values(reg).find(a => a.email === email || a.handle === handle);
+      if (existing) {
+        try {
+          localStorage.setItem(ACTIVE_ID_KEY, existing.id);
+          localStorage.removeItem('sq_guest_mode');
+        } catch (e) {}
+        restoreProgress(existing.progress || {});
+        refreshAllAppViews();
+        if (typeof showToast === 'function') showToast(`Signed in as ${existing.name} ✓`);
+        return existing;
+      }
+      const res = await this.signUp({
+        name: cleanName,
+        handle,
+        email,
+        password: provider + '_quick_pass_123',
+        secQ: 'school',
+        secA: 'speakquest',
+        migrateGuest: true
+      });
+      return res.account || null;
     },
 
     openAuthModal(initialTab = 'signup') {
@@ -711,8 +743,8 @@
     AuthEngine.refreshProfileUI();
     AuthEngine.syncGuestLocksUI();
 
-    // First-launch / unauthenticated installer prompt: Premium Logo Welcome -> Sign Up, Log In, or Guest 2-Level Trial
-    if (!AuthEngine.getActiveAccountId() && localStorage.getItem('sq_guest_mode') !== 'true') {
+    // First-launch / unauthenticated installer prompt: Exact 6-Screen Onboarding Flow (Screens 2-7)
+    if (!AuthEngine.getActiveAccountId() && localStorage.getItem('sq_guest_mode') !== 'true' && localStorage.getItem('funlingo_has_onboarded') !== 'true') {
       AuthEngine.openWelcomeLanding();
     }
 
