@@ -6320,10 +6320,93 @@
           };
         }
 
+        // 6A. Parent Controls & Weekly Parent Report Hub
+        const openParentGate = (onVerified) => {
+          const pin = localStorage.getItem('sq_parent_pin') || '';
+          if (!pin) { onVerified(); return; }
+          const a = 3 + Math.floor(Math.random() * 6);
+          const b = 4 + Math.floor(Math.random() * 5);
+          openSqSheet('Parent Verification 🔒', `
+            <p class="sq-sheet-row-sub" style="margin-bottom:10px;">Enter your 4-digit Parent PIN (or answer ${a} × ${b}) to unlock Parent &amp; Settings controls.</p>
+            <input type="password" inputmode="numeric" id="sqParentGateInput" placeholder="4-digit PIN or ${a * b}" style="width:100%; border:1.5px solid #DDD6FE; border-radius:12px; padding:10px; font-size:0.9rem; margin-bottom:10px;">
+            <button type="button" class="sq-master-toggle-btn completed" id="sqParentGateUnlockBtn" style="width:100%; padding:10px;">Unlock 🔓</button>
+          `);
+          document.getElementById('sqParentGateUnlockBtn')?.addEventListener('click', () => {
+            const val = (document.getElementById('sqParentGateInput')?.value || '').trim();
+            if (val === pin || val === String(a * b)) {
+              if (sounds?.playCorrect) sounds.playCorrect();
+              onVerified();
+            } else {
+              if (sounds?.playWrong) sounds.playWrong();
+              if (typeof showToast === 'function') showToast('Incorrect PIN — try again', '🔒');
+            }
+          });
+        };
+
+        const renderParentHubSheet = () => {
+          const curPin = localStorage.getItem('sq_parent_pin') || '';
+          const xp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10);
+          const streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
+          const name = localStorage.getItem('sq_user_name') || 'SpeakQuest Learner';
+          let logCount = 0; let buddiesCount = 0; let dueCount = 0;
+          try { logCount = (JSON.parse(localStorage.getItem('sq_activity_log') || '[]') || []).length; } catch (e) {}
+          try { buddiesCount = (JSON.parse(localStorage.getItem('sq_kids_stickers') || '[]') || []).length; } catch (e) {}
+          if (window.SpeakQuestReviewEngine) dueCount = window.SpeakQuestReviewEngine.getAll().length;
+
+          openSqSheet('Parent Hub & Weekly Report 🛡️', `
+            <div style="background:linear-gradient(135deg,#EDE9FE 0%,#F4EFFE 100%); border:1px solid rgba(124,58,237,0.18); border-radius:16px; padding:12px; margin-bottom:12px;">
+              <div style="font-size:0.74rem; font-weight:900; color:#5B21B6; letter-spacing:0.4px; margin-bottom:4px;">WEEKLY FLUENCY SNAPSHOT • ${name.toUpperCase()}</div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; margin-top:8px;">
+                <div style="background:#FFF; border-radius:12px; padding:8px 4px;"><strong style="font-size:1rem;color:#4C1D95;">🔥 ${streak}d</strong><div style="font-size:0.68rem;color:#64748B;">Streak</div></div>
+                <div style="background:#FFF; border-radius:12px; padding:8px 4px;"><strong style="font-size:1rem;color:#4C1D95;">⭐ ${xp}</strong><div style="font-size:0.68rem;color:#64748B;">Total XP</div></div>
+                <div style="background:#FFF; border-radius:12px; padding:8px 4px;"><strong style="font-size:1rem;color:#4C1D95;">🥚 ${buddiesCount}/12</strong><div style="font-size:0.68rem;color:#64748B;">Buddies</div></div>
+              </div>
+              <p class="sq-sheet-row-sub" style="margin:8px 0 0;">Practice sessions logged: <strong>${logCount}</strong> • Words in Smart Review: <strong>${dueCount}</strong></p>
+              <button type="button" class="sq-master-toggle-btn completed" id="sqCopyParentSummaryBtn" style="margin-top:8px; width:100%; padding:9px;">📋 Copy Weekly Report for Family</button>
+            </div>
+            <div style="border-top:1px solid #EFEAFD; padding-top:10px;">
+              <p class="sq-sheet-row-title" style="margin-bottom:4px;">🔒 4-Digit Parent Settings Lock</p>
+              <p class="sq-sheet-row-sub" style="margin-bottom:8px;">${curPin ? 'PIN Lock is ACTIVE — Settings & Reset require your PIN.' : 'Set a 4-digit PIN so kids cannot accidentally change settings or reset XP.'}</p>
+              <div style="display:flex; gap:8px;">
+                <input type="password" inputmode="numeric" maxlength="4" id="sqParentPinSetInput" value="${curPin}" placeholder="4-digit PIN (e.g. 2468)" style="flex:1; border:1.5px solid #DDD6FE; border-radius:10px; padding:8px; font-size:0.86rem;">
+                <button type="button" class="sq-master-toggle-btn completed" id="sqSaveParentPinBtn" style="padding:8px 12px;">${curPin ? 'Update' : 'Enable'}</button>
+                ${curPin ? '<button type="button" class="sq-master-toggle-btn" id="sqClearParentPinBtn" style="padding:8px 10px; border-color:#FCA5A5; color:#DC2626;">Off</button>' : ''}
+              </div>
+            </div>
+          `);
+          document.getElementById('sqCopyParentSummaryBtn')?.addEventListener('click', () => {
+            const summary = `SpeakQuest Weekly Report (${name}): 🔥 ${streak}-day streak • ⭐ ${xp} XP • ${logCount} sessions • 🥚 ${buddiesCount}/12 buddies unlocked • ${dueCount} words due in review.`;
+            try { navigator.clipboard?.writeText(summary); } catch (e) {}
+            if (typeof showToast === 'function') showToast('Weekly Parent Report copied! 📋');
+          });
+          document.getElementById('sqSaveParentPinBtn')?.addEventListener('click', () => {
+            const p = (document.getElementById('sqParentPinSetInput')?.value || '').trim();
+            if (!/^\d{4}$/.test(p)) {
+              if (typeof showToast === 'function') showToast('Enter exactly 4 digits (0-9)', '⚠️');
+              return;
+            }
+            localStorage.setItem('sq_parent_pin', p);
+            if (sounds?.playCorrect) sounds.playCorrect();
+            if (typeof showToast === 'function') showToast('Parent PIN Lock enabled! 🔒');
+            renderParentHubSheet();
+          });
+          document.getElementById('sqClearParentPinBtn')?.addEventListener('click', () => {
+            localStorage.removeItem('sq_parent_pin');
+            if (sounds?.playPop) sounds.playPop();
+            if (typeof showToast === 'function') showToast('Parent PIN Lock turned off', '🔓');
+            renderParentHubSheet();
+          });
+        };
+
+        const rowParentHub = document.getElementById('menuRowParentHub');
+        if (rowParentHub) {
+          rowParentHub.onclick = () => openParentGate(renderParentHubSheet);
+        }
+
         // 6. Menu Row 4: Settings -> Sound, Theme, Voice Accent, Speed, Reminders, Privacy, Backup, Reset
         const rowSettings = document.getElementById('menuRowSettings');
         if (rowSettings) {
-          rowSettings.onclick = () => {
+          rowSettings.onclick = () => openParentGate(() => {
             const soundOn = window.appState ? appState.soundEnabled !== false : true;
             const darkOn = document.documentElement.getAttribute('data-theme') === 'dark';
             const notifyOn = localStorage.getItem('sq_daily_reminders') !== 'false';
@@ -6550,19 +6633,56 @@
               syncCodeBtn.onclick = () => {
                 if (sounds?.playPop) sounds.playPop();
                 const currentCode = window.SpeakQuestSyncEngine ? window.SpeakQuestSyncEngine.exportCode() : '';
-                openSqSheet('Cross-Device Sync Code 🔗', `
+                const savedCloudUrl = localStorage.getItem('sq_cloud_url') || '';
+                const savedCloudKey = localStorage.getItem('sq_cloud_key') || '';
+                const savedCloudId = localStorage.getItem('sq_cloud_handle') || localStorage.getItem('sq_user_handle') || '';
+                const lastCloudSync = localStorage.getItem('sq_cloud_last_sync') || '';
+                openSqSheet('Cross-Device & Cloud Sync 🔗', `
                   <div style="margin-bottom:12px;">
-                    <p class="sq-sheet-row-title" style="margin-bottom:4px;">Your Sync Code (Web ↔ Android)</p>
-                    <p class="sq-sheet-row-sub" style="margin-bottom:8px;">Copy this 1-line code and paste it on another device to carry over XP, level, streak & review queue.</p>
+                    <p class="sq-sheet-row-title" style="margin-bottom:4px;">Instant Sync Code (Web ↔ Android)</p>
+                    <p class="sq-sheet-row-sub" style="margin-bottom:8px;">Copy this 1-line code and paste it on another device to carry over XP, streak, buddies &amp; review queue.</p>
                     <textarea id="sqSyncCodeExportBox" readonly rows="3" style="width:100%; border:1.5px solid #DDD6FE; border-radius:12px; padding:10px; font-size:0.78rem; font-family:monospace; color:#1E1B4B; background:#FAF8FF; resize:none;">${currentCode}</textarea>
                     <button type="button" class="sq-master-toggle-btn completed" id="sqCopySyncCodeBtn" style="margin-top:8px; width:100%; padding:10px;">📋 Copy Sync Code</button>
                   </div>
-                  <div style="border-top:1px solid #EFEAFD; padding-top:12px;">
+                  <div style="border-top:1px solid #EFEAFD; padding-top:12px; margin-bottom:12px;">
                     <p class="sq-sheet-row-title" style="margin-bottom:4px;">Restore from Another Device</p>
                     <textarea id="sqSyncCodeImportBox" placeholder="Paste SQ1:... sync code here" rows="2" style="width:100%; border:1.5px solid #DDD6FE; border-radius:12px; padding:10px; font-size:0.78rem; font-family:monospace; color:#1E1B4B; resize:none;"></textarea>
                     <button type="button" class="sq-master-toggle-btn" id="sqApplySyncCodeBtn" style="margin-top:8px; width:100%; padding:10px; border-color:#7C3AED; color:#7C3AED;">📥 Apply Sync Code</button>
                   </div>
+                  <div style="border-top:1px solid #EFEAFD; padding-top:12px;">
+                    <p class="sq-sheet-row-title" style="margin-bottom:4px;">☁️ Optional Cloud Vault (Supabase REST)</p>
+                    <p class="sq-sheet-row-sub" style="margin-bottom:8px;">${lastCloudSync ? `Last synced: ${new Date(lastCloudSync).toLocaleString()}` : 'Connect your free Supabase project URL & Anon Key for 1-tap cloud sync across devices.'}</p>
+                    <input type="text" id="sqCloudUrlInput" value="${savedCloudUrl.replace(/"/g, '&quot;')}" placeholder="https://YOUR-PROJECT.supabase.co" style="width:100%; border:1.5px solid #DDD6FE; border-radius:10px; padding:8px; font-size:0.78rem; margin-bottom:6px;">
+                    <input type="password" id="sqCloudKeyInput" value="${savedCloudKey.replace(/"/g, '&quot;')}" placeholder="Supabase Anon Public Key" style="width:100%; border:1.5px solid #DDD6FE; border-radius:10px; padding:8px; font-size:0.78rem; margin-bottom:6px;">
+                    <input type="text" id="sqCloudHandleInput" value="${savedCloudId.replace(/"/g, '&quot;')}" placeholder="Sync handle (e.g. aarav_home)" style="width:100%; border:1.5px solid #DDD6FE; border-radius:10px; padding:8px; font-size:0.78rem; margin-bottom:8px;">
+                    <div style="display:flex; gap:8px;">
+                      <button type="button" class="sq-master-toggle-btn completed" id="sqCloudPushBtn" style="flex:1; padding:9px;">☁️ Push Up</button>
+                      <button type="button" class="sq-master-toggle-btn" id="sqCloudPullBtn" style="flex:1; padding:9px; border-color:#7C3AED; color:#7C3AED;">⬇️ Pull Down</button>
+                    </div>
+                  </div>
                 `);
+                const saveCloudCfg = () => {
+                  const u = (document.getElementById('sqCloudUrlInput')?.value || '').trim();
+                  const k = (document.getElementById('sqCloudKeyInput')?.value || '').trim();
+                  const h = (document.getElementById('sqCloudHandleInput')?.value || '').trim();
+                  try {
+                    if (u) localStorage.setItem('sq_cloud_url', u);
+                    if (k) localStorage.setItem('sq_cloud_key', k);
+                    if (h) localStorage.setItem('sq_cloud_handle', h);
+                  } catch (e) {}
+                  return { u, k, h };
+                };
+                document.getElementById('sqCloudPushBtn')?.addEventListener('click', async () => {
+                  const { u, k, h } = saveCloudCfg();
+                  const r = window.SpeakQuestSyncEngine ? await window.SpeakQuestSyncEngine.pushToCloud(u, k, h) : { ok: false, error: 'Unavailable' };
+                  if (typeof showToast === 'function') showToast(r.ok ? 'Synced to Cloud Vault! ☁️' : (r.error || 'Sync failed'), r.ok ? '☁️' : '⚠️');
+                });
+                document.getElementById('sqCloudPullBtn')?.addEventListener('click', async () => {
+                  const { u, k, h } = saveCloudCfg();
+                  const r = window.SpeakQuestSyncEngine ? await window.SpeakQuestSyncEngine.pullFromCloud(u, k, h) : { ok: false, error: 'Unavailable' };
+                  if (r.ok) closeSqSheet();
+                  if (typeof showToast === 'function') showToast(r.ok ? 'Restored from Cloud Vault! ✨' : (r.error || 'Pull failed'), r.ok ? '✨' : '⚠️');
+                });
                 const copyBtn = document.getElementById('sqCopySyncCodeBtn');
                 if (copyBtn) {
                   copyBtn.onclick = () => {
@@ -6745,7 +6865,7 @@
                 setTimeout(() => window.location.reload(), 450);
               };
             }
-          };
+          });
         }
 
         // 8. Menu Row 6: Privacy & Data Policy

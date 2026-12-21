@@ -2188,14 +2188,14 @@
     { id: 'stk_frog', img: 'assets/speakquest/kids_stk_frog.png', icon: '🐸', name: 'Ninja Frog' },
     { id: 'stk_dino', img: 'assets/speakquest/kids_stk_dino.png', icon: '🦖', name: 'Dino Rex' },
     { id: 'stk_cat', img: 'assets/speakquest/kids_stk_cat.png', icon: '🐱', name: 'Taco Cat' },
-    { id: 'stk_dog', icon: '🐶', name: 'Rocket Pup' },
-    { id: 'stk_uni', icon: '🦄', name: 'Star Unicorn' },
-    { id: 'stk_bunny', icon: '🐰', name: 'Cloud Bunny' },
-    { id: 'stk_panda', icon: '🐼', name: 'Bam Panda' },
-    { id: 'stk_bear', icon: '🐻', name: 'Honey Bear' },
-    { id: 'stk_koala', icon: '🐨', name: 'Chill Koala' },
-    { id: 'stk_parrot', icon: '🦜', name: 'Word Parrot' },
-    { id: 'stk_penguin', icon: '🐧', name: 'Captain Pip' }
+    { id: 'stk_dog', img: 'assets/speakquest/kids_stk_dog.png', icon: '🐶', name: 'Rocket Pup' },
+    { id: 'stk_uni', img: 'assets/speakquest/kids_stk_uni.png', icon: '🦄', name: 'Star Unicorn' },
+    { id: 'stk_bunny', img: 'assets/speakquest/kids_stk_bunny.png', icon: '🐰', name: 'Cloud Bunny' },
+    { id: 'stk_panda', img: 'assets/speakquest/kids_stk_panda.png', icon: '🐼', name: 'Bam Panda' },
+    { id: 'stk_bear', img: 'assets/speakquest/kids_stk_bear.png', icon: '🐻', name: 'Honey Bear' },
+    { id: 'stk_koala', img: 'assets/speakquest/kids_stk_koala.png', icon: '🐨', name: 'Chill Koala' },
+    { id: 'stk_parrot', img: 'assets/speakquest/kids_stk_parrot.png', icon: '🦜', name: 'Word Parrot' },
+    { id: 'stk_penguin', img: 'assets/speakquest/kids_stk_penguin.png', icon: '🐧', name: 'Captain Pip' }
   ];
 
   const KIDS_BUBBLE_WORDS = [

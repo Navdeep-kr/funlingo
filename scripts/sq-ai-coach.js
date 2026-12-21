@@ -265,7 +265,15 @@
   // --------------------------------------------------------------------------
   const SyncEngine = {
     exportCode() {
-      const sqKeys = ['sq_user_name', 'sq_user_avatar', 'sq_user_level', 'sq_user_goal', 'sq_daily_xp_goal', 'sq_user_xp', 'sq_user_gems', 'sq_user_streak', 'sq_xp_history', 'sq_activity_log', 'sq_vocab_mastered', 'sq_vocab_bookmarks', 'sq_course_bookmarks', 'sq_grammar_completed', 'sq_conv_completed', 'sq_course_modules_done', 'sq_review_queue'];
+      const sqKeys = [
+        'sq_user_name', 'sq_user_avatar', 'sq_user_level', 'sq_user_goal',
+        'sq_daily_xp_goal', 'sq_user_xp', 'sq_user_gems', 'sq_user_streak',
+        'sq_xp_history', 'sq_activity_log', 'sq_vocab_mastered', 'sq_vocab_bookmarks',
+        'sq_course_bookmarks', 'sq_grammar_completed', 'sq_conv_completed',
+        'sq_course_modules_done', 'sq_review_queue', 'sq_review_spaced_schedule',
+        'sq_kids_stickers', 'sq_zippy_owned', 'sq_zippy_gear', 'sq_kids_backdrop',
+        'sq_listen_clips_done', 'sq_daily_quest_steps'
+      ];
       const data = {};
       sqKeys.forEach(k => {
         const v = localStorage.getItem(k);
@@ -274,6 +282,49 @@
       const json = JSON.stringify({ v: 1, d: data });
       const b64 = btoa(unescape(encodeURIComponent(json)));
       return 'SQ1:' + b64;
+    },
+    async pushToCloud(cloudUrl, apiKey, syncId) {
+      const base = String(cloudUrl || '').trim().replace(/\/+$/, '');
+      const key = String(apiKey || '').trim();
+      const id = String(syncId || '').trim().toLowerCase();
+      if (!base || !key || !id) return { ok: false, error: 'Enter Cloud URL, API Key & Sync Handle.' };
+      const code = this.exportCode();
+      try {
+        const res = await fetch(`${base}/rest/v1/speakquest_sync?on_conflict=sync_id`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+            Prefer: 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify({ sync_id: id, payload: code, updated_at: new Date().toISOString() })
+        });
+        if (!res.ok) return { ok: false, error: `Cloud server returned ${res.status}` };
+        try { localStorage.setItem('sq_cloud_last_sync', new Date().toISOString()); } catch (e) {}
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: 'Network error reaching cloud endpoint.' };
+      }
+    },
+    async pullFromCloud(cloudUrl, apiKey, syncId) {
+      const base = String(cloudUrl || '').trim().replace(/\/+$/, '');
+      const key = String(apiKey || '').trim();
+      const id = String(syncId || '').trim().toLowerCase();
+      if (!base || !key || !id) return { ok: false, error: 'Enter Cloud URL, API Key & Sync Handle.' };
+      try {
+        const res = await fetch(`${base}/rest/v1/speakquest_sync?sync_id=eq.${encodeURIComponent(id)}&select=payload`, {
+          headers: { apikey: key, Authorization: `Bearer ${key}` }
+        });
+        if (!res.ok) return { ok: false, error: `Cloud server returned ${res.status}` };
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows[0] || !rows[0].payload) {
+          return { ok: false, error: 'No cloud backup found for this Sync Handle.' };
+        }
+        return this.importCode(rows[0].payload);
+      } catch (err) {
+        return { ok: false, error: 'Network error reaching cloud endpoint.' };
+      }
     },
     importCode(raw) {
       try {
