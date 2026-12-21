@@ -5296,10 +5296,14 @@
           const goalFillEl = document.getElementById('homeGoalProgressFill');
           const goalMetaEl = document.getElementById('homeGoalMetaText');
           const streakEl = document.getElementById('homeGoalStreakCount');
+          const greetEl = document.getElementById('homeHeroGreetingText');
+          const rawName = (localStorage.getItem('sq_user_name') || '').trim();
+          const firstName = rawName ? rawName.split(/\s+/)[0] : 'Explorer';
 
-          if (goalTitleEl) goalTitleEl.textContent = goalTitles[goalKey] || 'Speak English confidently';
+          if (greetEl) greetEl.textContent = `✨ Hi ${firstName}!`;
+          if (goalTitleEl) goalTitleEl.textContent = xp > 0 ? (goalTitles[goalKey] || 'Ready to play & speak!') : 'Ready to play & speak?';
           if (goalFillEl) goalFillEl.style.width = `${pct}%`;
-          if (goalMetaEl) goalMetaEl.textContent = `Day ${streak} • ${xp.toLocaleString()} XP`;
+          if (goalMetaEl) goalMetaEl.textContent = `Day ${streak} • ${xp.toLocaleString()} XP • 3 min a day`;
           if (streakEl) streakEl.textContent = String(streak);
           const ringArc = document.getElementById('homeGoalXpRingArc');
           if (ringArc) {
@@ -5371,6 +5375,8 @@
           const curGemsTop = parseInt(localStorage.getItem('sq_user_gems') || '45', 10);
           const headerKidsGemCount = document.getElementById('headerKidsGemCount');
           if (headerKidsGemCount) headerKidsGemCount.textContent = String(curGemsTop);
+          const heroInlineGems = document.getElementById('heroInlineGemsCount');
+          if (heroInlineGems) heroInlineGems.textContent = String(curGemsTop);
 
           // Update screen titles & dynamic badge pills cleanly on sync
           const vocabHeaderTitle = document.querySelector('#vocabBuilderScreen .engine-header-title');
@@ -5409,8 +5415,8 @@
             if (heroOwlWrap) {
               if (!hasCustomGear) {
                 heroOwlWrap.innerHTML = '<img decoding="async" src="assets/speakquest/kids_zippy_hero_owl.png" alt="Zippy the Owl">';
-                if (heroBubble) heroBubble.textContent = 'Hi! Let’s play & speak!';
-                if (heroDressPill) heroDressPill.textContent = '👕 Dress Zippy';
+                if (heroBubble) heroBubble.textContent = 'Ready to play & speak?';
+                if (heroDressPill) heroDressPill.textContent = '👕 Closet';
               } else if (typeof window.renderZippyTo === 'function') {
                 window.renderZippyTo('kidsHeroOwlBtn', 'excited', 92);
                 const outfitLabel = curGear.hat === 'space' ? 'Space Commander Zippy!'
@@ -5878,11 +5884,13 @@
           const boostActiveNow = parseInt(localStorage.getItem('sq_2x_xp_until') || '0', 10) > Date.now();
           if (cratePill) {
             cratePill.textContent = boostActiveNow
-              ? '⚡ 2× XP Boost Active!'
-              : (crateOpenedToday ? '✓ Opened Today' : '🎁 Ready to Open');
+              ? '⚡ 2× XP'
+              : (crateOpenedToday ? '✓ Claimed' : 'Ready');
           }
           if (crateBtn) {
-            crateBtn.textContent = crateOpenedToday ? '✓ Claimed' : '🎁 Open';
+            if (!crateBtn.classList.contains('sq-bonus-jewel-pill')) {
+              crateBtn.textContent = crateOpenedToday ? '✓ Claimed' : '🎁 Open';
+            }
             crateBtn.classList.toggle('claimed', crateOpenedToday);
             crateBtn.onclick = () => {
               const curDay = new Date().toISOString().slice(0, 10);

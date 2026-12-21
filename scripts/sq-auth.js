@@ -453,7 +453,18 @@
       if (sBg) sBg.textContent = `${badges}/6`;
     },
 
+    openWelcomeLanding() {
+      const wl = document.getElementById('sqWelcomeLanding');
+      if (wl) wl.classList.add('active');
+    },
+
+    closeWelcomeLanding() {
+      const wl = document.getElementById('sqWelcomeLanding');
+      if (wl) wl.classList.remove('active');
+    },
+
     openAuthModal(initialTab = 'signup') {
+      this.closeWelcomeLanding();
       const modal = document.getElementById('sqAuthModal');
       if (!modal) return;
       this.setAuthTab(initialTab);
@@ -467,6 +478,7 @@
     },
 
     closeAuthModal() {
+      this.closeWelcomeLanding();
       const modal = document.getElementById('sqAuthModal');
       if (modal) modal.classList.remove('active');
     },
@@ -699,10 +711,14 @@
     AuthEngine.refreshProfileUI();
     AuthEngine.syncGuestLocksUI();
 
-    // First-launch / unauthenticated installer prompt: Sign Up, Log In, or Guest 2-Level Trial
+    // First-launch / unauthenticated installer prompt: Premium Logo Welcome -> Sign Up, Log In, or Guest 2-Level Trial
     if (!AuthEngine.getActiveAccountId() && localStorage.getItem('sq_guest_mode') !== 'true') {
-      AuthEngine.openAuthModal('signup');
+      AuthEngine.openWelcomeLanding();
     }
+
+    document.getElementById('welcomeStartFreeBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('signup'));
+    document.getElementById('welcomeLoginBtn')?.addEventListener('click', () => AuthEngine.openAuthModal('login'));
+    document.getElementById('welcomeGuestBtn')?.addEventListener('click', () => AuthEngine.enterGuestTrial());
 
     document.querySelectorAll('#sqAuthTabs .sq-auth-tab').forEach(btn => {
       btn.onclick = () => AuthEngine.setAuthTab(btn.dataset.authTab);

@@ -1,5 +1,5 @@
-// SpeakQuest Network-First PWA Service Worker v69
-const CACHE_NAME = 'speakquest-pwa-v69';
+// SpeakQuest Network-First PWA Service Worker v70
+const CACHE_NAME = 'speakquest-pwa-v70';
 const ASSETS = [
   './',
   './index.html',
