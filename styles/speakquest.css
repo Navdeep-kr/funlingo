@@ -22459,3 +22459,308 @@
       border-bottom-color: rgba(124, 58, 237, 0.36);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
+
+    /* ================================================================
+       v69 FLAGSHIP STUDIO REDESIGN: RESTRAINED LIGHT + LUXURY DARK
+       ================================================================ */
+    /* 1. Calm Studio Pearl Light Surface + Tonal Muted Pills */
+    body {
+      background-color: #F6F4FB;
+    }
+    .app-header {
+      background: rgba(246, 244, 251, 0.94) !important;
+      border-bottom: 1px solid rgba(109, 40, 217, 0.08) !important;
+    }
+    .sq-live-goal-card,
+    .learning-card-3d.sq-card-v2,
+    .fluency-challenge-banner.sq-challenge-v2,
+    .sq-mystery-crate-card,
+    .sq-listen-hero-card,
+    .sq-listen-section-card,
+    .sq-slip-deck-card,
+    .sq-passport-card,
+    .grammar-lesson-card,
+    .vocab-flashcard-stage,
+    .scenario-card,
+    html[data-kids="true"] .sq-closet-egg-card {
+      border: 1px solid rgba(109, 40, 217, 0.1) !important;
+      border-bottom: 1px solid rgba(109, 40, 217, 0.14) !important;
+      box-shadow: 0 4px 18px rgba(30, 27, 75, 0.045), 0 1px 3px rgba(30, 27, 75, 0.03) !important;
+    }
+    html[data-kids="true"] #learningGridCards .learning-card-3d.sq-card-v2 .sq-kids-card-face img,
+    .sq-egg-thumb-img,
+    .sq-kpw-puppy-img {
+      border-radius: 50% !important;
+      -webkit-mask-image: radial-gradient(circle, #000000 58%, transparent 100%);
+      mask-image: radial-gradient(circle, #000000 58%, transparent 100%);
+      transform: scale(1.08);
+    }
+    html[data-kids="true"] .sq-kcf-text strong {
+      font-weight: 800;
+      color: #1E1B4B;
+    }
+    .sq-kcf-pill {
+      padding: 2px 9px !important;
+      font-weight: 700 !important;
+      border: 1px solid transparent;
+    }
+    .sq-kcf-pill.purple {
+      background: #F3EEFE !important;
+      color: #5B21B6 !important;
+      border-color: rgba(124, 58, 237, 0.16);
+    }
+    .sq-kcf-pill.mint {
+      background: #ECFDF5 !important;
+      color: #047857 !important;
+      border-color: rgba(16, 185, 129, 0.22);
+    }
+    .sq-kcf-pill.gold {
+      background: #FEF3C7 !important;
+      color: #92400E !important;
+      border-color: rgba(245, 158, 11, 0.24);
+    }
+    html[data-kids="true"] #gamesArenaBanner {
+      background: radial-gradient(circle at 86% 24%, rgba(250, 204, 21, 0.18), transparent 45%),
+                  linear-gradient(135deg, #312E81 0%, #4C1D95 58%, #6D28D9 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border-bottom: 1px solid rgba(30, 27, 75, 0.25) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 26px rgba(49, 46, 129, 0.22) !important;
+    }
+    html[data-kids="true"] #gamesArenaBanner .games-banner-btn {
+      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%) !important;
+      color: #1E1B4B !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+    }
+    html[data-kids="true"] .sq-kids-hero-stage {
+      background: radial-gradient(circle at 22% 50%, rgba(168, 85, 247, 0.35), transparent 46%),
+                  linear-gradient(135deg, #5B21B6 0%, #4C1D95 56%, #2E1065 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border-bottom: 1px solid rgba(30, 27, 75, 0.25) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 30px rgba(46, 16, 101, 0.24) !important;
+    }
+    #kidsHeroOwlBtn img {
+      border-radius: 50% !important;
+      border: 2px solid rgba(253, 224, 71, 0.5);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .bottom-nav.sq-dock-wrap {
+      background: linear-gradient(180deg, rgba(246, 244, 251, 0) 0%, rgba(246, 244, 251, 0.94) 36%, #F6F4FB 100%) !important;
+    }
+
+    /* 2. Full Luxury Obsidian Slate + Satin Amethyst Dark Mode Parity */
+    html[data-theme="dark"] {
+      --bg-page: #090910;
+      --bg-surface: #151324;
+      --bg-surface-soft: #1E1B33;
+      --bg-surface-elevated: #231F3B;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(196, 181, 253, 0.22);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+    }
+    html[data-theme="dark"] body {
+      background: radial-gradient(circle at 50% 0%, #1C133D 0%, #090910 52%, #050509 100%) !important;
+      color: #F8FAFC !important;
+    }
+    html[data-theme="dark"] .app-shell {
+      background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.14) 0%, transparent 40%), #090910 !important;
+    }
+    html[data-theme="dark"] .app-header {
+      background: rgba(9, 9, 16, 0.9) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+    html[data-theme="dark"] .engine-header-bar,
+    html[data-theme="dark"] .learn-header-bar,
+    html[data-theme="dark"] .games-header-bar {
+      background: transparent !important;
+      color: #F8FAFC !important;
+    }
+    html[data-theme="dark"] .icon-back-btn,
+    html[data-theme="dark"] .header-action-icon-btn,
+    html[data-theme="dark"] .sq-next-prompt-chip,
+    html[data-theme="dark"] .sq-goal-edit-chip,
+    html[data-theme="dark"] .sq-dw-today-btn,
+    html[data-theme="dark"] .vocab-mini-icon-btn {
+      background: #1C192E !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #E2E8F0 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+    }
+    html[data-theme="dark"] .sq-kids-gem-pill,
+    html[data-theme="dark"] .games-xp-badge {
+      background: #181529 !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #FDE68A !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+    html[data-theme="dark"] .sq-kids-hero-stage {
+      background: radial-gradient(circle at 22% 52%, rgba(168, 85, 247, 0.34), transparent 44%),
+                  linear-gradient(135deg, #2B195C 0%, #1B123A 56%, #120D26 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 16px 36px rgba(0, 0, 0, 0.52) !important;
+    }
+    html[data-theme="dark"] .sq-kids-speech-bubble {
+      background: rgba(15, 11, 28, 0.82) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #F8FAFC !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+    }
+    html[data-theme="dark"] .sq-kids-speech-bubble::before {
+      border-color: transparent rgba(15, 11, 28, 0.82) transparent transparent !important;
+    }
+    html[data-theme="dark"] .sq-kids-backdrop-badge,
+    html[data-theme="dark"] .sq-kids-dress-pill {
+      background: rgba(255, 255, 255, 0.09) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #E2E8F0 !important;
+      font-weight: 700 !important;
+    }
+    html[data-theme="dark"] .sq-live-goal-card,
+    html[data-theme="dark"] .sq-closet-egg-card,
+    html[data-theme="dark"] #learningGridCards .sq-card-v2,
+    html[data-theme="dark"] .sq-mystery-crate-card,
+    html[data-theme="dark"] .sq-kids-picture-panel,
+    html[data-theme="dark"] .sq-kpw-cloze-box,
+    html[data-theme="dark"] .sq-kpw-chat-box,
+    html[data-theme="dark"] .vocab-flashcard,
+    html[data-theme="dark"] .vocab-flashcard-stage,
+    html[data-theme="dark"] .sq-daily-word-banner,
+    html[data-theme="dark"] .sq-progress-hero-compact,
+    html[data-theme="dark"] .sq-acc-card,
+    html[data-theme="dark"] .stat-mini-card,
+    html[data-theme="dark"] .sq-mastery-insights-card,
+    html[data-theme="dark"] .sq-bubble-stage,
+    html[data-theme="dark"] .sq-bubble-zippy-footer,
+    html[data-theme="dark"] .game-status-bar,
+    html[data-theme="dark"] .games-level-selector,
+    html[data-theme="dark"] .fluency-challenge-banner.sq-challenge-v2,
+    html[data-theme="dark"] .sq-courses-hero-summary,
+    html[data-theme="dark"] .course-track-card,
+    html[data-theme="dark"] .grammar-lesson-card,
+    html[data-theme="dark"] .sq-listen-hero-card,
+    html[data-theme="dark"] .sq-listen-section-card,
+    html[data-theme="dark"] .speaking-prompt-card,
+    html[data-theme="dark"] .scenario-card {
+      background: linear-gradient(180deg, #19162B 0%, #12101F 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 28px rgba(0, 0, 0, 0.44) !important;
+      color: #F8FAFC !important;
+    }
+    html[data-theme="dark"] .vocab-meta-row,
+    html[data-theme="dark"] #vocabDeckLabel,
+    html[data-theme="dark"] #vocabCounterBadge,
+    html[data-theme="dark"] .vocab-phonetic-text,
+    html[data-theme="dark"] .sq-dw-sub,
+    html[data-theme="dark"] .sq-kpw-def,
+    html[data-theme="dark"] .sq-kpw-prompt,
+    html[data-theme="dark"] .sq-kpw-chat-them,
+    html[data-theme="dark"] .sq-bubble-hint-txt,
+    html[data-theme="dark"] .stat-mini-label,
+    html[data-theme="dark"] .sq-chart-caption,
+    html[data-theme="dark"] .sq-goal-meta {
+      color: #94A3B8 !important;
+      font-weight: 600 !important;
+    }
+    html[data-theme="dark"] .vocab-section-block {
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+    html[data-theme="dark"] .vocab-body-text,
+    html[data-theme="dark"] .vocab-where-text,
+    html[data-theme="dark"] .sq-vocab-ex-btn {
+      color: #E2E8F0 !important;
+    }
+    html[data-theme="dark"] .sq-vocab-ex-btn,
+    html[data-theme="dark"] .sq-kpw-chat-them {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html[data-theme="dark"] .sq-kpw-tile,
+    html[data-theme="dark"] .sq-dq-chip,
+    html[data-theme="dark"] .sq-pr-tab,
+    html[data-theme="dark"] .games-mode-tab,
+    html[data-theme="dark"] .games-level-btn,
+    html[data-theme="dark"] .sq-goal-pill,
+    html[data-theme="dark"] .sq-master-toggle-btn,
+    html[data-theme="dark"] .vocab-cycle-arrow-btn,
+    html[data-theme="dark"] .sq-insight-tile,
+    html[data-theme="dark"] .skill-row-wrap {
+      background: #1D1A30 !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      color: #E2E8F0 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+      font-weight: 700 !important;
+    }
+    html[data-theme="dark"] .game-status-pill {
+      background: transparent !important;
+      color: #E2E8F0 !important;
+    }
+    html[data-theme="dark"] .sq-kcf-pill.purple {
+      background: rgba(139, 92, 246, 0.2) !important;
+      color: #DDD6FE !important;
+      border-color: rgba(167, 139, 250, 0.24) !important;
+    }
+    html[data-theme="dark"] .sq-kcf-pill.mint,
+    html[data-theme="dark"] .sq-dq-chip.done {
+      background: rgba(16, 185, 129, 0.16) !important;
+      color: #6EE7B7 !important;
+      border-color: rgba(16, 185, 129, 0.32) !important;
+    }
+    html[data-theme="dark"] .sq-kcf-pill.gold,
+    html[data-theme="dark"] .sq-kids-chest-pill {
+      background: rgba(245, 158, 11, 0.16) !important;
+      color: #FDE68A !important;
+      border-color: rgba(251, 191, 36, 0.3) !important;
+    }
+    html[data-theme="dark"] .sq-streak-live-pill {
+      background: rgba(245, 158, 11, 0.12) !important;
+      border: 1px solid rgba(251, 191, 36, 0.24) !important;
+      color: #FDE68A !important;
+    }
+    html[data-theme="dark"] .sq-pr-tab.active,
+    html[data-theme="dark"] .games-level-btn.active,
+    html[data-theme="dark"] .sq-goal-pill.active {
+      background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%) !important;
+      border: 1px solid rgba(221, 214, 254, 0.35) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 6px 16px rgba(124, 58, 237, 0.34) !important;
+      color: #FFFFFF !important;
+    }
+    html[data-theme="dark"] .sq-next-step-btn,
+    html[data-theme="dark"] .sq-kids-stickers-cta,
+    html[data-theme="dark"] .sq-weakest-cta-btn,
+    html[data-theme="dark"] .sq-kpw-chat-you-btn,
+    html[data-theme="dark"] .sq-bubble-prompt-bar,
+    html[data-theme="dark"] .vocab-primary-cta-btn,
+    html[data-theme="dark"] .sq-inf-nav-btn.primary {
+      background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 22px rgba(99, 102, 241, 0.32) !important;
+      color: #FFFFFF !important;
+    }
+    html[data-theme="dark"] .sq-bubble-orb {
+      box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.55), 0 6px 18px rgba(0, 0, 0, 0.42) !important;
+    }
+    html[data-theme="dark"] .bottom-nav.sq-dock-wrap {
+      background: linear-gradient(180deg, rgba(9, 9, 16, 0) 0%, rgba(9, 9, 16, 0.94) 36%, #090910 100%) !important;
+    }
+    html[data-theme="dark"] .sq-dock-capsule {
+      background: rgba(23, 20, 38, 0.96) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 32px rgba(0, 0, 0, 0.6) !important;
+    }
+    html[data-theme="dark"] .vocab-main-word,
+    html[data-theme="dark"] .sq-kpw-word,
+    html[data-theme="dark"] .sq-goal-title,
+    html[data-theme="dark"] .learning-section-title,
+    html[data-theme="dark"] .engine-header-title,
+    html[data-theme="dark"] .sq-card-v2-title,
+    html[data-theme="dark"] #gamesArenaMainTitle,
+    html[data-theme="dark"] .stat-mini-num,
+    html[data-theme="dark"] .sq-acc-title,
+    html[data-theme="dark"] .sq-kcf-text strong,
+    html[data-theme="dark"] #homeEggTitle {
+      color: #F8FAFC !important;
+    }
