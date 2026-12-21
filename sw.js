@@ -1,5 +1,5 @@
-// SpeakQuest Network-First PWA Service Worker v71
-const CACHE_NAME = 'speakquest-pwa-v71';
+// SpeakQuest Network-First PWA Service Worker v72
+const CACHE_NAME = 'speakquest-pwa-v72';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,10 @@ const ASSETS = [
   './icon-512.svg',
   './screenshot-1.png',
   './screenshot-2.png',
+  './assets/speakquest/hero_banner_master.png',
+  './assets/speakquest/welcome_screen2_clean.png',
+  './assets/speakquest/s_bubble_logo.png',
+  './assets/speakquest/avatar_navdeep_clean.png',
   './assets/speakquest/hero_banner_exact.png',
   './assets/speakquest/goal_streak_exact.png',
   './assets/speakquest/card1_daily_lessons.png',

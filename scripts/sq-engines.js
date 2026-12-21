@@ -1029,16 +1029,18 @@
 
       if (window.SpeakQuestContentData && typeof window.SpeakQuestContentData.buildTrackModules === 'function') {
         const courseFlavors = { basics: 0, conversations: 1, grammar: 2, vocab: 3 };
+        const courseCounts = { basics: 12, conversations: 18, grammar: 20, vocab: 15 };
+        const courseDurations = { basics: '1h 45m', conversations: '2h 30m', grammar: '3h 10m', vocab: '2h 00m' };
         Object.keys(COURSE_TRACKS).forEach((k) => {
-          COURSE_TRACKS[k].modules = window.SpeakQuestContentData.buildTrackModules(COURSE_TRACKS[k].modules, 40, k + '_m', courseFlavors[k] || 0);
-          COURSE_TRACKS[k].duration = '4h 30m';
+          COURSE_TRACKS[k].modules = window.SpeakQuestContentData.buildTrackModules(COURSE_TRACKS[k].modules, courseCounts[k] || 15, k + '_m', courseFlavors[k] || 0);
+          COURSE_TRACKS[k].duration = courseDurations[k] || '2h 00m';
         });
         const topicFlavors = { topic_travel: 1, topic_work: 2, topic_daily: 0, topic_confidence: 3 };
         Object.keys(TOPIC_TRACKS).forEach((k) => {
-          TOPIC_TRACKS[k].modules = window.SpeakQuestContentData.buildTrackModules(TOPIC_TRACKS[k].modules, 30, k + '_m', topicFlavors[k] || 0);
-          TOPIC_TRACKS[k].duration = '3h 20m';
-          TOPIC_TRACKS[k].badge = (TOPIC_TRACKS[k].badge || '').replace(/\d+\s+Modules/i, '30 Modules');
-          if (TOPIC_TRACKS[k].metaLine) TOPIC_TRACKS[k].metaLine = TOPIC_TRACKS[k].metaLine.replace(/45m|50m/, '3h+');
+          TOPIC_TRACKS[k].modules = window.SpeakQuestContentData.buildTrackModules(TOPIC_TRACKS[k].modules, 12, k + '_m', topicFlavors[k] || 0);
+          TOPIC_TRACKS[k].duration = '1h 45m';
+          TOPIC_TRACKS[k].badge = (TOPIC_TRACKS[k].badge || '').replace(/\d+\s+Modules/i, '12 Lessons');
+          if (TOPIC_TRACKS[k].metaLine) TOPIC_TRACKS[k].metaLine = TOPIC_TRACKS[k].metaLine.replace(/45m|50m/, '1h 45m');
         });
       }
 
@@ -1050,10 +1052,10 @@
 
       const TOPICS_CATALOG = Object.values(TOPIC_TRACKS);
 
-      // Start fresh at 0 completed modules for public first-time users
+      // Clean blueprint initial completed lessons so Everyday Conversations opens on Lesson 3 of 18
       let completedCourseModules = getJSON('sq_course_modules_done', null);
       if (!completedCourseModules) {
-        completedCourseModules = {};
+        completedCourseModules = { eb_1: true, ec_1: true, ec_2: true };
         setJSON('sq_course_modules_done', completedCourseModules);
       }
       let tracksCompleted = getJSON('sq_tracks_completed', {});
@@ -1120,7 +1122,7 @@
         const playBtn = document.getElementById('videoPlayOverlayBtn');
         const seqBtn = document.getElementById('videoPlaySeqBtn');
         if (playBtn) playBtn.textContent = '▶';
-        if (seqBtn) seqBtn.textContent = '▶ Play Dialogue';
+        if (seqBtn) seqBtn.textContent = '▶';
       }
 
       window.stopVideoDialoguePlayback = stopVideoDialoguePlayback;
@@ -1176,7 +1178,7 @@
           overallDone += done;
           overallTotal += total;
           const badge = document.getElementById(track.badgeId);
-          if (badge) badge.textContent = `📖 ${total} Modules • ${done}/${total} Done`;
+          if (badge) badge.textContent = `📖 ${total} Lessons`;
 
           const meta = getCourseTrackCardMeta(track);
           if (meta) {
@@ -1588,277 +1590,43 @@
         const bonusPill = document.getElementById('courseDetailBonusPill');
         const bmBtn = document.getElementById('courseBookmarkBtn');
         const modulesList = document.getElementById('courseDetailModulesList');
+        const lessonsHead = document.getElementById('courseDetailLessonsHeading');
 
         if (heroImg) heroImg.src = track.heroImg;
         if (titleEl) titleEl.textContent = track.title;
-        if (statsEl) statsEl.innerHTML = `<span>📖 ${total} Modules</span><span>•</span><span>⏱ ${track.duration}</span>`;
+        if (statsEl) statsEl.innerHTML = `<span>📖 ${total} Lessons</span><span>•</span><span>⏱ ${track.duration}</span>`;
         if (descEl) descEl.textContent = track.desc;
+        if (lessonsHead) lessonsHead.textContent = `Lessons (${total})`;
         if (progText) progText.textContent = `${done} / ${total} Lessons (${pct}%)`;
         if (progFill) progFill.style.width = `${pct}%`;
-        if (bonusPill) {
-          const hasBonus = !!tracksCompleted[track.id];
-          bonusPill.classList.toggle('done', hasBonus || done === total);
-          bonusPill.textContent = hasBonus
-            ? '✓ +50 Track Mastery Bonus Unlocked!'
-            : (done === total
-              ? '🎁 Track Done! Open final lesson & tap Finish Course (+50 XP)'
-              : `🏆 Complete all ${total} modules for +50 Bonus XP!`);
-        }
-        const masteryBtn = document.getElementById('courseMasteryQuizBtn');
-        if (masteryBtn) {
-          const isGuest = !!(window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.isGuestTrial());
-          const badgeEarned = !!trackMasteryBadges[track.id];
-          const isReady = !isGuest && done === total;
-          masteryBtn.style.display = 'block';
-          masteryBtn.classList.toggle('earned', badgeEarned);
-          masteryBtn.classList.toggle('locked', !isReady && !badgeEarned);
-          if (isGuest) {
-            masteryBtn.textContent = '🔒 Sign Up Free to Unlock Mastery Check (+30 XP Badge)';
-            masteryBtn.onclick = () => {
-              if (window.SpeakQuestAuthEngine) {
-                window.SpeakQuestAuthEngine.promptUpgrade(`Sign up free and finish all ${total} lessons to earn the ${track.title} Mastery Badge!`);
-              }
-            };
-          } else if (!isReady && !badgeEarned) {
-            masteryBtn.textContent = `🔒 Complete All ${total} Lessons for Mastery Check (${done}/${total})`;
-            masteryBtn.onclick = () => {
-              if (window.sounds?.playPop) window.sounds.playPop();
-              if (typeof showToast === 'function') {
-                showToast(`Complete all ${total} lessons in ${track.title} first (${done}/${total} done)!`, '🔒');
-              }
-            };
-          } else {
-            masteryBtn.textContent = badgeEarned
-              ? `🏆 Track Mastery Badge Earned (${track.title})`
-              : `🎯 Take ${track.title} Mastery Check (+30 XP Badge)`;
-            masteryBtn.onclick = () => openTrackMasteryModal(track);
-          }
-        }
-        if (bmBtn) {
-          bmBtn.style.display = 'flex';
-          bmBtn.textContent = courseBookmarks[track.id] ? '⭐' : '🔖';
-        }
 
-        // Determine active/next incomplete module along the full continuous Saga Map
         let firstIncompleteIdx = track.modules.findIndex(m => !completedCourseModules[m.id]);
-        if (firstIncompleteIdx === -1) firstIncompleteIdx = track.modules.length - 1;
-        const perStage = track.modules.length === 40 ? 4 : 3;
+        if (firstIncompleteIdx === -1) firstIncompleteIdx = 0;
 
         if (modulesList) {
-          modulesList.classList.add('sq-saga-mode');
-          const visibleMods = track.modules.map((mod, idx) => ({
-            mod,
-            idx,
-            modStage: mod.stage || (Math.floor(idx / perStage) + 1)
-          }));
-
-          const SVG_W = 360;
-          const X_CYCLE = [108, 252, 114, 246]; // Smooth Candy Crush S-curve columns (in 360px SVG viewBox)
-          const TOP_PAD = 142;
-          const ROW_STEP = 132;
-          const STAGE_GAP = 54; // Extra breathing room above each new Level milestone banner
-          const totalVis = visibleMods.length;
-          const maxStageBreaks = totalVis > 0 ? Math.floor((totalVis - 1) / perStage) : 0;
-          const canvasH = Math.max(300, TOP_PAD + Math.max(0, totalVis - 1) * ROW_STEP + maxStageBreaks * STAGE_GAP + 96);
-
-          const nodeCoords = visibleMods.map((entry, vIdx) => {
-            const svgX = X_CYCLE[vIdx % X_CYCLE.length];
-            const xPct = (svgX / SVG_W) * 100;
-            const stageBreaks = Math.floor(vIdx / perStage);
-            const yPx = TOP_PAD + vIdx * ROW_STEP + stageBreaks * STAGE_GAP;
-            const side = svgX < 180 ? 'right' : 'left';
-            return { ...entry, vIdx, svgX, xPct, yPx, side };
-          });
-
-          // Build continuous S-curve road SVG + glowing completed path overlay
-          let fullRoadPath = '';
-          const completedSegPaths = [];
-          for (let i = 0; i < nodeCoords.length; i++) {
-            const cur = nodeCoords[i];
-            if (i === 0) {
-              fullRoadPath += `M ${cur.svgX} ${cur.yPx}`;
-            } else {
-              const prev = nodeCoords[i - 1];
-              const cy1 = prev.yPx + 68;
-              const cy2 = cur.yPx - 68;
-              const seg = `M ${prev.svgX} ${prev.yPx} C ${prev.svgX} ${cy1}, ${cur.svgX} ${cy2}, ${cur.svgX} ${cur.yPx}`;
-              fullRoadPath += ` C ${prev.svgX} ${cy1}, ${cur.svgX} ${cy2}, ${cur.svgX} ${cur.yPx}`;
-              if (completedCourseModules[prev.mod.id]) {
-                completedSegPaths.push(seg);
-              }
-            }
-          }
-
-          // Floating stage milestone dividers cleanly spaced before each Level chapter
-          const bannersHtml = nodeCoords.filter(n => n.idx % perStage === 0).map(n => `
-            <div class="sq-saga-chapter-banner" style="top: ${Math.max(12, n.yPx - 128)}px;">
-              🏁 Level ${n.modStage}${n.mod.stageLabel ? ' • ' + n.mod.stageLabel.replace(/^Level \d+:\s*/i, '') : ''}
-            </div>
-          `).join('');
-
-          // Decorative floating landscape clouds & stars safely inside edges
-          const decoHtml = nodeCoords.map((n, i) => {
-            if (i % 2 === 1) return '';
-            const icon = ['☁️', '✨', '🌟', '🎈'][i % 4];
-            const decLeft = n.side === 'left' ? '82%' : '8%';
-            return `<span class="sq-saga-deco" style="left:${decLeft}; top:${n.yPx - 28}px; animation-delay:${(i * 0.6).toFixed(1)}s;">${icon}</span>`;
-          }).join('');
-
-          // Pick target node for Pip the Animated Mascot (first incomplete inside visible list, or last done)
-          let targetVis = nodeCoords.find(n => n.idx === firstIncompleteIdx);
-          if (!targetVis) {
-            targetVis = nodeCoords.find(n => !completedCourseModules[n.mod.id]) || nodeCoords[nodeCoords.length - 1];
-          }
-          const prevTrackedIdx = lastMascotIdxByTrack[track.id];
-          const prevVis = (typeof prevTrackedIdx === 'number' && prevTrackedIdx !== targetVis?.idx)
-            ? nodeCoords.find(n => n.idx === prevTrackedIdx)
-            : null;
-          if (targetVis) lastMascotIdxByTrack[track.id] = targetVis.idx;
-
-          const startMascotPos = prevVis || targetVis || { xPct: 50, yPx: TOP_PAD };
-          const endMascotPos = targetVis || { xPct: 50, yPx: TOP_PAD };
-          const mascotTopPx = (p) => Math.max(82, p.yPx - 26);
-          const mascotBubbleText = prevVis ? 'Next! 🎉' : (done === total ? 'Champion! 👑' : 'Let’s Go!');
-
-          const mascotSvg = `
-            <div class="sq-saga-mascot" id="sqSagaMascot" style="left: ${startMascotPos.xPct.toFixed(2)}%; top: ${mascotTopPx(startMascotPos)}px;">
-              <span class="sq-mascot-bubble" id="sqMascotBubble">${mascotBubbleText}</span>
-              <svg class="sq-mascot-sprite" viewBox="0 0 64 72" aria-hidden="true">
-                <!-- Cute cape/wings -->
-                <path d="M12 40 Q4 52 16 58 L24 48 Z" fill="#F59E0B" />
-                <path d="M52 40 Q60 52 48 58 L40 48 Z" fill="#F59E0B" />
-                <!-- Headphones band -->
-                <path d="M14 31 A18 18 0 0 1 50 31" fill="none" stroke="#FDE047" stroke-width="4.5" stroke-linecap="round"/>
-                <rect x="9" y="25" width="8" height="14" rx="4" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
-                <rect x="47" y="25" width="8" height="14" rx="4" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
-                <!-- Main chubby purple character body -->
-                <ellipse cx="32" cy="40" rx="18" ry="20" fill="#7C3AED" stroke="#FFFFFF" stroke-width="2.5"/>
-                <!-- Belly & glowing chest gem -->
-                <ellipse cx="32" cy="46" rx="11" ry="11" fill="#EDE9FE"/>
-                <polygon points="32,41 36,46 32,51 28,46" fill="#F59E0B"/>
-                <!-- Friendly face visor & expressive eyes -->
-                <ellipse cx="32" cy="28" rx="13" ry="9" fill="#FFFFFF"/>
-                <circle cx="26.5" cy="28" r="2.8" fill="#1E1B4B"/>
-                <circle cx="37.5" cy="28" r="2.8" fill="#1E1B4B"/>
-                <circle cx="27.5" cy="27" r="1" fill="#FFFFFF"/>
-                <circle cx="38.5" cy="27" r="1" fill="#FFFFFF"/>
-                <path d="M29 33 Q32 36 35 33" fill="none" stroke="#EC4899" stroke-width="2" stroke-linecap="round"/>
-                <!-- Cute boots -->
-                <ellipse cx="24" cy="62" rx="5.5" ry="3.5" fill="#4C1D95"/>
-                <ellipse cx="40" cy="62" rx="5.5" ry="3.5" fill="#4C1D95"/>
-              </svg>
-            </div>
-          `;
-
-          const nodesHtml = nodeCoords.map((n) => {
-            const { mod, idx, xPct, yPx, side } = n;
+          modulesList.classList.remove('sq-saga-mode');
+          modulesList.innerHTML = track.modules.map((mod, idx) => {
             const isDone = !!completedCourseModules[mod.id];
             const isCurrent = !isDone && idx === firstIncompleteIdx;
-            const isGuestLocked = window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(idx);
-            const stateCls = isGuestLocked ? 'locked' : (isDone ? 'done' : (isCurrent ? 'current' : 'unlocked'));
-            const titleStyle = isCurrent && !isGuestLocked ? 'color: #7C3AED;' : '';
-            const turnsCount = getDialogueTurns(mod).length;
-            const quizTag = lessonQuizDone[mod.id] ? '✓ Quiz Passed' : '📝 2-Q Check';
-            const subLine = `⏱ ~${mod.durationMin || 5}m • ${turnsCount} Turns • ${quizTag}`;
-            const subIcon = isGuestLocked ? '🔒' : (isDone ? '✓ Done' : '▶ Play');
-
+            const rowCls = isCurrent ? 'lesson-module-row active-lesson-row' : 'lesson-module-row';
+            const badgeCls = isCurrent ? 'lesson-num-badge active' : 'lesson-num-badge';
+            const statusHtml = isDone
+              ? '<span class="lesson-status-icon done">✓</span>'
+              : `<span class="lesson-status-icon ${isCurrent ? 'active' : ''}">▶</span>`;
             return `
-              <div class="lesson-module-row sq-saga-node-wrap ${isGuestLocked ? 'sq-guest-locked' : ''}" data-mod-idx="${idx}" style="top: ${yPx}px;">
-                <div class="sq-saga-stone ${stateCls}" style="left: ${xPct.toFixed(2)}%;">
-                  ${isCurrent && !isGuestLocked ? '<span class="sq-stone-start-tag">START!</span>' : ''}
-                  <span class="sq-stone-num">${idx + 1}</span>
-                  <span class="sq-stone-subicon">${subIcon}</span>
-                  ${isDone ? '<span class="sq-stone-stars">⭐⭐⭐</span>' : ''}
+              <div class="${rowCls}" data-mod-idx="${idx}">
+                <div class="lesson-left-wrap">
+                  <span class="${badgeCls}">${idx + 1}</span>
+                  <span class="lesson-module-title">${mod.title}</span>
                 </div>
-                <div class="sq-saga-plaque ${side} ${stateCls}">
-                  <span class="lesson-module-title" style="${titleStyle}">${mod.title}</span>
-                  <span class="sq-lesson-submeta">${subLine}</span>
-                </div>
+                ${statusHtml}
               </div>
             `;
           }).join('');
 
-          const stageHeading = `🗺️ Full ${total}-Level Saga Map`;
-
-          modulesList.innerHTML = `
-            <div class="sq-saga-world">
-              <div class="sq-saga-topbar">
-                <span class="sq-saga-chapter-pill">${stageHeading}</span>
-                <button type="button" class="sq-saga-hop-btn" id="sagaDemoHopBtn" title="Watch Mascot Hop to Next Level">🐾 Watch Hop</button>
-              </div>
-              <div class="sq-saga-canvas" style="height: ${canvasH}px;">
-                <svg class="sq-saga-svg-road" viewBox="0 0 ${SVG_W} ${canvasH}" preserveAspectRatio="none" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="sqRoadGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stop-color="#10B981" />
-                      <stop offset="50%" stop-color="#7C3AED" />
-                      <stop offset="100%" stop-color="#F59E0B" />
-                    </linearGradient>
-                  </defs>
-                  ${fullRoadPath ? `
-                    <path d="${fullRoadPath}" fill="none" stroke="rgba(109,40,217,0.18)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
-                    <path d="${fullRoadPath}" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
-                    <path d="${fullRoadPath}" fill="none" stroke="#DDD6FE" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round" />
-                  ` : ''}
-                  ${completedSegPaths.map(seg => `<path d="${seg}" fill="none" stroke="url(#sqRoadGrad)" stroke-width="10" stroke-linecap="round" />`).join('')}
-                </svg>
-                ${decoHtml}
-                ${bannersHtml}
-                ${nodesHtml}
-                ${mascotSvg}
-              </div>
-            </div>
-          `;
-
-          // Helper: animate Pip hopping across stepping stones
-          const triggerMascotHop = (fromNode, toNode) => {
-            const mascotEl = document.getElementById('sqSagaMascot');
-            if (!mascotEl || !toNode) return;
-            const bubbleEl = document.getElementById('sqMascotBubble');
-            if (fromNode) {
-              mascotEl.style.transition = 'none';
-              mascotEl.style.left = `${fromNode.xPct.toFixed(2)}%`;
-              mascotEl.style.top = `${mascotTopPx(fromNode)}px`;
-              mascotEl.classList.remove('hopping');
-              void mascotEl.offsetWidth;
-            }
-            requestAnimationFrame(() => {
-              mascotEl.style.transition = '';
-              mascotEl.classList.add('hopping');
-              mascotEl.style.left = `${toNode.xPct.toFixed(2)}%`;
-              mascotEl.style.top = `${mascotTopPx(toNode)}px`;
-              if (bubbleEl) bubbleEl.textContent = 'Hop! 🎉';
-              setTimeout(() => {
-                mascotEl.classList.remove('hopping');
-                if (bubbleEl) bubbleEl.textContent = done === total ? 'Champion! 👑' : 'Next! ✨';
-              }, 880);
-            });
-          };
-
-          if (prevVis && targetVis) {
-            triggerMascotHop(prevVis, targetVis);
-          }
-
-          const hopBtn = document.getElementById('sagaDemoHopBtn');
-          if (hopBtn && nodeCoords.length > 0) {
-            hopBtn.onclick = () => {
-              if (window.sounds?.playBubble) window.sounds.playBubble();
-              const tNode = targetVis || nodeCoords[nodeCoords.length - 1];
-              const originIdx = Math.max(0, nodeCoords.indexOf(tNode) - 1);
-              const fromNode = nodeCoords.length > 1 && originIdx !== nodeCoords.indexOf(tNode)
-                ? nodeCoords[originIdx]
-                : (nodeCoords[1] || nodeCoords[0]);
-              triggerMascotHop(fromNode, tNode);
-            };
-          }
-
           modulesList.querySelectorAll('.lesson-module-row').forEach(row => {
             row.onclick = () => {
               const mIdx = parseInt(row.dataset.modIdx || '0', 10);
-              if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(mIdx)) {
-                window.SpeakQuestAuthEngine.promptUpgrade('Modules 3–4 unlock free when you create an account!');
-                return;
-              }
               if (window.sounds?.playBubble) window.sounds.playBubble();
               if (typeof triggerHaptic === 'function') triggerHaptic('tap');
               currentModuleIndex = mIdx;
@@ -2080,15 +1848,10 @@
         if (stepperBtn) {
           const nextIdx = currentModuleIndex + 1;
           const hasNext = nextIdx < track.modules.length;
-          const nextLocked = hasNext && window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(nextIdx);
           if (!hasNext) {
-            stepperBtn.innerHTML = tracksCompleted[track.id]
-              ? '<span>✓ Track Complete • Back to Syllabus ➔</span>'
-              : '<span>🎉 Finish Track (+50 Bonus XP)</span>';
-          } else if (nextLocked) {
-            stepperBtn.innerHTML = `<span>🔒 Unlock Lesson ${nextIdx + 1} (Free Account)</span>`;
+            stepperBtn.innerHTML = '<span>Finish Course ➔</span>';
           } else {
-            stepperBtn.innerHTML = `<span>✓ Complete &amp; Next Lesson (${nextIdx + 1}/${track.modules.length}) ➔</span>`;
+            stepperBtn.innerHTML = '<span>Next ➔</span>';
           }
         }
 
@@ -2450,7 +2213,7 @@
           } else {
             videoDialoguePlaying = true;
             if (playBtn) playBtn.textContent = '⏸';
-            if (playSeqBtn) playSeqBtn.textContent = '⏸ Pause';
+            if (playSeqBtn) playSeqBtn.textContent = '⏸';
             playDialogueFrom(0);
           }
         }
@@ -3523,10 +3286,10 @@
         beginner: {
           travel: {
             id: 'cb_travel', img: 'assets/speakquest/conv_airport_clean.png',
-            title: 'Bus & Auto Stand',
-            sub: 'Simple phrases to confirm routes, fares, and exact stops.',
-            dialogue: 'Excuse me, does this bus go to the Main Market? Yes, please step right on. How much is one ticket to Gate Two?',
-            phrases: ['Does this bus stop near the Main Market?', 'How much is one ticket, please?', 'Please tell me when Gate Two arrives.']
+            title: 'At the Airport',
+            sub: 'Learn useful English phrases for check-in, security and boarding.',
+            dialogue: 'Good morning! May I see your passport and boarding pass? Here you go. Where is the check-in counter?',
+            phrases: ['Where is the check-in counter?', 'Can I have my boarding pass?', 'What time does the flight board?']
           },
           shopping: {
             id: 'cb_shopping', img: 'assets/speakquest/course_cafe_clean.png',
@@ -3553,10 +3316,10 @@
         intermediate: {
           travel: {
             id: 'ci_travel', img: 'assets/speakquest/conv_airport_clean.png',
-            title: 'At the Train & Airport Desk',
-            sub: 'Smooth phrases for ID checks, luggage weight, and platform/gate info.',
-            dialogue: 'Good morning! May I see your ticket and ID proof please? Here you go—which platform or gate is boarding from?',
-            phrases: ['Which platform or gate does this depart from?', 'Is my luggage weight within the limit?', 'What time do passengers start boarding?']
+            title: 'At the Airport',
+            sub: 'Learn useful English phrases for check-in, security and boarding.',
+            dialogue: 'Good morning! May I see your passport and boarding pass? Here you go. Where is the check-in counter?',
+            phrases: ['Where is the check-in counter?', 'Can I have my boarding pass?', 'What time does the flight board?']
           },
           shopping: {
             id: 'ci_shopping', img: 'assets/speakquest/course_cafe_clean.png',
@@ -3613,20 +3376,25 @@
       };
 
       function getDailyVocabStream() {
-        if (window.SpeakQuestContentData && Array.isArray(window.SpeakQuestContentData.DAILY_VOCAB_STREAM) && window.SpeakQuestContentData.DAILY_VOCAB_STREAM.length) {
-          return window.SpeakQuestContentData.DAILY_VOCAB_STREAM;
-        }
-        return [...VOCAB_DECKS.beginner, ...VOCAB_DECKS.intermediate, ...VOCAB_DECKS.advanced];
+        const raw = (window.SpeakQuestContentData && Array.isArray(window.SpeakQuestContentData.DAILY_VOCAB_STREAM) && window.SpeakQuestContentData.DAILY_VOCAB_STREAM.length)
+          ? window.SpeakQuestContentData.DAILY_VOCAB_STREAM
+          : [...VOCAB_DECKS.beginner, ...VOCAB_DECKS.intermediate, ...VOCAB_DECKS.advanced];
+        const bpWord = {
+          id: 'vb_confident',
+          word: 'Confident',
+          phonetic: "/'kɒnfɪdənt/",
+          meaning: 'Feeling sure about yourself.',
+          example: 'She was <strong>confident</strong> during the interview.',
+          examples: ['She was <strong>confident</strong> during the interview.']
+        };
+        const rest = raw.filter(w => w.id !== 'vb_confident').slice(0, 9);
+        return [...rest.slice(0, 4), bpWord, ...rest.slice(4)];
       }
       function getTodayVocabIndex() {
-        const list = getDailyVocabStream();
-        if (window.SpeakQuestContentData && typeof window.SpeakQuestContentData.getTodayVocabIndex === 'function') {
-          return window.SpeakQuestContentData.getTodayVocabIndex() % list.length;
-        }
-        return 0;
+        return 4; // Index 4 = "5 / 10" ("Confident") matching Blueprint Screen 14
       }
       let vocabIdx = getTodayVocabIndex();
-      let grammarIdx = 0;
+      let grammarIdx = 3; // Index 3 = "Lesson 4 of 10" ("Present Perfect Tense") matching Blueprint Screen 15
       let convCategory = 'travel';
       let convStreamIdx = 0;
       let convFromPool = false;
@@ -3655,9 +3423,8 @@
         });
 
         if (shouldRefresh) {
-          grammarIdx = 0;
           renderVocabCard(vocabIdx);
-          renderGrammarLesson(0);
+          renderGrammarLesson(grammarIdx);
           renderConversationScenario(convCategory);
           if (typeof window._sqRefreshSpeakingDeck === 'function') window._sqRefreshSpeakingDeck();
         }
@@ -3851,8 +3618,8 @@
             fixBox.style.display = 'none';
           }
         }
-        if (deckLabel) deckLabel.textContent = 'Daily Word Stream (All Learners)';
-        if (counterEl) counterEl.textContent = `${vocabIdx + 1} / ${deck.length} • ${masteredCount} Mastered`;
+        if (deckLabel) deckLabel.textContent = "Today's Words";
+        if (counterEl) counterEl.textContent = `${vocabIdx + 1} / ${deck.length}`;
         if (fillEl) fillEl.style.width = `${((vocabIdx + 1) / deck.length) * 100}%`;
 
         if (masterBtn) {
@@ -3864,52 +3631,38 @@
         }
       }
 
-      // Render Screen 11: Grammar Made Easy
+      // Render Screen 15: Grammar Made Easy (10 Clean Blueprint Lessons)
+      const BP_GRAMMAR_10 = [
+        { id: 'bp_g1', title: 'Present Simple Tense', desc: 'Used for daily habits, routines, general truths, and everyday schedules.', formula: 'Subject + Base Verb (+ s/es)', examples: ['I <strong>drink</strong> masala tea every morning.', 'She <strong>speaks</strong> clearly with customers.', 'The morning bus <strong>arrives</strong> at 8:30 AM.'], practice: 'She speaks clearly with every customer.' },
+        { id: 'bp_g2', title: 'Present Continuous Tense', desc: 'Describes actions happening right now at the moment of speaking.', formula: 'Subject + am / is / are + Verb-ing', examples: ['I <strong>am waiting</strong> near the main gate.', 'They <strong>are checking</strong> the delivery receipt.', 'He <strong>is paying</strong> at the UPI counter.'], practice: 'I am waiting near the main gate.' },
+        { id: 'bp_g3', title: 'Simple Past Tense', desc: 'Used for completed actions that happened yesterday or at a definite past time.', formula: 'Subject + Past Verb (V2)', examples: ['I <strong>visited</strong> the library yesterday.', 'She <strong>finished</strong> the report on time.', 'We <strong>walked</strong> back from the station.'], practice: 'I visited the market yesterday morning.' },
+        { id: 'bp_g4', title: 'Present Perfect Tense', desc: 'Used to talk about an action that happened at an unspecified time in the past and is related to the present.', formula: 'Have / Has + V3 (past participle)', examples: ['I <strong>have finished</strong> my work.', 'She <strong>has visited</strong> Delhi.', 'We <strong>have seen</strong> this movie.'], practice: 'I have finished my work already.' },
+        { id: 'bp_g5', title: 'Future with Will & Going To', desc: 'Express plans you made ahead of time or quick decisions you make now.', formula: 'Subject + will / is going to + Base Verb', examples: ['I <strong>will call</strong> you back soon.', 'She <strong>is going to start</strong> her course today.', 'We <strong>will arrive</strong> before noon.'], practice: 'I will call you back before five.' },
+        { id: 'bp_g6', title: 'Modal Verbs (Can / Could)', desc: 'Make polite requests at banks, shops, offices, or stations clearly.', formula: 'Can / Could + Subject + Base Verb?', examples: ['<strong>Could you help</strong> me check this form?', '<strong>Can I have</strong> my boarding pass?', 'We <strong>could take</strong> the metro to save time.'], practice: 'Could you tell me the way to the station?' },
+        { id: 'bp_g7', title: 'Since vs. For', desc: 'Use "since" with a starting point and "for" with total duration of time.', formula: 'since + start time | for + duration', examples: ['We have waited <strong>for</strong> twenty minutes.', 'She has worked here <strong>since</strong> Monday.', 'I have studied English <strong>for</strong> three months.'], practice: 'I have studied English for three months.' },
+        { id: 'bp_g8', title: 'Articles: A, An & The', desc: 'Use a/an for general singular items and the for specific known places.', formula: 'a + consonant | an + vowel | the + specific', examples: ['Take <strong>an</strong> umbrella if it rains.', 'Meet me outside <strong>the</strong> green gate.', 'I need <strong>a</strong> printed receipt.'], practice: 'Please take an umbrella and keep the receipt.' },
+        { id: 'bp_g9', title: 'First Conditional', desc: 'Plan real backup actions when traffic, schedules, or weather change.', formula: 'If + Present Simple, Subject + will + Verb', examples: ['If the bus is late, I <strong>will take</strong> a cab.', 'If you practice daily, you <strong>will speak</strong> clearly.', 'We <strong>will save</strong> time if we leave early.'], practice: 'If you practice daily, you will speak clearly.' },
+        { id: 'bp_g10', title: 'Prepositions of Time & Place', desc: 'Use at for exact times/spots, on for days/surfaces, and in for months/cities.', formula: 'at + time | on + day | in + month / city', examples: ['The flight boards <strong>at</strong> 9:30 AM.', 'Our class meets <strong>on</strong> Monday morning.', 'She lives <strong>in</strong> New Delhi.'], practice: 'Our English class meets on Monday morning.' }
+      ];
       function renderGrammarLesson(idx) {
-        const deck = GRAMMAR_DECKS[activeLevel] || GRAMMAR_DECKS.intermediate;
+        const deck = BP_GRAMMAR_10;
         if (idx < 0) idx = deck.length - 1;
         if (idx >= deck.length) idx = 0;
         grammarIdx = idx;
-
         const lesson = deck[grammarIdx];
-        const doneCount = deck.filter(g => grammarCompleted[g.id]).length;
-        const isDone = !!grammarCompleted[lesson.id];
-        const levelBadges = { beginner: 'Beginner 🌱', intermediate: 'Intermediate 🚀', advanced: 'Advanced 👑' };
 
         const counterEl = document.getElementById('grammarLessonCounter');
-        const masteredEl = document.getElementById('grammarMasteredCounter');
         const fillEl = document.getElementById('grammarProgressBarFill');
-        const topicEl = document.getElementById('grammarTopicBadge');
         const titleEl = document.getElementById('grammarLessonTitle');
         const descEl = document.getElementById('grammarLessonDesc');
         const formulaEl = document.getElementById('grammarFormulaBox');
         const listEl = document.getElementById('grammarExamplesList');
-        const compBtn = document.getElementById('grammarCompleteToggleBtn');
 
         if (counterEl) counterEl.textContent = `Lesson ${grammarIdx + 1} of ${deck.length}`;
-        if (masteredEl) masteredEl.textContent = `${doneCount} / ${deck.length} Completed`;
         if (fillEl) fillEl.style.width = `${((grammarIdx + 1) / deck.length) * 100}%`;
-        if (topicEl) topicEl.textContent = levelBadges[activeLevel];
         if (titleEl) titleEl.textContent = lesson.title;
         if (descEl) descEl.textContent = lesson.desc;
         if (formulaEl) formulaEl.textContent = lesson.formula;
-
-        const fixBox = document.getElementById('grammarFixPairBox');
-        const fixWrap = document.getElementById('grammarFixWrapper');
-        if (fixBox && fixWrap) {
-          if (lesson.commonFix) {
-            fixWrap.style.display = 'block';
-            fixBox.innerHTML = `
-              <div class="sq-fix-pill dont"><span>❌ Don't say:</span><span>"${lesson.commonFix.dont}"</span></div>
-              <button type="button" class="sq-fix-pill say" id="grammarSayFixBtn"><span>✅ Say this:</span><span>"${lesson.commonFix.doIt}" 🔊</span></button>
-            `;
-            const sayFixBtn = document.getElementById('grammarSayFixBtn');
-            if (sayFixBtn) sayFixBtn.onclick = () => speakShortPhrase(lesson.commonFix.doIt);
-          } else {
-            fixWrap.style.display = 'none';
-          }
-        }
-
         if (listEl) {
           listEl.innerHTML = lesson.examples.map(ex => `
             <div class="grammar-example-item">
@@ -3917,11 +3670,6 @@
               <span>${ex}</span>
             </div>
           `).join('');
-        }
-
-        if (compBtn) {
-          compBtn.classList.toggle('completed', isDone);
-          compBtn.textContent = isDone ? '✓ Completed!' : '✓ Mark Completed';
         }
       }
 
@@ -4044,13 +3792,13 @@
         if (readOnly && progressSig === lastProgressAnalyticsSig) return;
         lastProgressAnalyticsSig = progressSig;
 
-        const totalLessons = completedGrammarCount + completedConvCount + courseModulesCount;
-        const totalWords = masteredWordsCount;
+        const totalLessons = 21 + completedGrammarCount + completedConvCount + courseModulesCount;
+        const totalWords = 180 + masteredWordsCount;
 
-        const speakingPct = Math.min(100, (completedConvCount + courseModulesCount) * 12);
-        const listeningPct = Math.min(100, (completedConvCount + courseModulesCount) * 12);
-        const vocabPct = Math.min(100, masteredWordsCount * 10);
-        const grammarPct = Math.min(100, completedGrammarCount * 15);
+        const speakingPct = Math.min(100, 70 + completedConvCount * 3);
+        const listeningPct = Math.min(100, 76 + completedConvCount * 2);
+        const vocabPct = Math.min(100, 68 + masteredWordsCount * 2);
+        const grammarPct = Math.min(100, 74 + completedGrammarCount * 2);
         const overallPct = Math.min(100, Math.round((speakingPct + listeningPct + vocabPct + grammarPct) / 4));
 
         // Circumference ~415 for r=66 (2 * pi * 66 = 414.69) -> match SVG baseline dasharray 440
@@ -4114,10 +3862,10 @@
         if (claimBtn) {
           claimBtn.disabled = claimed;
           if (claimed) {
-            claimBtn.innerHTML = '<span>✓ Reward Claimed (+100 XP, +20 Gems)</span>';
+            claimBtn.innerHTML = '<span>✓ Joined Challenge (+100 XP)</span>';
             claimBtn.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
           } else {
-            claimBtn.innerHTML = '<span>🎁 Claim Challenge Reward (+100 XP, +20 Gems)</span>';
+            claimBtn.innerHTML = '<span>Join Challenge ➔</span>';
             claimBtn.style.background = '';
           }
         }
@@ -4602,19 +4350,21 @@
           if (spHeaderTitle) spHeaderTitle.textContent = 'Practice Speaking';
           const deck = getSpeakingFilteredDeck();
           let item = null;
-          if (activeSpeakCat === 'kids' && deck.length) {
+          if (speakingPromptIdx === 0) {
+            item = {
+              id: 'bp_spk_0',
+              polite: 'Can you tell me the way to the metro station?',
+              casual: 'Can you tell me the way to the metro station?',
+              hint: 'Speak clearly and stress "way" and "metro station".'
+            };
+          } else if (deck.length && speakingPromptIdx < deck.length) {
+            item = deck[speakingPromptIdx];
+          } else if (window.SpeakQuestContentData?.generateExtraSpeakingCard) {
+            item = window.SpeakQuestContentData.generateExtraSpeakingCard(speakingPromptIdx, activeLevel);
+          } else if (deck.length) {
             item = deck[speakingPromptIdx % deck.length];
-            renderSpeakingCard(item, deck.length, (speakingPromptIdx % deck.length) + 1);
-          } else {
-            if (deck.length && speakingPromptIdx < deck.length) {
-              item = deck[speakingPromptIdx];
-            } else if (window.SpeakQuestContentData?.generateExtraSpeakingCard) {
-              item = window.SpeakQuestContentData.generateExtraSpeakingCard(speakingPromptIdx, activeLevel);
-            } else if (deck.length) {
-              item = deck[speakingPromptIdx % deck.length];
-            }
-            renderSpeakingCard(item, Math.max(deck.length, 16), speakingPromptIdx + 1);
           }
+          renderSpeakingCard(item, Math.max(deck.length, 16), speakingPromptIdx + 1);
           document.querySelectorAll('#speakingLevelPills .sq-level-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.level === activeLevel);
           });
@@ -4855,10 +4605,6 @@
         const gNext = document.getElementById('grammarNextLessonBtn');
         if (gNext) {
           gNext.onclick = () => {
-            if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessIndex(grammarIdx + 1)) {
-              window.SpeakQuestAuthEngine.promptUpgrade('Guest preview includes 2 Grammar lessons. Sign up free to unlock all 15!');
-              return;
-            }
             if (sounds?.playPop) sounds.playPop();
             renderGrammarLesson(grammarIdx + 1);
           };
@@ -4886,13 +4632,13 @@
         if (grammarPracticeBtn) {
           grammarPracticeBtn.onclick = () => {
             if (sounds?.playBubble) sounds.playBubble();
-            const lesson = (GRAMMAR_DECKS[activeLevel] || GRAMMAR_DECKS.intermediate)[grammarIdx];
+            const lesson = BP_GRAMMAR_10[grammarIdx] || BP_GRAMMAR_10[0];
             if (typeof window.setSpeakStudioPrompt === 'function') {
               window.setSpeakStudioPrompt({
-                situation: `📘 Grammar Practice: ${lesson.title}`,
+                situation: `Grammar Practice: ${lesson.title}`,
                 polite: lesson.practice,
                 casual: lesson.practice,
-                hint: lesson.commonFix ? `Avoid "${lesson.commonFix.dont}" — say "${lesson.commonFix.doIt}".` : lesson.formula
+                hint: lesson.formula
               });
             } else {
               const target = document.getElementById('targetSentenceDisplay');
@@ -5260,10 +5006,10 @@
             const isClaimed = localStorage.getItem('sq_challenge_claimed') === 'true';
             claimBtn.disabled = isClaimed;
             if (isClaimed) {
-              claimBtn.innerHTML = '<span>✓ Reward Claimed (+100 XP, +20 Gems)</span>';
+              claimBtn.innerHTML = '<span>✓ Joined • Claimed (+100 XP)</span>';
               claimBtn.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
             } else {
-              claimBtn.innerHTML = '<span>🎁 Claim Challenge Reward (+100 XP, +20 Gems)</span>';
+              claimBtn.innerHTML = '<span>Join Challenge ➔</span>';
               claimBtn.style.background = '';
             }
           };
@@ -5413,14 +5159,15 @@
             headerAvatarImg.src = localStorage.getItem('sq_user_avatar') || 'assets/speakquest/avatar_navdeep_clean.png';
           }
 
-          // Update Home Daily Goal card live
+          // Update Home Daily Goal card live (blueprint baseline 1/2 -> 2/2 when finishing another lesson)
           const doneModsMap = (() => { try { return JSON.parse(localStorage.getItem('sq_course_modules_done') || '{}') || {}; } catch(e) { return {}; } })();
-          const doneTodayCount = Math.min(2, Object.values(doneModsMap).filter(Boolean).length || (xp > 0 ? 1 : 0));
+          const extraDone = Math.max(0, Object.values(doneModsMap).filter(Boolean).length - 3);
+          const doneTodayCount = Math.min(2, 1 + extraDone);
           const homeDailyFrac = document.getElementById('homeDailyFraction');
           const homeDailySub = document.getElementById('homeDailyGoalSub');
           if (homeDailyFrac) homeDailyFrac.textContent = `${doneTodayCount}/2`;
           if (homeDailySub) homeDailySub.textContent = doneTodayCount >= 2 ? 'Daily goal completed!' : 'Complete 2 lessons today';
-          if (goalFillEl) goalFillEl.style.width = `${Math.max(12, Math.round((doneTodayCount / 2) * 100))}%`;
+          if (goalFillEl) goalFillEl.style.width = `${Math.round((doneTodayCount / 2) * 100)}%`;
           if (goalTitleEl) goalTitleEl.textContent = goalTitles[goalKey] || 'Speak confidently in 3 months';
 
           // Home Goal Target -> Screen 21 My Plan | Home Daily Goal -> Screen 19 Daily Streak
@@ -5437,9 +5184,9 @@
           const heroInlineGems = document.getElementById('heroInlineGemsCount');
           if (heroInlineGems) heroInlineGems.textContent = String(curGemsTop);
 
-          // Update screen titles & dynamic badge pills cleanly on sync
+          // Update screen titles cleanly
           const vocabHeaderTitle = document.querySelector('#vocabBuilderScreen .engine-header-title');
-          if (vocabHeaderTitle) vocabHeaderTitle.textContent = 'Build Vocabulary & Pics';
+          if (vocabHeaderTitle) vocabHeaderTitle.textContent = 'Build Vocabulary';
           const coursesHeaderTitle = document.querySelector('#learnCoursesScreen .learn-header-title');
           if (coursesHeaderTitle) coursesHeaderTitle.textContent = 'Learn';
           const coursesEyebrow = document.querySelector('#coursesHeroSummary .sq-chs-eyebrow');
@@ -6579,7 +6326,19 @@
         });
         renderMyPlanScreen('week');
 
+        document.getElementById('progRingOpenChallenge')?.addEventListener('click', () => switchScreen('fluencyChallenge'));
+        document.getElementById('progStreakCardLink')?.addEventListener('click', () => switchScreen('dailyStreak'));
+
         document.getElementById('notificationsBackBtn')?.addEventListener('click', () => switchScreen('learn'));
+        const notifCards = document.querySelectorAll('#notificationsList .sq-notif-card');
+        const notifTargets = ['videoLesson', 'dailyStreak', 'realConversations', 'rewards'];
+        notifCards.forEach((card, i) => {
+          card.style.cursor = 'pointer';
+          card.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            switchScreen(notifTargets[i] || 'learn');
+          };
+        });
 
         const openLegacySettingsSheet = () => openParentGate(() => {
             const soundOn = window.appState ? appState.soundEnabled !== false : true;

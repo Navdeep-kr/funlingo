@@ -34,7 +34,7 @@
 
 </head>
 
-<body>
+<body class="sq-on-home sq-on-tabbar">
 
   <!-- SCREEN 1: SPLASH SCREEN (EXACT BLUEPRINT MATCH) -->
   <div class="speakquest-splash-screen" id="speakquestSplashScreen">
@@ -267,22 +267,11 @@
         <div style="width: 40px;"></div>
       </div>
 
-      <!-- Top Curriculum Summary & 1-Tap Resume Strip -->
-      <div class="sq-courses-hero-summary" id="coursesHeroSummary">
-        <div class="sq-chs-top">
-          <div>
-            <span class="sq-chs-eyebrow">CURRICULUM PROGRESS</span>
-            <h3 class="sq-chs-stat" id="coursesOverallStat">0 / 16 Modules • 0%</h3>
-          </div>
-          <span class="sq-chs-xp-pill" id="coursesEarnedXpPill">⭐ 0 Course XP</span>
-        </div>
-        <div class="sq-chs-bar-track">
-          <div class="sq-chs-bar-fill" id="coursesOverallBarFill" style="width: 0%;"></div>
-        </div>
-        <button type="button" class="sq-chs-resume-btn" id="coursesQuickResumeBtn">
-          <span id="coursesQuickResumeText">▶ Start: Warm Greetings &amp; Politeness</span>
-          <span aria-hidden="true">➔</span>
-        </button>
+      <!-- Top Curriculum Summary & Toolbar (hidden in clean Blueprint Screen 9, kept as compat hooks) -->
+      <div style="display:none;" aria-hidden="true">
+        <div id="coursesHeroSummary"><span id="coursesOverallStat"></span><span id="coursesEarnedXpPill"></span><div id="coursesOverallBarFill"></div><button id="coursesQuickResumeBtn"><span id="coursesQuickResumeText"></span></button></div>
+        <div id="coursesToolbar"><input id="coursesSearchInput"><div id="coursesLevelFilters"></div><div id="coursesSubFilters"></div></div>
+        <div id="coursesMatchingLessonsPanel"></div>
       </div>
 
       <!-- Filter Pills -->
@@ -292,42 +281,17 @@
         <button class="learn-filter-pill" data-filter="plan">My Plan</button>
       </div>
 
-      <!-- Search, Level Pills & Quick Status Chips (Shown on Courses & Topics Tabs) -->
-      <div class="sq-courses-toolbar" id="coursesToolbar">
-        <input type="search" id="coursesSearchInput" class="sq-courses-search" placeholder="🔍 Search courses, topics, or lessons..." aria-label="Search courses">
-        <div class="sq-courses-subchips" id="coursesLevelFilters" aria-label="Difficulty level filter">
-          <button type="button" class="sq-lvlchip active" data-lvlfilter="all">All Levels</button>
-          <button type="button" class="sq-lvlchip" data-lvlfilter="beginner">🌱 Beginner</button>
-          <button type="button" class="sq-lvlchip" data-lvlfilter="intermediate">🚀 Intermediate</button>
-          <button type="button" class="sq-lvlchip" data-lvlfilter="advanced">👑 Advanced</button>
-        </div>
-        <div class="sq-courses-subchips" id="coursesSubFilters">
-          <button type="button" class="sq-subchip active" data-subfilter="all">All</button>
-          <button type="button" class="sq-subchip" data-subfilter="in_progress">In Progress</button>
-          <button type="button" class="sq-subchip" data-subfilter="saved">Saved ⭐</button>
-          <button type="button" class="sq-subchip" data-subfilter="done">Done ✓</button>
-        </div>
-      </div>
-
-      <!-- Direct Matching Lessons Quick-Jump Results (Visible when typing a search query) -->
-      <div class="sq-matching-lessons-box" id="coursesMatchingLessonsPanel" style="display: none;"></div>
-
       <!-- Course Tracks List (Courses Tab) -->
       <div class="course-tracks-list" id="learnCoursesListPanel">
         <!-- 1. English Basics -->
         <div class="course-track-card" id="trackBasicsCard" data-track="basics">
           <div class="track-thumb-frame">
-            <img decoding="async" src="assets/speakquest/track_basics_clean.png" alt="English Basics">
+            <img src="assets/speakquest/track_basics_clean.png" alt="English Basics">
           </div>
           <div class="track-info-col">
-            <div class="sq-track-title-row">
-              <span class="track-title">English Basics</span>
-              <button type="button" class="sq-card-bm-btn" data-bm-track="basics" aria-label="Bookmark English Basics">🔖</button>
-            </div>
+            <span class="track-title">English Basics</span>
             <span class="track-sub">Build a strong foundation</span>
-            <span class="sq-track-meta-line" id="trackMetaBasics">🌱 Beginner • ⏱ 1h 45m • +100 XP</span>
-            <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" id="trackFillBasics" style="width: 0%;"></div></div>
-            <span class="track-badge" id="trackBadgeBasics">📖 4 Modules • 0/4 Done</span>
+            <span class="track-badge" id="trackBadgeBasics">📖 12 Lessons</span>
           </div>
           <div class="track-chevron-btn">›</div>
         </div>
@@ -335,17 +299,12 @@
         <!-- 2. Everyday Conversations (Primary Track) -->
         <div class="course-track-card" id="trackConversationsCard" data-track="conversations">
           <div class="track-thumb-frame">
-            <img decoding="async" src="assets/speakquest/track_conv_clean.png" alt="Everyday Conversations">
+            <img src="assets/speakquest/track_conv_clean.png" alt="Everyday Conversations">
           </div>
           <div class="track-info-col">
-            <div class="sq-track-title-row">
-              <span class="track-title">Everyday Conversations</span>
-              <button type="button" class="sq-card-bm-btn" data-bm-track="conversations" aria-label="Bookmark Everyday Conversations">🔖</button>
-            </div>
+            <span class="track-title">Everyday Conversations</span>
             <span class="track-sub">Speak in real-life situations</span>
-            <span class="sq-track-meta-line" id="trackMetaConversations">💬 Practical • ⏱ 2h 30m • +100 XP</span>
-            <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" id="trackFillConversations" style="width: 0%;"></div></div>
-            <span class="track-badge" id="trackBadgeConversations">📖 4 Modules • 0/4 Done</span>
+            <span class="track-badge" id="trackBadgeConversations">📖 18 Lessons</span>
           </div>
           <div class="track-chevron-btn">›</div>
         </div>
@@ -353,17 +312,12 @@
         <!-- 3. Grammar Essentials -->
         <div class="course-track-card" id="trackGrammarCard" data-track="grammar">
           <div class="track-thumb-frame">
-            <img decoding="async" src="assets/speakquest/track_grammar_clean.png" alt="Grammar Essentials">
+            <img src="assets/speakquest/track_grammar_clean.png" alt="Grammar Essentials">
           </div>
           <div class="track-info-col">
-            <div class="sq-track-title-row">
-              <span class="track-title">Grammar Essentials</span>
-              <button type="button" class="sq-card-bm-btn" data-bm-track="grammar" aria-label="Bookmark Grammar Essentials">🔖</button>
-            </div>
+            <span class="track-title">Grammar Essentials</span>
             <span class="track-sub">Learn grammar easily</span>
-            <span class="sq-track-meta-line" id="trackMetaGrammar">✍️ Structure • ⏱ 3h 10m • +100 XP</span>
-            <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" id="trackFillGrammar" style="width: 0%;"></div></div>
-            <span class="track-badge" id="trackBadgeGrammar">📖 4 Modules • 0/4 Done</span>
+            <span class="track-badge" id="trackBadgeGrammar">📖 20 Lessons</span>
           </div>
           <div class="track-chevron-btn">›</div>
         </div>
@@ -371,17 +325,12 @@
         <!-- 4. Vocabulary Builder -->
         <div class="course-track-card" id="trackVocabCard" data-track="vocab">
           <div class="track-thumb-frame">
-            <img decoding="async" src="assets/speakquest/track_vocab_clean.png" alt="Vocabulary Builder">
+            <img src="assets/speakquest/track_vocab_clean.png" alt="Vocabulary Builder">
           </div>
           <div class="track-info-col">
-            <div class="sq-track-title-row">
-              <span class="track-title">Vocabulary Builder</span>
-              <button type="button" class="sq-card-bm-btn" data-bm-track="vocab" aria-label="Bookmark Vocabulary Builder">🔖</button>
-            </div>
+            <span class="track-title">Vocabulary Builder</span>
             <span class="track-sub">Master useful words</span>
-            <span class="sq-track-meta-line" id="trackMetaVocab">📚 Collocations • ⏱ 2h 00m • +100 XP</span>
-            <div class="sq-track-mini-bar"><div class="sq-track-mini-fill" id="trackFillVocab" style="width: 0%;"></div></div>
-            <span class="track-badge" id="trackBadgeVocab">📖 4 Modules • 0/4 Done</span>
+            <span class="track-badge" id="trackBadgeVocab">📖 15 Lessons</span>
           </div>
           <div class="track-chevron-btn">›</div>
         </div>
@@ -403,10 +352,12 @@
          ========================================================================== -->
     <section id="courseDetailScreen" class="screen">
       <!-- Top Header -->
-      <div class="learn-header-bar" style="margin-bottom: 10px;">
+      <div class="engine-header-bar" style="margin-bottom: 10px;">
         <button class="icon-back-btn" id="courseDetailBackBtn" title="Back to Courses" aria-label="Back to Courses"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-        <div style="flex: 1;"></div>
-        <button class="icon-back-btn" id="courseBookmarkBtn" title="Bookmark Course">🔖</button>
+        <h2 class="engine-header-title">Course Detail</h2>
+        <button class="icon-back-btn sq-bm-tag-btn" id="courseBookmarkBtn" title="Bookmark Course" aria-label="Bookmark Course">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="#EF4444" stroke="#EF4444" stroke-width="2" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="#FFFFFF"/></svg>
+        </button>
       </div>
 
       <!-- Hero Visual -->
@@ -418,7 +369,7 @@
       <div class="course-meta-header">
         <h1 class="course-main-title" id="courseDetailTitle">Everyday Conversations</h1>
         <div class="course-stats-line" id="courseDetailStatsLine">
-          <span>📖 4 Modules</span>
+          <span>📖 18 Lessons</span>
           <span>•</span>
           <span>⏱ 2h 30m</span>
         </div>
@@ -427,94 +378,58 @@
         </p>
       </div>
 
-      <!-- Progress Section -->
-      <div class="course-progress-card">
-        <div class="course-prog-row">
-          <span>Your Progress</span>
-          <span id="courseDetailProgText">0 / 4 Lessons (0%)</span>
-        </div>
-        <div class="course-prog-bar-track">
-          <div class="course-prog-bar-fill" id="courseDetailProgFill" style="width: 0%;"></div>
-        </div>
-        <div class="sq-course-bonus-pill" id="courseDetailBonusPill">🏆 Complete all 4 modules for +50 Bonus XP!</div>
-        <button type="button" class="sq-mastery-quiz-btn" id="courseMasteryQuizBtn" style="display: none;">🎯 Take Track Mastery Quiz (Earn Badge)</button>
+      <!-- Hidden Progress compat -->
+      <div style="display:none;" aria-hidden="true">
+        <span id="courseDetailProgText"></span><div id="courseDetailProgFill"></div><div id="courseDetailBonusPill"></div><button id="courseMasteryQuizBtn"></button>
       </div>
 
-      <!-- Primary Action CTA -->
-      <button class="btn-3d btn-primary" id="courseContinueLessonBtn" style="width: 100%; padding: 16px; font-size: 1rem; font-weight: 900; border-radius: 999px;">
-        <span>Continue Lesson ➔</span>
-      </button>
+      <div class="sq-cd-lessons-label" id="courseDetailLessonsHeading">Lessons (18)</div>
 
-      <!-- Candy Crush Winding Saga Level Map (All Track Levels) -->
+      <!-- Clean Numbered Lessons List (Exact Blueprint Screen 10) -->
       <div class="lessons-module-list" id="courseDetailModulesList">
-        <!-- Module 1 -->
         <div class="lesson-module-row" data-lesson="1-1">
           <div class="lesson-left-wrap">
             <span class="lesson-num-badge">1</span>
-            <span class="lesson-module-title">Greetings & Introductions</span>
+            <span class="lesson-module-title">Greetings &amp; Introductions</span>
           </div>
           <span class="lesson-status-icon done">✓</span>
-        </div>
-
-        <!-- Module 2 -->
-        <div class="lesson-module-row" data-lesson="1-2">
-          <div class="lesson-left-wrap">
-            <span class="lesson-num-badge">2</span>
-            <span class="lesson-module-title">Talking About Yourself</span>
-          </div>
-          <span class="lesson-status-icon done">✓</span>
-        </div>
-
-        <!-- Module 3: Active / In-progress -->
-        <div class="lesson-module-row" data-lesson="1-3" style="border-color: #7C3AED; background: #FAF7FF;">
-          <div class="lesson-left-wrap">
-            <span class="lesson-num-badge" style="background: #7C3AED; color: #FFF;">3</span>
-            <span class="lesson-module-title" style="color: #7C3AED;">Asking Questions</span>
-          </div>
-          <span class="lesson-status-icon active">▶</span>
-        </div>
-
-        <!-- Module 4 -->
-        <div class="lesson-module-row" data-lesson="1-4">
-          <div class="lesson-left-wrap">
-            <span class="lesson-num-badge">4</span>
-            <span class="lesson-module-title">Ordering Food & Coffee</span>
-          </div>
-          <span class="lesson-status-icon">▶</span>
         </div>
       </div>
+
+      <!-- Bottom Primary CTA -->
+      <button class="btn-3d btn-primary sq-full-cta" id="courseContinueLessonBtn" style="margin-top: 14px;">
+        <span>Continue Learning ➔</span>
+      </button>
     </section>
 
     <!-- ==========================================================================
-         SCREEN 8: VIDEO & DIALOGUE LESSON SCREEN
+         SCREEN 11: VIDEO & DIALOGUE LESSON SCREEN
          ========================================================================== -->
     <section id="videoLessonScreen" class="screen">
       <!-- Top Header -->
-      <div class="video-lesson-header">
+      <div class="engine-header-bar" style="margin-bottom: 12px;">
         <button class="icon-back-btn" id="videoLessonBackBtn" title="Back to Course" aria-label="Back to Course"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
-        <span class="video-lesson-badge" id="videoLessonBadge">Lesson 3 of 4</span>
-        <button class="sq-master-toggle-btn" id="videoCompleteToggleBtn" style="padding: 5px 10px; font-size: 0.72rem;">✓ Complete</button>
+        <h2 class="engine-header-title" id="videoLessonBadge">Lesson 3 of 18</h2>
+        <div style="width:40px;"></div>
+        <button class="sq-master-toggle-btn" id="videoCompleteToggleBtn" style="display:none;">✓ Complete</button>
       </div>
+      <h1 class="video-lesson-title" id="videoLessonTitle" style="display:none;">Asking Questions</h1>
 
-      <!-- Title -->
-      <h1 class="video-lesson-title" id="videoLessonTitle">Asking Questions</h1>
-
-      <!-- Video Player Card -->
+      <!-- Video Player Card (Exact Scrubber Overlay) -->
       <div class="video-player-card" id="lessonVideoCard">
         <img class="video-player-img" src="assets/speakquest/lesson_video_clean.png" alt="Dialogue Scene" id="videoLessonSceneImg">
         <button class="video-play-overlay-btn" id="videoPlayOverlayBtn" title="Play Dialogue">▶</button>
-        <div class="sq-video-subtitle-bar" id="videoLiveSubtitleBar">Tap ▶ or any dialogue line below to listen</div>
+        <div class="sq-video-scrubber-bar" id="videoScrubberBar">
+          <button type="button" class="sq-vs-play-mini" id="videoPlaySeqBtn" aria-label="Play Dialogue">▶</button>
+          <span class="sq-vs-time" id="videoTimeText">0:00 / 04:32</span>
+          <div class="sq-vs-track"><div class="sq-vs-fill" id="videoScrubberFill" style="width: 22%;"></div></div>
+          <span class="sq-vs-fs" aria-hidden="true">⛶</span>
+        </div>
       </div>
 
-      <!-- Synchronized Audio & Speed Controls -->
-      <div class="sq-video-controls-bar" id="videoDialogueControlsBar">
-        <button class="sq-video-play-seq-btn" id="videoPlaySeqBtn">▶ Play Dialogue</button>
-        <span style="font-size: 0.74rem; font-weight: 800; color: #64748B;" id="videoLineCounter">Line 1 / 2</span>
-        <div class="sq-speed-pills" id="videoSpeedPills">
-          <button class="sq-speed-pill" data-rate="0.8">0.8x</button>
-          <button class="sq-speed-pill active" data-rate="1.0">1.0x</button>
-          <button class="sq-speed-pill" data-rate="1.15">1.15x</button>
-        </div>
+      <!-- Hidden speed compat -->
+      <div style="display:none;" aria-hidden="true">
+        <div id="videoLiveSubtitleBar"></div><span id="videoLineCounter"></span><div id="videoSpeedPills"></div>
       </div>
 
       <!-- Tab Switcher -->
@@ -524,18 +439,9 @@
         <button class="lesson-tab-btn" data-tab="notes" id="tabNotesBtn">Notes</button>
       </div>
 
-      <!-- Key Takeaways, Key Phrases & Interactive Transcript Card (Lesson Tab) -->
+      <!-- Key Takeaways Card (Lesson Tab - Clean Screen 11) -->
       <div class="takeaways-card" id="videoTakeawaysPanel">
-        <h3 class="takeaways-title" style="margin-bottom: 8px;">Interactive Dialogue</h3>
-        <div class="sq-transcript-card" id="videoTranscriptList"></div>
-        <h3 class="takeaways-title" style="margin-top: 14px; margin-bottom: 8px;">Key Phrases Spotlight</h3>
-        <div class="sq-vocab-spotlight-list" id="videoVocabSpotlight"></div>
-        <div class="sq-everyday-fix-card" id="videoToneAndFixCard" style="display: none;">
-          <h3 class="takeaways-title" style="margin-top: 0; margin-bottom: 8px;">Real-Life Tone &amp; Fix</h3>
-          <div class="sq-tone-pair" id="videoTonesRow"></div>
-          <div class="sq-fix-compare" id="videoFixCompareRow"></div>
-        </div>
-        <h3 class="takeaways-title" style="margin-top: 14px;">Key Takeaways</h3>
+        <h3 class="takeaways-title" style="margin-top: 0;">Key Takeaways</h3>
         <div class="takeaways-list" id="videoTakeawaysList">
           <div class="takeaway-item">
             <span class="takeaway-check-icon">✓</span>
@@ -550,9 +456,14 @@
             <span>Real-life conversation examples</span>
           </div>
         </div>
+        <div style="display:none;" aria-hidden="true">
+          <div id="videoTranscriptList"></div>
+          <div id="videoVocabSpotlight"></div>
+          <div id="videoToneAndFixCard"><div id="videoTonesRow"></div><div id="videoFixCompareRow"></div></div>
+        </div>
       </div>
 
-      <!-- Inline Practice & Quick 2-Question Check Panel (Practice Tab inside Closed-Loop Course Stepper) -->
+      <!-- Inline Practice Panel -->
       <div class="sq-video-practice-panel" id="videoLessonPracticePanel" style="display: none;">
         <div class="sq-vp-card">
           <span class="sq-vp-eyebrow">STEP 1 • SAY IT ALOUD</span>
@@ -563,7 +474,6 @@
           </div>
           <p class="sq-vp-feedback" id="videoPracticeSpeakFeedback"></p>
         </div>
-
         <div class="sq-vp-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <span class="sq-vp-eyebrow">STEP 2 • QUICK COMPREHENSION CHECK</span>
@@ -571,14 +481,11 @@
           </div>
           <div id="videoPracticeQuizContainer"></div>
         </div>
-
-        <button type="button" class="sq-vp-studio-link" id="videoOpenFullStudioBtn">
-          🎙️ Open Dedicated Speaking Studio ➔
-        </button>
+        <button type="button" class="sq-vp-studio-link" id="videoOpenFullStudioBtn">🎙️ Open Dedicated Speaking Studio ➔</button>
       </div>
 
       <!-- Personal Lesson Notes Panel (Notes Tab) -->
-      <div class="sq-notes-card" id="videoLessonNotesPanel">
+      <div class="sq-notes-card" id="videoLessonNotesPanel" style="display:none;">
         <h3 class="takeaways-title" style="margin-bottom: 4px;">My Study Notes</h3>
         <p style="font-size: 0.78rem; color: #64748B; font-weight: 700; margin: 0;" id="videoNotesTipText">
           Tip: Practice reading the dialogue line aloud twice at normal speed.
@@ -590,14 +497,12 @@
         </div>
       </div>
 
-      <!-- Closed-Loop Course Stepper Bottom Tray -->
-      <div class="lesson-bottom-tray sq-stepper-tray">
-        <button type="button" class="lesson-next-btn" id="videoStepperNextBtn">
-          <span>Complete &amp; Next Lesson ➔</span>
+      <!-- Exact Bottom CTA: Next -> -->
+      <div class="lesson-bottom-tray">
+        <button type="button" class="btn-3d btn-primary sq-full-cta" id="videoStepperNextBtn">
+          <span>Next ➔</span>
         </button>
-        <button type="button" class="sq-stepper-secondary-btn" id="videoLessonNextBtn">
-          <span>🎤 Open Speaking Studio ➔</span>
-        </button>
+        <button type="button" id="videoLessonNextBtn" style="display:none;"></button>
       </div>
     </section>
 
@@ -716,25 +621,16 @@
       <div class="engine-header-bar">
         <button class="icon-back-btn" id="practiceSpeakingBackBtn" title="Back" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
         <h2 class="engine-header-title">Practice Speaking</h2>
-        <button class="sq-next-prompt-chip" id="speakingNextPromptBtn" title="Next Sentence">Next ➔</button>
+        <div style="width:40px;"></div>
+        <button id="speakingNextPromptBtn" style="display:none;"></button>
       </div>
 
-      <!-- Level Switcher Pills for Speaking Deck -->
-      <div class="sq-level-pills" id="speakingLevelPills" style="margin-bottom: 8px;">
-        <button class="sq-level-btn" data-level="beginner">🌱 Beginner</button>
-        <button class="sq-level-btn active" data-level="intermediate">🚀 Intermediate</button>
-        <button class="sq-level-btn" data-level="advanced">👑 Advanced</button>
-      </div>
-
-      <!-- Real-Life & Kids Situation Categories & Unlimited Deck Counter -->
-      <div class="sq-speak-cat-bar" id="speakingCatPills">
-        <button type="button" class="sq-speak-cat-pill active" data-spcat="all">✨ All (16+)</button>
-        <button type="button" class="sq-speak-cat-pill" data-spcat="kids">🎪 Kids Fun</button>
-        <button type="button" class="sq-speak-cat-pill" data-spcat="transit">🚕 Transit</button>
-        <button type="button" class="sq-speak-cat-pill" data-spcat="market">🛒 Market &amp; UPI</button>
-        <button type="button" class="sq-speak-cat-pill" data-spcat="bank">🏦 Bank &amp; Work</button>
-        <button type="button" class="sq-speak-cat-pill" data-spcat="home">🏠 Home &amp; Clinic</button>
-        <span class="sq-speak-deck-counter" id="speakingDeckCounter">1 / 16 • ♾️ More</span>
+      <!-- Hidden compat hooks -->
+      <div style="display:none;" aria-hidden="true">
+        <div id="speakingLevelPills"></div><div id="speakingCatPills"><span id="speakingDeckCounter"></span></div>
+        <div id="kidsRoarPowerBar"><span id="kidsRoarStateTxt"></span><div id="kidsRoarMeterFill"></div></div>
+        <p id="speakingSituationBox"></p><p id="speakingMiniConvoBox"></p><div id="speakingToneRow"></div><div id="speakingDetailGuideBox"></div>
+        <button id="openRoleplayFromSpeakBtn"></button>
       </div>
 
       <!-- Waveform Visualizer & Hero Mic Badge -->
@@ -767,169 +663,104 @@
         <span class="speak-prompt-label">Speak This Sentence</span>
       </div>
 
-      <!-- Kids Speak & Roar Rainbow Power Meter (Kids Mode only) -->
-      <div class="sq-kids-roar-card" id="kidsRoarPowerBar">
-        <div class="sq-kr-head">
-          <span>🦁 Sound Power Meter</span>
-          <span class="sq-kr-badge" id="kidsRoarStateTxt">🌱 Ready to Roar!</span>
-        </div>
-        <div class="sq-kr-track"><div class="sq-kr-fill" id="kidsRoarMeterFill" style="width: 18%;"></div></div>
-        <div class="sq-kr-steps"><span>🌱 Squeak</span><span>🌟 Super</span><span>🦁 MEGA ROAR!</span></div>
-      </div>
-
       <!-- Target Sentence Card -->
       <div class="target-sentence-card">
-        <p class="sq-speak-situation-box" id="speakingSituationBox">📍 Real-life situation: Asking a commuter or guard near the station</p>
-        <p class="sq-speak-miniconvo" id="speakingMiniConvoBox">🗣️ Commuter: "Sure, where are you trying to get?"</p>
-        <div class="sq-tone-toggle-row" id="speakingToneRow" role="group" aria-label="Speaking Tone">
-          <button type="button" class="sq-tone-btn active" data-tone="polite">🤝 Polite / Respectful</button>
-          <button type="button" class="sq-tone-btn" data-tone="casual">😊 Casual / Everyday</button>
-        </div>
-        <h2 class="target-sentence-text" id="targetSentenceDisplay">Excuse me, could you tell me the way to the metro station?</h2>
-
-        <div class="sq-speak-detail-guide" id="speakingDetailGuideBox"></div>
-
+        <h2 class="target-sentence-text" id="targetSentenceDisplay">Can you tell me the way to the metro station?</h2>
         <div class="speech-feedback-banner" id="speechFeedbackBanner">
           <span id="speechFeedbackText">Listening...</span>
         </div>
         <button type="button" class="sq-mic-recovery-btn" id="speakingMicRecoveryBtn" style="display: none;">⚙️ Open Mic Settings</button>
       </div>
 
-      <!-- Bottom Interactive Action Bar -->
+      <!-- Bottom Interactive Action Bar (Exact Listen / Tap to Speak / Hint) -->
       <div class="speaking-controls-row">
-        <!-- Listen -->
         <div class="action-control-col" id="speakingListenBtn">
-          <div class="action-side-circle-btn">🔊</div>
+          <div class="action-side-circle-btn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#4C1D95" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          </div>
           <span class="action-control-label">Listen</span>
         </div>
 
-        <!-- Center Tap to Speak -->
         <div class="action-control-col" id="speakingTapMicBtn">
-          <button class="hero-mic-tap-btn" title="Tap to Speak">🎤</button>
+          <button class="hero-mic-tap-btn" title="Tap to Speak">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="#FFFFFF" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+          </button>
           <span class="action-control-label" style="font-weight: 900; color: #7C3AED;">Tap to Speak</span>
         </div>
 
-        <!-- Hint -->
         <div class="action-control-col" id="speakingHintBtn">
-          <div class="action-side-circle-btn">💡</div>
+          <div class="action-side-circle-btn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#F59E0B" aria-hidden="true"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+          </div>
           <span class="action-control-label">Hint</span>
         </div>
       </div>
-
-      <button type="button" class="sq-secondary-cta-pill" id="openRoleplayFromSpeakBtn" style="margin-top: 12px;">
-        <span>💬 Practice Live AI Roleplay</span>
-      </button>
     </section>
 
     <!-- ==========================================================================
-         SCREEN 10: BUILD VOCABULARY ENGINE (MULTI-LEVEL EXPANDED)
+         SCREEN 14: BUILD VOCABULARY ENGINE
          ========================================================================== -->
     <section id="vocabBuilderScreen" class="screen">
       <!-- Top Header -->
       <div class="engine-header-bar">
         <button class="icon-back-btn" id="vocabBuilderBackBtn" title="Back" aria-label="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
         <h2 class="engine-header-title">Build Vocabulary</h2>
-        <button type="button" class="sq-next-prompt-chip" id="vocabOpenReviewBtn" title="Smart Weak Words Review"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg> <span id="vocabReviewBadgeCount">0</span></button>
+        <div style="width:40px;"></div>
       </div>
 
-      <!-- Decluttered 2-Mode Vocabulary Switcher -->
-      <div class="sq-playroom-tabs" id="vocabModeTabs" style="margin-bottom: 10px;">
-        <button type="button" class="sq-pr-tab active" data-vtab="all">✨ Both</button>
-        <button type="button" class="sq-pr-tab" data-vtab="pics">🧩 Picture Words</button>
-        <button type="button" class="sq-pr-tab" data-vtab="daily">📅 Today’s Word</button>
+      <!-- Hidden compat hooks -->
+      <div style="display:none;" aria-hidden="true">
+        <button id="vocabOpenReviewBtn"><span id="vocabReviewBadgeCount"></span></button>
+        <div id="vocabModeTabs"></div><div id="vocabDailyBanner"><span id="vocabDayBadge"></span><button id="vocabJumpTodayBtn"></button></div>
+        <div id="vocabKidsPicturePanel"><img id="kpwPuppyArt" src="assets/speakquest/kids_puppy_playful.png" alt=""><span id="kpwBigIcon"></span><span id="kpwDayTag"></span><h2 id="kpwWordTitle"></h2><p id="kpwWordDef"></p><button id="kpwHearBtn"></button><p id="kpwBlankPrompt"><span id="kpwBlankVal"></span></p><div id="kpwOptionTiles"></div><p id="kpwFeedbackLine"></p><div id="kpwAdventureChatBox"><span id="kpwChatTitle"></span><button id="kpwNextPicBtn"></button><p id="kpwChatThem"></p><button id="kpwChatSpeakBtn"></button></div></div>
+        <button id="vocabMasterToggleBtn"></button><p id="vocabWhereUsedText"></p><div id="vocabExamplesList"></div><div id="vocabUsageFixBox"></div><button id="vocabPracticeNowBtn"></button>
       </div>
 
-      <!-- Kids Picture Words & Finish-the-Blank Adventure Panel (Shown in Kids Mode) -->
-      <div class="sq-kids-picture-panel" id="vocabKidsPicturePanel" style="display:none;">
-        <div class="sq-kpw-hero">
-          <img class="sq-kpw-puppy-img" id="kpwPuppyArt" src="assets/speakquest/kids_puppy_playful.png" alt="Playful Puppy">
-          <span class="sq-kpw-big-icon" id="kpwBigIcon" style="display:none;">🐶</span>
-          <div style="flex:1; min-width:0;">
-            <span class="vocab-pill-badge example" id="kpwDayTag">Today’s Picture Word</span>
-            <h2 class="sq-kpw-word" id="kpwWordTitle">PLAYFUL</h2>
-            <p class="sq-kpw-def" id="kpwWordDef">Full of energy and fun to play with!</p>
-          </div>
-          <button type="button" class="sq-inf-nav-btn primary" id="kpwHearBtn">🔊</button>
-        </div>
-        <div class="sq-kpw-cloze-box">
-          <p class="sq-kpw-prompt" id="kpwBlankPrompt">The puppy wants its <span class="sq-cloze-blank" id="kpwBlankVal">___</span>.</p>
-          <div class="sq-kpw-tiles" id="kpwOptionTiles"></div>
-          <p class="sq-vp-q-explain" id="kpwFeedbackLine" style="display:none;"></p>
-        </div>
-        <div class="sq-kpw-chat-box" id="kpwAdventureChatBox">
-          <div class="sq-ls-head" style="margin-bottom:6px;">
-            <span class="takeaways-title" style="margin:0;" id="kpwChatTitle">🍦 Ice Cream Shop Adventure</span>
-            <button type="button" class="sq-dw-today-btn" id="kpwNextPicBtn">Next Picture ›</button>
-          </div>
-          <p class="sq-kpw-chat-them" id="kpwChatThem"></p>
-          <button type="button" class="sq-kpw-chat-you-btn" id="kpwChatSpeakBtn"></button>
-        </div>
-      </div>
-
-      <!-- Daily Word Header (No Level Locks — Fresh Word Every Day) -->
-      <div class="sq-daily-word-banner" id="vocabDailyBanner">
-        <div class="sq-dw-left">
-          <span class="sq-dw-pill" id="vocabDayBadge">📅 Today's Word</span>
-          <span class="sq-dw-sub">One new practical word every day</span>
-        </div>
-        <button type="button" class="sq-dw-today-btn" id="vocabJumpTodayBtn">Today ↺</button>
-      </div>
-
-      <!-- Subheader & Progress -->
+      <!-- Exact Subheader: Today's Words 5 / 10 -->
       <div class="vocab-progress-header">
         <div class="vocab-meta-row">
-          <span id="vocabDeckLabel">Daily Word Stream</span>
-          <span id="vocabCounterBadge">1 / 45 • 0 Mastered</span>
+          <span id="vocabDeckLabel">Today's Words</span>
+          <span id="vocabCounterBadge">5 / 10</span>
         </div>
         <div class="vocab-progress-track">
-          <div class="vocab-progress-fill" id="vocabProgressBarFill" style="width: 10%;"></div>
+          <div class="vocab-progress-fill" id="vocabProgressBarFill" style="width: 50%;"></div>
         </div>
       </div>
 
-      <!-- Flashcard -->
+      <!-- Clean Single Flashcard (Exact Screen 14) -->
       <div class="vocab-flashcard">
         <div class="vocab-card-top-row">
-          <button class="vocab-mini-icon-btn" id="vocabPronounceBtn" title="Pronounce Word">🔊</button>
-          <button class="sq-master-toggle-btn" id="vocabMasterToggleBtn" title="Mark Word Mastered">✓ Mark Mastered</button>
-          <button class="vocab-mini-icon-btn" id="vocabBookmarkBtn" title="Bookmark Word">🔖</button>
+          <button class="vocab-mini-icon-btn" id="vocabPronounceBtn" title="Pronounce Word" aria-label="Pronounce Word">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#4C1D95" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+          </button>
+          <button class="vocab-mini-icon-btn" id="vocabBookmarkBtn" title="Bookmark Word" aria-label="Bookmark Word">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1E1B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
         </div>
 
-        <h1 class="vocab-main-word" id="vocabMainWord">Receipt</h1>
-        <div class="vocab-phonetic-text" id="vocabPhonetic">/rɪˈsiːt/</div>
+        <h1 class="vocab-main-word" id="vocabMainWord">Confident</h1>
+        <div class="vocab-phonetic-text" id="vocabPhonetic">/'kɒnfɪdənt/</div>
 
-        <!-- Meaning Block -->
         <div class="vocab-section-block">
           <span class="vocab-pill-badge meaning">Meaning</span>
-          <p class="vocab-body-text" id="vocabMeaningText">A printed or digital slip proving you paid for an item or bill.</p>
+          <p class="vocab-body-text" id="vocabMeaningText">Feeling sure about yourself.</p>
         </div>
 
-        <!-- Where You Use It -->
         <div class="vocab-section-block">
-          <span class="vocab-pill-badge where">📍 Where You Use This Word</span>
-          <p class="vocab-where-text" id="vocabWhereUsedText">Shop counters, UPI payments, medicine shops &amp; warranty returns</p>
+          <span class="vocab-pill-badge example">Example</span>
+          <p class="vocab-body-text" id="vocabExampleText">She was <strong>confident</strong> during the interview.</p>
         </div>
-
-        <!-- Practical Examples Block -->
-        <div class="vocab-section-block">
-          <span class="vocab-pill-badge example">Practical Daily Examples (Tap to Listen)</span>
-          <p class="vocab-body-text" id="vocabExampleText" style="display:none;"></p>
-          <div class="sq-vocab-examples-list" id="vocabExamplesList"></div>
-        </div>
-
-        <!-- Common Mistake Fix -->
-        <div class="sq-fix-compare" id="vocabUsageFixBox"></div>
       </div>
 
-      <!-- Bottom Navigation Footer -->
-      <div class="vocab-footer-controls">
+      <!-- Exact < > Arrow Footer -->
+      <div class="vocab-footer-controls sq-vb-arrows-only">
         <button class="vocab-cycle-arrow-btn" id="vocabPrevArrowBtn" title="Previous Word">‹</button>
-        <button class="vocab-primary-cta-btn" id="vocabPracticeNowBtn">Practice Now ➔</button>
         <button class="vocab-cycle-arrow-btn" id="vocabNextArrowBtn" title="Next Word">›</button>
       </div>
     </section>
 
     <!-- ==========================================================================
-         SCREEN 11: GRAMMAR MADE EASY ENGINE (MULTI-LEVEL EXPANDED)
+         SCREEN 15: GRAMMAR MADE EASY
          ========================================================================== -->
     <section id="grammarEasyScreen" class="screen">
       <!-- Top Header -->
@@ -939,145 +770,77 @@
         <div style="width: 40px;"></div>
       </div>
 
-      <!-- Fluency Level Selector -->
-      <div class="sq-level-pills" data-sync-level="true">
-        <button class="sq-level-btn" data-level="beginner">🌱 Beginner</button>
-        <button class="sq-level-btn active" data-level="intermediate">🚀 Intermediate</button>
-        <button class="sq-level-btn" data-level="advanced">👑 Advanced</button>
+      <!-- Hidden compat hooks -->
+      <div style="display:none;" aria-hidden="true">
+        <div class="sq-level-pills" data-sync-level="true"></div>
+        <span id="grammarMasteredCounter"></span><span id="grammarTopicBadge"></span><button id="grammarCompleteToggleBtn"></button>
+        <div id="grammarFixWrapper"><div id="grammarFixPairBox"></div></div>
+        <div id="grammarSlipDeckCard"><span id="slipDeckCounter"></span><p id="slipWrongText"></p><button id="slipRevealBtn"></button><div id="slipAnswerBox"><p id="slipWhyText"></p><p id="slipFixText"></p><button id="slipSpeakFixBtn"></button><button id="slipGuiltyBtn"></button><button id="slipNailedBtn"></button></div><button id="slipPrevBtn"></button><button id="slipNextBtn"></button></div>
       </div>
 
-      <!-- Subheader Line & Progress -->
+      <!-- Exact Subheader: Lesson 4 of 10 + < > -->
       <div class="vocab-progress-header" style="margin-bottom: 14px;">
         <div class="vocab-meta-row">
-          <span id="grammarLessonCounter">Lesson 1 of 5</span>
-          <span id="grammarMasteredCounter" style="color: #7C3AED;">0 / 5 Completed</span>
+          <span id="grammarLessonCounter">Lesson 4 of 10</span>
+          <div class="sq-gr-mini-nav">
+            <button type="button" class="sq-gr-chev-btn" id="grammarPrevLessonBtn" title="Previous Grammar Lesson">‹</button>
+            <button type="button" class="sq-gr-chev-btn" id="grammarNextLessonBtn" title="Next Grammar Lesson">›</button>
+          </div>
         </div>
         <div class="vocab-progress-track">
-          <div class="vocab-progress-fill" id="grammarProgressBarFill" style="width: 20%;"></div>
+          <div class="vocab-progress-fill" id="grammarProgressBarFill" style="width: 40%;"></div>
         </div>
       </div>
 
-      <!-- Main Grammar Card -->
+      <!-- Main Grammar Card (Exact Screen 15) -->
       <div class="grammar-lesson-card">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
-          <span class="grammar-pill-badge" id="grammarTopicBadge" style="margin-bottom: 0;">Intermediate 🚀</span>
-          <button class="sq-master-toggle-btn" id="grammarCompleteToggleBtn">✓ Mark Completed</button>
-        </div>
-
         <h1 class="grammar-lesson-title" id="grammarLessonTitle">Present Perfect Tense</h1>
         <p class="grammar-lesson-desc" id="grammarLessonDesc">
           Used to talk about an action that happened at an unspecified time in the past and is related to the present.
         </p>
 
-        <!-- Structure Block -->
         <div>
           <span class="grammar-pill-badge">Structure</span>
           <div class="grammar-formula-box" id="grammarFormulaBox">Have / Has + V3 (past participle)</div>
         </div>
 
-        <!-- Everyday Mistake Fix Block -->
-        <div id="grammarFixWrapper">
-          <span class="grammar-pill-badge">❌ Don't Say → ✅ Say This</span>
-          <div class="sq-fix-compare sq-grammar-fix-box" id="grammarFixPairBox"></div>
-        </div>
-
-        <!-- Examples Block -->
         <div>
           <span class="grammar-pill-badge">Examples</span>
           <div class="grammar-examples-list" id="grammarExamplesList">
-            <div class="grammar-example-item">
-              <span class="grammar-example-bullet"></span>
-              <span>I <strong>have finished</strong> my work.</span>
-            </div>
-            <div class="grammar-example-item">
-              <span class="grammar-example-bullet"></span>
-              <span>She <strong>has visited</strong> Delhi.</span>
-            </div>
-            <div class="grammar-example-item">
-              <span class="grammar-example-bullet"></span>
-              <span>We <strong>have seen</strong> this movie.</span>
-            </div>
+            <div class="grammar-example-item"><span class="grammar-example-bullet"></span><span>• I have finished my work.</span></div>
+            <div class="grammar-example-item"><span class="grammar-example-bullet"></span><span>• She has visited Delhi.</span></div>
+            <div class="grammar-example-item"><span class="grammar-example-bullet"></span><span>• We have seen this movie.</span></div>
           </div>
         </div>
       </div>
 
-      <!-- Bottom Navigation & Practice CTA -->
-      <div class="vocab-footer-controls">
-        <button class="vocab-cycle-arrow-btn" id="grammarPrevLessonBtn" title="Previous Grammar Lesson">‹</button>
-        <button class="vocab-primary-cta-btn" id="grammarPracticeBtn">Practice Now ➔</button>
-        <button class="vocab-cycle-arrow-btn" id="grammarNextLessonBtn" title="Next Grammar Lesson">›</button>
-      </div>
-
-      <!-- Funny Common Slip Flip Deck ("Wait... I Used to Say That?!") -->
-      <div class="sq-slip-deck-card" id="grammarSlipDeckCard">
-        <div class="sq-ls-head">
-          <span class="takeaways-title" style="margin:0;">😂 Wait… I Used to Say That?!</span>
-          <span class="sq-vp-quiz-score" id="slipDeckCounter">1 / 10 Slips</span>
-        </div>
-        <div class="sq-slip-quote-box">
-          <span class="sq-slip-tag">❌ COMMON SLIP</span>
-          <p class="sq-slip-wrong-text" id="slipWrongText">"Myself Rahul from Pune."</p>
-        </div>
-        <button type="button" class="sq-slip-reveal-btn" id="slipRevealBtn">👀 Why Is This Funny? &amp; Natural Fix</button>
-        <div class="sq-slip-answer-box" id="slipAnswerBox" style="display:none;">
-          <p class="sq-slip-why" id="slipWhyText"></p>
-          <div class="sq-slip-fix-row">
-            <div>
-              <span class="sq-slip-fix-tag">✅ SAY THIS INSTEAD</span>
-              <p class="sq-slip-fix-text" id="slipFixText"></p>
-            </div>
-            <button type="button" class="sq-inf-nav-btn primary" id="slipSpeakFixBtn">🔊 Hear</button>
-          </div>
-          <div class="sq-slip-react-row">
-            <button type="button" class="sq-slip-react-btn" id="slipGuiltyBtn">😂 Guilty! Used It</button>
-            <button type="button" class="sq-slip-react-btn" id="slipNailedBtn">😎 Already Nailed It</button>
-          </div>
-        </div>
-        <div class="sq-slip-nav-row">
-          <button type="button" class="sq-inf-nav-btn" id="slipPrevBtn">‹ Prev Slip</button>
-          <button type="button" class="sq-inf-nav-btn primary" id="slipNextBtn">Next Slip ›</button>
-        </div>
-      </div>
+      <!-- Exact Full-Width CTA -->
+      <button type="button" class="btn-3d btn-primary sq-full-cta" id="grammarPracticeBtn" style="margin-top: 14px;">Practice Now ➔</button>
     </section>
 
     <!-- ==========================================================================
-         SCREEN 12: REAL-LIFE CONVERSATIONS ENGINE (MULTI-LEVEL SCENARIOS)
+         SCREEN 16: REAL-LIFE CONVERSATIONS ENGINE
          ========================================================================== -->
     <section id="realConversationsScreen" class="screen">
       <!-- Top Header -->
       <div class="engine-header-bar">
         <button class="icon-back-btn" id="realConversationsBackBtn" title="Back" aria-label="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
         <h2 class="engine-header-title">Real-Life Conversations</h2>
-        <button type="button" class="sq-next-prompt-chip" id="convBrowseAllBtn" title="Browse All Scenarios">📋 72+</button>
+        <div style="width:40px;"></div>
       </div>
 
-      <!-- Fluency Level Selector -->
-      <div class="sq-level-pills" data-sync-level="true">
-        <button class="sq-level-btn" data-level="beginner">🌱 Beginner</button>
-        <button class="sq-level-btn active" data-level="intermediate">🚀 Intermediate</button>
-        <button class="sq-level-btn" data-level="advanced">👑 Advanced</button>
+      <!-- Hidden compat hooks -->
+      <div style="display:none;" aria-hidden="true">
+        <button id="convBrowseAllBtn"></button><div id="convInfinityBar"><button id="convPrevInfinityBtn"></button><span id="convStreamBadge"></span><button id="convNextInfinityBtn"></button><input id="convCustomTopicInput"><button id="convCustomGoBtn"></button></div>
+        <button id="convCompleteToggleBtn"></button><button id="openRoleplayFromConvBtn"></button>
       </div>
 
-      <!-- Category Filter Pills -->
+      <!-- Exact 4 Category Filter Pills -->
       <div class="scenario-filter-pills">
         <button class="scenario-filter-pill active" data-cat="travel">Travel</button>
-        <button class="scenario-filter-pill" data-cat="kids">🧒 Kids Tales</button>
         <button class="scenario-filter-pill" data-cat="shopping">Shopping</button>
         <button class="scenario-filter-pill" data-cat="work">Work</button>
         <button class="scenario-filter-pill" data-cat="daily">Daily Life</button>
-      </div>
-
-      <!-- Infinity Stream & Custom Scenario Bar -->
-      <div class="sq-conv-infinity-card" id="convInfinityBar">
-        <div class="sq-conv-inf-top">
-          <button type="button" class="sq-inf-nav-btn" id="convPrevInfinityBtn" title="Previous Scenario">‹ Prev</button>
-          <span class="sq-inf-badge" id="convStreamBadge">♾️ Scenario #1 • Endless Stream</span>
-          <button type="button" class="sq-inf-nav-btn primary" id="convNextInfinityBtn" title="Generate Fresh Scenario">New Scenario ➔</button>
-        </div>
-        <div class="sq-conv-custom-row">
-          <input type="text" class="sq-conv-custom-input" id="convCustomTopicInput" placeholder="Type any real situation (e.g. plumber late, wrong bill)..." maxlength="90">
-          <button type="button" class="sq-conv-custom-go" id="convCustomGoBtn">✨ Create</button>
-        </div>
       </div>
 
       <!-- Hero Dialogue Banner -->
@@ -1088,16 +851,13 @@
 
       <!-- Scenario Meta -->
       <div class="scenario-meta-box">
-        <div class="scenario-header-top-row">
-          <h1 class="scenario-title" id="scenarioTitleText" style="margin-bottom: 0;">At the Airport</h1>
-          <button class="sq-master-toggle-btn" id="convCompleteToggleBtn">✓ Mark Done</button>
-        </div>
+        <h1 class="scenario-title" id="scenarioTitleText">At the Airport</h1>
         <p class="scenario-sub" id="scenarioSubText">Learn useful English phrases for check-in, security and boarding.</p>
       </div>
 
       <!-- Key Phrases Card -->
       <div class="phrases-card">
-        <span class="phrases-badge">Key Phrases (Tap to Listen)</span>
+        <span class="phrases-badge">Key Phrases</span>
         <div class="phrase-rows-list" id="scenarioPhrasesContainer">
           <div class="phrase-row-item" data-phrase="Where is the check-in counter?">
             <span class="phrase-audio-btn">🔊</span>
@@ -1114,235 +874,99 @@
         </div>
       </div>
 
-      <!-- Bottom Action CTA -->
-      <button class="btn-3d btn-primary" id="practiceConversationBtn" style="width: 100%; padding: 16px; font-size: 1.05rem; font-weight: 900; border-radius: 999px;">
+      <!-- Exact Single Bottom CTA -->
+      <button class="btn-3d btn-primary sq-full-cta" id="practiceConversationBtn">
         <span>Practice This Conversation ➔</span>
-      </button>
-      <button type="button" class="sq-secondary-cta-pill" id="openRoleplayFromConvBtn" style="margin-top: 10px;">
-        <span>💬 Start Unscripted AI Roleplay</span>
       </button>
     </section>
 
     <!-- ==========================================================================
-         SCREEN 13: MY PROGRESS SCREEN (TAB 4: "PROGRESS")
+         SCREEN 17: MY PROGRESS SCREEN
          ========================================================================== -->
     <section id="myProgressScreen" class="screen">
       <!-- Top Header -->
       <div class="engine-header-bar">
         <button class="icon-back-btn" id="progressBackBtn" title="Back" aria-label="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
         <h2 class="engine-header-title">My Progress</h2>
-        <button type="button" class="sq-next-prompt-chip" id="progressShareBtn" title="Share Progress Card"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg> Share</button>
+        <div style="width:40px;"></div>
+        <button id="progressShareBtn" style="display:none;"></button>
       </div>
 
-      <!-- Compact Streak Calendar + Ring Hero Card -->
-      <div class="sq-progress-hero-compact">
-        <div class="sq-hero-top-split">
-          <div class="dial-svg-wrap sq-dial-compact">
-            <svg viewBox="0 0 160 160">
-              <defs>
-                <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FBBF24" />
-                  <stop offset="50%" stop-color="#A855F7" />
-                  <stop offset="100%" stop-color="#7C3AED" />
-                </linearGradient>
-              </defs>
-              <circle class="dial-meter-bg" cx="80" cy="80" r="66" />
-              <circle class="dial-meter-fill" id="progressDialCircle" cx="80" cy="80" r="66" />
-            </svg>
-            <div class="dial-center-text">
-              <span class="dial-percentage sq-dial-pct-sm" id="progressDialPercent">0%</span>
-              <span class="dial-caption" style="font-size:0.65rem;">Fluency</span>
-            </div>
-          </div>
-
-          <div class="sq-hero-right-info">
-            <div class="sq-hero-rank-row">
-              <span class="sq-hero-rank-pill" id="progressRankPill">🌱 Starter Rank</span>
-              <button type="button" class="sq-goal-edit-chip" id="progressEditGoalBtn" title="Change Daily XP Goal">Goal: <span id="progressDailyGoalVal">50</span> XP ✎</button>
-            </div>
-            <div class="sq-hero-streak-headline">
-              <span>🔥 <strong id="progressStreakCount">1</strong> Day Streak</span>
-              <span class="sq-hero-today-xp" id="progressTodayXpPill">Today: 0 XP</span>
-            </div>
-            <div class="sq-hero-goal-track">
-              <div class="sq-hero-goal-fill" id="progressDailyGoalFill" style="width: 8%;"></div>
-            </div>
-            <button type="button" class="sq-weakest-cta-btn" id="progressWeakestSkillBtn">🎯 Practice Weakest Skill ➔</button>
+      <!-- Exact Centered Ring Hero Card (Tap to open Fluency Challenge) -->
+      <div class="sq-prog-ring-card" id="progRingOpenChallenge" style="cursor:pointer;">
+        <div class="dial-svg-wrap sq-dial-exact">
+          <svg viewBox="0 0 160 160">
+            <defs>
+              <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FBBF24" />
+                <stop offset="45%" stop-color="#EC4899" />
+                <stop offset="100%" stop-color="#7C3AED" />
+              </linearGradient>
+            </defs>
+            <circle class="dial-meter-bg" cx="80" cy="80" r="66" />
+            <circle class="dial-meter-fill" id="progressDialCircle" cx="80" cy="80" r="66" />
+          </svg>
+          <div class="dial-center-text">
+            <span class="dial-percentage" id="progressDialPercent">72%</span>
+            <span class="dial-caption">Overall Progress</span>
           </div>
         </div>
-
-        <!-- Mon-Sun Streak Calendar Strip -->
-        <div class="sq-week-cal-row" id="progressWeekCalendar"></div>
       </div>
 
-      <!-- Compact Stat Trio -->
-      <div class="stat-cards-trio sq-stat-trio-compact">
+      <!-- Exact 3 Stat Cards -->
+      <div class="stat-cards-trio sq-stat-trio-exact">
         <div class="stat-mini-card">
-          <span class="stat-mini-icon">🏅</span>
-          <span class="stat-mini-num" id="progressLessonsCount">0</span>
-          <span class="stat-mini-label">Lessons<br>Done</span>
+          <span class="stat-mini-num purple" id="progressLessonsCount">24</span>
+          <span class="stat-mini-label">Lessons<br>Completed</span>
         </div>
         <div class="stat-mini-card">
-          <span class="stat-mini-icon">🌿</span>
-          <span class="stat-mini-num" id="progressWordsCount">0</span>
-          <span class="stat-mini-label">Words<br>Mastered</span>
+          <span class="stat-mini-num blue" id="progressWordsCount">180</span>
+          <span class="stat-mini-label">New Words<br>Learned</span>
         </div>
-        <div class="stat-mini-card">
-          <span class="stat-mini-icon">⭐</span>
-          <span class="stat-mini-num" id="progressTotalXpCount">0</span>
-          <span class="stat-mini-label">Total<br>XP</span>
+        <div class="stat-mini-card" id="progStreakCardLink" style="cursor:pointer;">
+          <span class="stat-mini-num amber" id="progressStreakCount">14</span>
+          <span class="stat-mini-label">Day<br>Streak</span>
         </div>
       </div>
 
-      <!-- Collapsible 1: 7-Day XP Activity & Daily Goal -->
-      <div class="skills-breakdown-card sq-acc-card open" data-acc="activity">
-        <button type="button" class="sq-acc-header" data-acc-toggle="activity">
-          <span class="sq-acc-title-wrap">
-            <span class="sq-acc-title">📊 7-Day XP Activity</span>
-            <span class="sq-acc-badge" id="progressWeekTotalBadge">0 XP this week</span>
-          </span>
-          <span class="sq-acc-chevron">▾</span>
-        </button>
-        <div class="sq-acc-body">
-          <div class="sq-xp-chart-bars" id="progressXpChart"></div>
-          <p class="sq-chart-caption" id="progressChartSelectedInfo">Tap any day bar to inspect daily XP vs target goal.</p>
-          <div class="sq-goal-pills-row" id="progressGoalSelector">
-            <button type="button" class="sq-goal-pill" data-xp-goal="25">25 XP</button>
-            <button type="button" class="sq-goal-pill active" data-xp-goal="50">50 XP</button>
-            <button type="button" class="sq-goal-pill" data-xp-goal="100">100 XP</button>
-            <button type="button" class="sq-goal-pill" data-xp-goal="150">150 XP</button>
+      <!-- Exact Clean Skill Progress Card -->
+      <div class="skills-breakdown-card sq-skills-exact-card">
+        <h3 class="sq-skills-title">Skill Progress</h3>
+        <div class="skill-rows-list">
+          <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="practiceSpeaking" role="button" tabindex="0">
+            <span class="sq-sk-emoji">🎤</span>
+            <div class="skill-info-wrap">
+              <div class="skill-label-row"><span>Speaking</span><span id="skillSpeakingPct">70%</span></div>
+              <div class="skill-progress-bar-track"><div class="skill-progress-bar-fill" id="skillSpeakingFill" style="width: 70%;"></div></div>
+            </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Collapsible 2: Tappable Skill Breakdown -->
-      <div class="skills-breakdown-card sq-acc-card open" data-acc="skills">
-        <button type="button" class="sq-acc-header" data-acc-toggle="skills">
-          <span class="sq-acc-title-wrap">
-            <span class="sq-acc-title">🎯 Skills Breakdown</span>
-            <span class="sq-acc-badge" id="progressSkillsSummaryBadge">Tap skill to practice</span>
-          </span>
-          <span class="sq-acc-chevron">▾</span>
-        </button>
-        <div class="sq-acc-body">
-          <div class="skill-rows-list">
-            <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="practiceSpeaking" role="button" tabindex="0">
-              <div class="skill-icon-pill">🎤</div>
-              <div class="skill-info-wrap">
-                <div class="skill-label-row">
-                  <span>Speaking <small class="sq-skill-tap-hint">Practice ›</small></span>
-                  <span id="skillSpeakingPct">0%</span>
-                </div>
-                <div class="skill-progress-bar-track">
-                  <div class="skill-progress-bar-fill" id="skillSpeakingFill" style="width: 0%;"></div>
-                </div>
-              </div>
+          <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="realConversations" role="button" tabindex="0">
+            <span class="sq-sk-emoji">🎧</span>
+            <div class="skill-info-wrap">
+              <div class="skill-label-row"><span>Listening</span><span id="skillListeningPct">76%</span></div>
+              <div class="skill-progress-bar-track"><div class="skill-progress-bar-fill" id="skillListeningFill" style="width: 76%;"></div></div>
             </div>
-
-            <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="realConversations" role="button" tabindex="0">
-              <div class="skill-icon-pill">🎧</div>
-              <div class="skill-info-wrap">
-                <div class="skill-label-row">
-                  <span>Listening <small class="sq-skill-tap-hint">Practice ›</small></span>
-                  <span id="skillListeningPct">0%</span>
-                </div>
-                <div class="skill-progress-bar-track">
-                  <div class="skill-progress-bar-fill" id="skillListeningFill" style="width: 0%;"></div>
-                </div>
-              </div>
+          </div>
+          <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="vocabBuilder" role="button" tabindex="0">
+            <span class="sq-sk-emoji">📖</span>
+            <div class="skill-info-wrap">
+              <div class="skill-label-row"><span>Vocabulary</span><span id="skillVocabPct">68%</span></div>
+              <div class="skill-progress-bar-track"><div class="skill-progress-bar-fill" id="skillVocabFill" style="width: 68%;"></div></div>
             </div>
-
-            <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="vocabBuilder" role="button" tabindex="0">
-              <div class="skill-icon-pill">📖</div>
-              <div class="skill-info-wrap">
-                <div class="skill-label-row">
-                  <span>Vocabulary <small class="sq-skill-tap-hint">Practice ›</small></span>
-                  <span id="skillVocabPct">0%</span>
-                </div>
-                <div class="skill-progress-bar-track">
-                  <div class="skill-progress-bar-fill" id="skillVocabFill" style="width: 0%;"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="grammarEasy" role="button" tabindex="0">
-              <div class="skill-icon-pill">✍️</div>
-              <div class="skill-info-wrap">
-                <div class="skill-label-row">
-                  <span>Grammar <small class="sq-skill-tap-hint">Practice ›</small></span>
-                  <span id="skillGrammarPct">0%</span>
-                </div>
-                <div class="skill-progress-bar-track">
-                  <div class="skill-progress-bar-fill" id="skillGrammarFill" style="width: 0%;"></div>
-                </div>
-              </div>
+          </div>
+          <div class="skill-row-wrap sq-skill-tappable" data-skill-nav="grammarEasy" role="button" tabindex="0">
+            <span class="sq-sk-emoji">✍️</span>
+            <div class="skill-info-wrap">
+              <div class="skill-label-row"><span>Grammar</span><span id="skillGrammarPct">74%</span></div>
+              <div class="skill-progress-bar-track"><div class="skill-progress-bar-fill" id="skillGrammarFill" style="width: 74%;"></div></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Collapsible 3: Adaptive Smart Mistakes Review -->
-      <div class="skills-breakdown-card sq-progress-addon-card sq-acc-card open" id="progressSmartReviewCard" data-acc="review">
-        <button type="button" class="sq-acc-header" data-acc-toggle="review">
-          <span class="sq-acc-title-wrap">
-            <span class="sq-acc-title">🔁 Smart Mistakes Review</span>
-            <span class="sq-acc-badge" id="progressReviewCountPill">0 queued</span>
-          </span>
-          <span class="sq-acc-chevron">▾</span>
-        </button>
-        <div class="sq-acc-body">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <p class="sq-addon-sub" id="progressReviewSummaryText" style="margin:0;">0 weak items queued — practice to lock in fluency</p>
-            <button type="button" class="sq-master-toggle-btn completed" id="progressStartReviewBtn" style="white-space:nowrap;">Review ➔</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Weekly Mastery & Play-Time Insights Card (V65) -->
-      <div class="skills-breakdown-card sq-mastery-insights-card" id="progressMasteryInsightsCard">
-        <div class="sq-ls-head" style="margin-bottom: 8px;">
-          <span class="takeaways-title" style="margin:0;">📊 Learning &amp; Play-Time Insights</span>
-          <span class="sq-acc-badge" id="progressDueBadge">0 Due</span>
-        </div>
-        <div class="sq-insights-grid">
-          <div class="sq-insight-tile"><strong id="insightSessionsCount">0</strong><span>Sessions</span></div>
-          <div class="sq-insight-tile"><strong id="insightSpeakMatch">--%</strong><span>Voice Match</span></div>
-          <div class="sq-insight-tile"><strong id="insightBuddiesCount">0/12</strong><span>Buddies</span></div>
-          <div class="sq-insight-tile"><strong id="insightTopSkill">Speaking</strong><span>Top Focus</span></div>
-        </div>
-      </div>
-
-      <!-- Collapsible 4: Badges & Practice History -->
-      <div class="skills-breakdown-card sq-acc-card" data-acc="milestones" id="progressMilestonesCard">
-        <button type="button" class="sq-acc-header" data-acc-toggle="milestones">
-          <span class="sq-acc-title-wrap">
-            <span class="sq-acc-title">🏅 Badges &amp; Activity Log</span>
-            <span class="sq-acc-badge" id="progressBadgesRatio">0 / 6 unlocked</span>
-          </span>
-          <span class="sq-acc-chevron">▾</span>
-        </button>
-        <div class="sq-acc-body">
-          <div class="sq-mini-subtabs" id="progressMileTabs">
-            <button type="button" class="sq-mini-subtab active" data-mtab="badges">🏅 Badges</button>
-            <button type="button" class="sq-mini-subtab" data-mtab="history">🕒 Recent Activity</button>
-          </div>
-          <div id="progressBadgesGrid" class="sq-badges-grid"></div>
-          <div id="progressHistoryList" class="sq-history-list" style="display:none;"></div>
-        </div>
-      </div>
-
-      <!-- Collapsible 5: Weekly Spoken League -->
-      <div class="skills-breakdown-card sq-progress-addon-card sq-acc-card open" id="progressWeeklyLeagueCard" data-acc="league">
-        <button type="button" class="sq-acc-header" data-acc-toggle="league">
-          <span class="sq-acc-title-wrap">
-            <span class="sq-acc-title">🏆 Weekly Spoken League</span>
-            <span class="sq-league-tier-pill" id="leagueTierBadge">🥉 Bronze League</span>
-          </span>
-          <span class="sq-acc-chevron">▾</span>
-        </button>
-        <div class="sq-acc-body">
-          <div id="leagueStandingsList" class="sq-league-rows"></div>
-        </div>
+      <!-- Hidden compat hooks -->
+      <div style="display:none;" aria-hidden="true">
+        <span id="progressTotalXpCount"></span><span id="progressRankPill"></span><span id="progressDailyGoalVal"></span><button id="progressEditGoalBtn"></button><span id="progressTodayXpPill"></span><div id="progressDailyGoalFill"></div><button id="progressWeakestSkillBtn"></button><div id="progressWeekCalendar"></div><span id="progressWeekTotalBadge"></span><div id="progressXpChart"></div><p id="progressChartSelectedInfo"></p><div id="progressGoalSelector"></div><span id="progressSkillsSummaryBadge"></span><span id="progressReviewCountPill"></span><p id="progressReviewSummaryText"></p><button id="progressStartReviewBtn"></button><span id="progressDueBadge"></span><strong id="insightSessionsCount"></strong><strong id="insightSpeakMatch"></strong><strong id="insightBuddiesCount"></strong><strong id="insightTopSkill"></strong><span id="progressBadgesRatio"></span><div id="progressMileTabs"></div><div id="progressBadgesGrid"></div><div id="progressHistoryList"></div><span id="leagueTierBadge"></span><div id="leagueStandingsList"></div>
       </div>
     </section>
 
@@ -1357,10 +981,11 @@
         <div style="width: 40px;"></div>
       </div>
 
-      <!-- Hero Trophy Card -->
-      <div class="challenge-hero-card">
-        <img decoding="async" class="challenge-trophy-img" src="assets/speakquest/trophy_challenge_clean.png" alt="Trophy">
-        <div class="challenge-title-cloud">14 Day Fluency Challenge</div>
+      <!-- Hero Trophy (Clean Seamless Blueprint Screen 18) -->
+      <div class="sq-challenge-hero-clean">
+        <img class="sq-ch-trophy-img" src="assets/speakquest/trophy_challenge_clean.png" alt="Trophy">
+        <div class="sq-ch-num">14 Day</div>
+        <div class="sq-ch-sub">Fluency Challenge</div>
       </div>
 
       <!-- Daily Checklist Card -->
@@ -1400,21 +1025,14 @@
         </div>
       </div>
 
-      <!-- Bottom Action CTA -->
-      <button class="btn-3d btn-primary" id="claimChallengeRewardBtn" style="width: 100%; padding: 16px; font-size: 1.05rem; font-weight: 900; border-radius: 999px;">
-        <span>🎁 Claim Reward</span>
+      <!-- Exact Bottom CTA -->
+      <button class="btn-3d btn-primary sq-full-cta" id="claimChallengeRewardBtn">
+        <span>Join Challenge ➔</span>
       </button>
 
-      <!-- Real-Life Life Passport Card -->
-      <div class="sq-passport-card" id="fluencyPassportCard">
-        <div class="sq-ls-head" style="margin-bottom:10px;">
-          <div>
-            <span class="sq-vp-eyebrow">REAL-LIFE MILESTONES</span>
-            <h3 class="takeaways-title" style="margin:2px 0 0 0;">🛂 Your Speaking Passport</h3>
-          </div>
-          <span class="sq-vp-quiz-score" id="passportStampCounter">0 / 6 Stamps</span>
-        </div>
-        <div class="sq-passport-grid" id="fluencyPassportGrid"></div>
+      <!-- Hidden passport compat -->
+      <div style="display:none;" aria-hidden="true">
+        <div id="fluencyPassportCard"><span id="passportStampCounter"></span><div id="fluencyPassportGrid"></div></div>
       </div>
     </section>
 
@@ -1959,7 +1577,8 @@
       <div class="engine-header-bar">
         <button class="icon-back-btn" id="dailyStreakBackBtn" title="Back" aria-label="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
         <h2 class="engine-header-title">Daily Streak</h2>
-        <button type="button" class="sq-next-prompt-chip" id="dsOpenRewardsBtn">⭐ Rewards</button>
+        <div style="width:40px;"></div>
+        <button id="dsOpenRewardsBtn" style="display:none;"></button>
       </div>
       <div class="sq-ds-hero">
         <div class="sq-ds-flame-wrap">
@@ -1982,7 +1601,11 @@
         <h3>Keep going!</h3>
         <p>You're building a great English habit.</p>
       </div>
-      <button type="button" class="btn-3d btn-primary sq-full-cta" id="dsContinueBtn" style="margin-top:16px;">Continue Learning ➔</button>
+      <svg class="sq-ds-horizon-wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="sqDsWaveG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DDD6FE" stop-opacity="0.7"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.88"/></linearGradient></defs>
+        <path d="M0 54 C90 28 190 78 290 48 C340 34 375 44 400 56 L400 120 L0 120 Z" fill="url(#sqDsWaveG)"/>
+      </svg>
+      <button type="button" id="dsContinueBtn" style="display:none;"></button>
     </section>
 
     <!-- SCREEN 20: REWARDS SCREEN -->
@@ -2497,13 +2120,10 @@
       <!-- SCREEN 2: WELCOME SCREEN -->
       <div class="onboarding-step-body sq-ob-welcome-full active" id="obStepWelcome">
         <div class="sq-ob-top-brand">
-          <img decoding="async" class="sq-ob-s-icon" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">
+          <img class="sq-ob-s-icon" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">
           <span class="sq-ob-wordmark">Speak<span>Quest</span></span>
         </div>
-        <div class="sq-ob-hero-figure">
-          <img src="assets/speakquest/welcome_hero_clean.png" alt="Learn, Practice and Speak English Confidently!">
-          <div class="sq-ob-hero-fade"></div>
-        </div>
+        <div class="sq-ob-welcome-spacer"></div>
         <div class="sq-ob-welcome-bottom">
           <h1 class="sq-ob-welcome-h1">Learn, Practice and<br>Speak English<br><span>Confidently!</span></h1>
           <div class="onboarding-dot-stepper sq-dots-white"><span class="dot active"></span><span class="dot"></span><span class="dot"></span></div>
@@ -2515,7 +2135,7 @@
       <div class="onboarding-step-body sq-ob-purple-hdr" id="obStepFeatures">
         <div class="sq-ob-curved-top">
           <div class="sq-ob-top-brand sm">
-            <img decoding="async" class="sq-ob-s-icon" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">
+            <img class="sq-ob-s-icon" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">
             <span class="sq-ob-wordmark">Speak<span>Quest</span></span>
           </div>
           <h2 class="sq-ob-hero-title">Master English<br><span>Step by Step</span></h2>
@@ -2536,19 +2156,19 @@
       <div class="onboarding-step-body sq-ob-purple-hdr" id="obStepLanguage">
         <div class="sq-ob-curved-top">
           <div class="sq-ob-top-brand sm">
-            <img decoding="async" class="sq-ob-s-icon" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">
+            <img class="sq-ob-s-icon" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">
             <span class="sq-ob-wordmark">Speak<span>Quest</span></span>
           </div>
           <h2 class="sq-ob-hero-title">Choose Your Language</h2>
           <p class="sq-ob-hero-sub">Select your app language</p>
         </div>
         <div class="sq-ob-list-wrap" id="obLangOptionsList">
-          <div class="exact-lang-option selected" data-lang="English"><span class="sq-lang-flag">🇬🇧</span><span class="option-label">English</span><span class="option-check-circle">✓</span></div>
-          <div class="exact-lang-option" data-lang="Hindi"><span class="sq-lang-flag">🇮🇳</span><span class="option-label">हिन्दी (Hindi)</span><span class="option-check-circle">✓</span></div>
-          <div class="exact-lang-option" data-lang="Marathi"><span class="sq-lang-flag">🇮🇳</span><span class="option-label">मराठी (Marathi)</span><span class="option-check-circle">✓</span></div>
-          <div class="exact-lang-option" data-lang="Tamil"><span class="sq-lang-flag">🇮🇳</span><span class="option-label">தமிழ் (Tamil)</span><span class="option-check-circle">✓</span></div>
-          <div class="exact-lang-option" data-lang="Bengali"><span class="sq-lang-flag">🇮🇳</span><span class="option-label">বাংলা (Bengali)</span><span class="option-check-circle">✓</span></div>
-          <div class="exact-lang-option" data-lang="Telugu"><span class="sq-lang-flag">🇮🇳</span><span class="option-label">తెలుగు (Telugu)</span><span class="option-check-circle">✓</span></div>
+          <div class="exact-lang-option selected" data-lang="English"><span class="sq-flag-svg"><svg viewBox="0 0 28 28" width="26" height="26"><clipPath id="flUk"><circle cx="14" cy="14" r="14"/></clipPath><g clip-path="url(#flUk)"><rect width="28" height="28" fill="#012169"/><path d="M0 0 L28 28 M28 0 L0 28" stroke="#FFFFFF" stroke-width="5"/><path d="M0 0 L28 28 M28 0 L0 28" stroke="#C8102E" stroke-width="2.6"/><path d="M14 0 V28 M0 14 H28" stroke="#FFFFFF" stroke-width="8"/><path d="M14 0 V28 M0 14 H28" stroke="#C8102E" stroke-width="4.5"/></g></svg></span><span class="option-label">English</span><span class="option-check-circle">✓</span></div>
+          <div class="exact-lang-option" data-lang="Hindi"><span class="sq-flag-svg"><svg viewBox="0 0 28 28" width="26" height="26"><clipPath id="flIn1"><circle cx="14" cy="14" r="14"/></clipPath><g clip-path="url(#flIn1)"><rect y="0" width="28" height="9.3" fill="#FF9933"/><rect y="9.3" width="28" height="9.4" fill="#FFFFFF"/><rect y="18.7" width="28" height="9.3" fill="#138808"/><circle cx="14" cy="14" r="3.4" fill="none" stroke="#000080" stroke-width="1.2"/><circle cx="14" cy="14" r="0.9" fill="#000080"/></g></svg></span><span class="option-label">हिन्दी (Hindi)</span><span class="option-check-circle">✓</span></div>
+          <div class="exact-lang-option" data-lang="Marathi"><span class="sq-flag-svg"><svg viewBox="0 0 28 28" width="26" height="26"><clipPath id="flIn2"><circle cx="14" cy="14" r="14"/></clipPath><g clip-path="url(#flIn2)"><rect y="0" width="28" height="9.3" fill="#FF9933"/><rect y="9.3" width="28" height="9.4" fill="#FFFFFF"/><rect y="18.7" width="28" height="9.3" fill="#138808"/><circle cx="14" cy="14" r="3.4" fill="none" stroke="#000080" stroke-width="1.2"/><circle cx="14" cy="14" r="0.9" fill="#000080"/></g></svg></span><span class="option-label">मराठी (Marathi)</span><span class="option-check-circle">✓</span></div>
+          <div class="exact-lang-option" data-lang="Tamil"><span class="sq-flag-svg"><svg viewBox="0 0 28 28" width="26" height="26"><clipPath id="flIn3"><circle cx="14" cy="14" r="14"/></clipPath><g clip-path="url(#flIn3)"><rect y="0" width="28" height="9.3" fill="#FF9933"/><rect y="9.3" width="28" height="9.4" fill="#FFFFFF"/><rect y="18.7" width="28" height="9.3" fill="#138808"/><circle cx="14" cy="14" r="3.4" fill="none" stroke="#000080" stroke-width="1.2"/><circle cx="14" cy="14" r="0.9" fill="#000080"/></g></svg></span><span class="option-label">தமிழ் (Tamil)</span><span class="option-check-circle">✓</span></div>
+          <div class="exact-lang-option" data-lang="Bengali"><span class="sq-flag-svg"><svg viewBox="0 0 28 28" width="26" height="26"><clipPath id="flIn4"><circle cx="14" cy="14" r="14"/></clipPath><g clip-path="url(#flIn4)"><rect y="0" width="28" height="9.3" fill="#FF9933"/><rect y="9.3" width="28" height="9.4" fill="#FFFFFF"/><rect y="18.7" width="28" height="9.3" fill="#138808"/><circle cx="14" cy="14" r="3.4" fill="none" stroke="#000080" stroke-width="1.2"/><circle cx="14" cy="14" r="0.9" fill="#000080"/></g></svg></span><span class="option-label">বাংলা (Bengali)</span><span class="option-check-circle">✓</span></div>
+          <div class="exact-lang-option" data-lang="Telugu"><span class="sq-flag-svg"><svg viewBox="0 0 28 28" width="26" height="26"><clipPath id="flIn5"><circle cx="14" cy="14" r="14"/></clipPath><g clip-path="url(#flIn5)"><rect y="0" width="28" height="9.3" fill="#FF9933"/><rect y="9.3" width="28" height="9.4" fill="#FFFFFF"/><rect y="18.7" width="28" height="9.3" fill="#138808"/><circle cx="14" cy="14" r="3.4" fill="none" stroke="#000080" stroke-width="1.2"/><circle cx="14" cy="14" r="0.9" fill="#000080"/></g></svg></span><span class="option-label">తెలుగు (Telugu)</span><span class="option-check-circle">✓</span></div>
         </div>
         <div class="sq-ob-footer">
           <button class="btn-3d btn-primary sq-ob-cta-btn" id="obLangContinueBtn"><span>Continue ➔</span></button>
@@ -2559,20 +2179,38 @@
       <div class="onboarding-step-body sq-ob-purple-hdr" id="obStepAccount">
         <div class="sq-ob-curved-top">
           <div class="sq-ob-top-brand sm">
-            <img decoding="async" class="sq-ob-s-icon" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">
+            <img class="sq-ob-s-icon" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">
             <span class="sq-ob-wordmark">Speak<span>Quest</span></span>
           </div>
           <h2 class="sq-ob-hero-title">Create Your Account</h2>
           <p class="sq-ob-hero-sub">Start your English learning journey</p>
         </div>
         <div class="sq-ob-list-wrap sq-ob-auth-stack">
-          <button type="button" class="sq-social-auth-btn" id="obGoogleBtn"><span class="sq-sa-g">G</span><span>Continue with Google</span></button>
-          <button type="button" class="sq-social-auth-btn" id="obAppleBtn"><span class="sq-sa-a"></span><span>Continue with Apple</span></button>
-          <button type="button" class="sq-social-auth-btn" id="obOpenSignUpBtn"><span class="sq-sa-m">✉️</span><span>Continue with Email</span></button>
+          <button type="button" class="sq-social-auth-btn" id="obGoogleBtn">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0 7.31 0 3.25 2.69 1.25 6.6l3.68 2.84C5.8 6.86 8.65 5 12 5z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.7 2.87c2.16-1.99 3.72-4.93 3.72-8.69z"/><path fill="#FBBC05" d="M4.93 14.56A7.1 7.1 0 0 1 4.5 12c0-.89.16-1.76.43-2.56L1.25 6.6A11.97 11.97 0 0 0 0 12c0 1.94.46 3.77 1.25 5.4l3.68-2.84z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.7-2.87c-1.07.72-2.45 1.15-4.23 1.15-3.35 0-6.2-1.86-7.07-4.81L1.25 17.4C3.25 21.31 7.31 24 12 24z"/></svg>
+            <span>Continue with Google</span>
+          </button>
+          <button type="button" class="sq-social-auth-btn" id="obAppleBtn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#111827" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+            <span>Continue with Apple</span>
+          </button>
+          <button type="button" class="sq-social-auth-btn" id="obOpenSignUpBtn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6D28D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>Continue with Email</span>
+          </button>
           <div class="sq-ob-or-line"><span>or</span></div>
           <p class="sq-ob-signin-line">Already have an account?<br><button type="button" class="sq-ob-signin-link" id="obOpenLoginBtn">Sign In</button></p>
-          <button type="button" class="sq-ob-guest-link" id="obGuestContinueBtn">🎮 Preview 2 Free Levels as Guest ➔</button>
+          <button type="button" id="obGuestContinueBtn" style="display:none;"></button>
         </div>
+        <svg class="sq-ob-account-horizon" viewBox="0 0 400 105" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="sqObAccGlow" cx="50%" cy="88%" r="58%"><stop offset="0%" stop-color="#FDE047" stop-opacity="0.72"/><stop offset="55%" stop-color="#F97316" stop-opacity="0.32"/><stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/></radialGradient>
+            <linearGradient id="sqObAccSil" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6D28D9"/><stop offset="100%" stop-color="#3B0764"/></linearGradient>
+          </defs>
+          <rect width="400" height="105" fill="url(#sqObAccGlow)"/>
+          <path d="M0 95 L25 95 L25 78 L42 78 L42 92 L78 92 L85 72 L95 72 L102 92 L152 92 L152 46 L166 46 L166 36 L234 36 L234 46 L248 46 L248 92 L292 92 L302 74 L315 74 L322 92 L360 92 L360 76 L378 76 L378 95 L400 95 L400 105 L0 105 Z" fill="url(#sqObAccSil)"/>
+          <path d="M180 92 L180 62 C180 51 220 51 220 62 L220 92 Z" fill="#FDE047" opacity="0.65"/>
+        </svg>
       </div>
 
       <!-- SCREEN 6: WHAT'S YOUR GOAL? -->

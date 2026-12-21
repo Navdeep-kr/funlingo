@@ -3601,26 +3601,20 @@ const DAILY_MOTIVATIONS = [
         if (navProf) navProf.classList.add('active');
       }
 
-      // Dedicated screens manage their own top bars
+      // Top brand header ONLY on Screen 8 (Home)
+      document.body.classList.toggle('sq-on-home', screenName === 'learn');
+      document.body.classList.toggle('sq-on-tabbar', screenName === 'learn' || screenName === 'learnCourses');
       const appHeader = document.querySelector('.app-header');
       if (appHeader) {
-        if (screenName === 'learnCourses' || screenName === 'courseDetail' || screenName === 'videoLesson' || screenName === 'listenLearn' || screenName === 'practice' || screenName === 'practiceSpeaking' || screenName === 'vocabBuilder' || screenName === 'grammarEasy' || screenName === 'realConversations' || screenName === 'myProgress' || screenName === 'fluencyChallenge' || screenName === 'myProfile' || screenName === 'gamesArena') {
-          appHeader.style.display = 'none';
-        } else {
-          appHeader.style.display = 'flex';
-        }
+        appHeader.style.display = (screenName === 'learn') ? 'flex' : 'none';
       }
 
-      // Hide bottom nav during active lesson or detail screens so content is 100% visible and never obstructed
+      // Bottom capsule dock ONLY on Screen 8 (Home) and Screen 9 (Learn)
       const bottomNav = document.querySelector('.bottom-nav');
       if (bottomNav) {
-        if (screenName === 'practice' || screenName === 'courseDetail' || screenName === 'videoLesson') {
-          bottomNav.style.display = 'none';
-          document.body.classList.add('in-lesson');
-        } else {
-          bottomNav.style.display = 'grid';
-          document.body.classList.remove('in-lesson');
-        }
+        const showTabBar = (screenName === 'learn' || screenName === 'learnCourses');
+        bottomNav.style.display = showTabBar ? 'grid' : 'none';
+        document.body.classList.toggle('in-lesson', !showTabBar);
       }
 
 
