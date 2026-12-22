@@ -857,8 +857,8 @@
     AuthEngine.refreshProfileUI();
     AuthEngine.syncGuestLocksUI();
 
-    // First-launch / unauthenticated installer prompt: Exact 6-Screen Onboarding Flow (Screens 2-7)
-    if (!AuthEngine.getActiveAccountId() && localStorage.getItem('sq_guest_mode') !== 'true' && localStorage.getItem('funlingo_has_onboarded') !== 'true') {
+    // First-launch / unauthenticated installer prompt: Exact Onboarding Flow (Screens 2-7)
+    if (!AuthEngine.getActiveAccountId() && localStorage.getItem('funlingo_has_onboarded') !== 'true') {
       AuthEngine.openWelcomeLanding();
     }
 
@@ -1010,22 +1010,13 @@
       }
     });
 
-    // Close modal: return to onboarding step if open, otherwise enter Guest Trial cleanly
+    // Close modal cleanly without entering guest trial
     document.getElementById('sqAuthCloseBtn')?.addEventListener('click', () => {
-      if (document.getElementById('onboardingOverlay')?.classList.contains('active')) {
-        AuthEngine.closeAuthModal();
-      } else {
-        AuthEngine.enterGuestTrial();
-      }
+      AuthEngine.closeAuthModal();
     });
-    document.getElementById('sqAuthGuestBtn')?.addEventListener('click', () => AuthEngine.enterGuestTrial());
     document.getElementById('sqAuthModal')?.addEventListener('click', (e) => {
       if (e.target && e.target.id === 'sqAuthModal') {
-        if (document.getElementById('onboardingOverlay')?.classList.contains('active')) {
-          AuthEngine.closeAuthModal();
-        } else {
-          AuthEngine.enterGuestTrial();
-        }
+        AuthEngine.closeAuthModal();
       }
     });
 

@@ -251,11 +251,6 @@
       };
       document.getElementById('obGoogleBtn')?.addEventListener('click', () => handleSocialAuthClick('google'));
       document.getElementById('obAppleBtn')?.addEventListener('click', () => handleSocialAuthClick('apple'));
-      document.getElementById('obGuestContinueBtn')?.addEventListener('click', () => {
-        if (window.SpeakQuestAuthEngine?.enterGuestTrial) window.SpeakQuestAuthEngine.enterGuestTrial();
-        if (overlay) overlay.classList.add('active');
-        showObStep(stepGoal);
-      });
 
       // Skip Onboarding button (1-tap jump straight to Home)
       const btnSkipOb = document.getElementById('obSkipBtn');

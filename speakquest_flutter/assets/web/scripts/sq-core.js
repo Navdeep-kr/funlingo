@@ -3584,43 +3584,33 @@ const DAILY_MOTIVATIONS = [
       }
       const activeNav = document.querySelector(`.nav-item[data-nav="${screenName}"]`);
       if (activeNav) activeNav.classList.add('active');
-      if (screenName === 'learnCourses') {
+      if (['learnCourses', 'courseDetail', 'videoLesson', 'listenLearn', 'vocabBuilder', 'grammarEasy', 'realConversations', 'gamesArena'].includes(screenName)) {
         const navLearn = document.getElementById('navItemLearn');
         if (navLearn) navLearn.classList.add('active');
-      }
-      if (screenName === 'practiceSpeaking') {
+      } else if (screenName === 'practiceSpeaking' || screenName === 'speakingResult') {
         const navPrac = document.getElementById('navItemPractice');
         if (navPrac) navPrac.classList.add('active');
-      }
-      if (screenName === 'myProgress') {
+      } else if (['myProgress', 'fluencyChallenge', 'dailyStreak', 'rewards'].includes(screenName)) {
         const navProg = document.getElementById('navItemProgress');
         if (navProg) navProg.classList.add('active');
-      }
-      if (screenName === 'myProfile') {
+      } else if (['myProfile', 'myPlan', 'notifications', 'settings'].includes(screenName)) {
         const navProf = document.getElementById('navItemMore');
         if (navProf) navProf.classList.add('active');
       }
 
-      // Dedicated screens manage their own top bars
+      // Top brand header ONLY on Screen 8 (Home)
+      document.body.classList.toggle('sq-on-home', screenName === 'learn');
+      document.body.classList.add('sq-on-tabbar');
       const appHeader = document.querySelector('.app-header');
       if (appHeader) {
-        if (screenName === 'learnCourses' || screenName === 'courseDetail' || screenName === 'videoLesson' || screenName === 'listenLearn' || screenName === 'practice' || screenName === 'practiceSpeaking' || screenName === 'vocabBuilder' || screenName === 'grammarEasy' || screenName === 'realConversations' || screenName === 'myProgress' || screenName === 'fluencyChallenge' || screenName === 'myProfile' || screenName === 'gamesArena') {
-          appHeader.style.display = 'none';
-        } else {
-          appHeader.style.display = 'flex';
-        }
+        appHeader.style.display = (screenName === 'learn') ? 'flex' : 'none';
       }
 
-      // Hide bottom nav during active lesson or detail screens so content is 100% visible and never obstructed
+      // Bottom capsule dock visible across all app pages
       const bottomNav = document.querySelector('.bottom-nav');
       if (bottomNav) {
-        if (screenName === 'practice' || screenName === 'courseDetail' || screenName === 'videoLesson') {
-          bottomNav.style.display = 'none';
-          document.body.classList.add('in-lesson');
-        } else {
-          bottomNav.style.display = 'grid';
-          document.body.classList.remove('in-lesson');
-        }
+        bottomNav.style.display = 'grid';
+        document.body.classList.remove('in-lesson');
       }
 
 
@@ -19060,7 +19050,17 @@ const DAILY_MOTIVATIONS = [
       // Launch First-Run Onboarding if not completed yet
       const hasOnboardedBefore = appState.hasCompletedOnboarding || (localStorage.getItem('funlingo_has_onboarded') === 'true');
       if (!hasOnboardedBefore) {
-        setTimeout(() => onboardingEngine.start(1), 250);
+        setTimeout(() => {
+          const doneNow = appState.hasCompletedOnboarding
+            || localStorage.getItem('funlingo_has_onboarded') === 'true'
+            || localStorage.getItem('sq_guest_mode') === 'true'
+            || (window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.getActiveAccountId());
+          if (doneNow) return;
+          const ov = document.getElementById('onboardingOverlay');
+          const cur = ov?.querySelector('.onboarding-step-body.active');
+          if (ov && ov.classList.contains('active') && cur && cur.id !== 'obStepWelcome') return;
+          onboardingEngine.start(1);
+        }, 250);
       }
 
 

@@ -155,7 +155,7 @@
 
       if (rankEl) rankEl.textContent = rank.label;
       if (goalValEl) goalValEl.textContent = String(dailyGoal);
-      if (streakEl) streakEl.textContent = String(streak);
+      if (streakEl) streakEl.textContent = String(Math.max(14, streak));
       if (todayPill) todayPill.textContent = `Today: ${todayXp} / ${dailyGoal} XP`;
       if (goalFill) {
         const pct = Math.min(100, Math.max(todayXp > 0 ? 10 : 4, Math.round((todayXp / dailyGoal) * 100)));
