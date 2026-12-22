@@ -14,7 +14,7 @@ void main() async {
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
       statusBarBrightness: Brightness.light,
-      systemNavigationBarColor: Color(0xFFF4EFFE),
+      systemNavigationBarColor: Color(0xFFFFFFFF),
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
@@ -31,11 +31,11 @@ class FunLingoApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFF1E1B4B),
+        scaffoldBackgroundColor: const Color(0xFFFFFFFF),
         colorScheme: const ColorScheme.light(
           primary: Color(0xFF7C3AED),
           secondary: Color(0xFFF59E0B),
-          surface: Color(0xFFF4EFFE),
+          surface: Color(0xFFFFFFFF),
         ),
         useMaterial3: true,
       ),
@@ -74,7 +74,7 @@ class _FunLingoScreenState extends State<FunLingoScreen> {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
         statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: dark ? const Color(0xFF0F172A) : const Color(0xFFF4EFFE),
+        systemNavigationBarColor: dark ? const Color(0xFF0F172A) : const Color(0xFFFFFFFF),
         systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
       ),
     );
@@ -107,7 +107,7 @@ class _FunLingoScreenState extends State<FunLingoScreen> {
 
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF1E1B4B))
+      ..setBackgroundColor(const Color(0xFFFFFFFF))
       ..addJavaScriptChannel(
         'SpeakQuestNative',
         onMessageReceived: (JavaScriptMessage msg) async {
@@ -262,7 +262,7 @@ class _FunLingoScreenState extends State<FunLingoScreen> {
         if (await _handlePop() && context.mounted) SystemNavigator.pop();
       },
       child: Scaffold(
-        backgroundColor: _isDarkMode ? const Color(0xFF0F172A) : const Color(0xFFF4EFFE),
+        backgroundColor: _isDarkMode ? const Color(0xFF0F172A) : const Color(0xFFFFFFFF),
         body: SafeArea(
           top: true,
           bottom: false,
@@ -273,7 +273,7 @@ class _FunLingoScreenState extends State<FunLingoScreen> {
               // Error screen
               if (_errorMessage != null)
                 Container(
-                  color: const Color(0xFFF4EFFE),
+                  color: const Color(0xFFFFFFFF),
                   padding: const EdgeInsets.all(24),
                   child: Center(
                     child: Column(

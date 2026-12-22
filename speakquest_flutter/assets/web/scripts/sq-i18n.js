@@ -723,6 +723,69 @@
       Tamil: 'நன்றியுள்ள',
       Bengali: 'কৃতজ্ঞ',
       Telugu: 'కృతజ్ఞతగల'
+    },
+    Receipt: {
+      Hindi: 'रसीद / बिल',
+      Spanish: 'Recibo / Comprobante',
+      French: 'Reçu / Ticket',
+      Marathi: 'पावती / बिल',
+      Tamil: 'ரசீது / பில்',
+      Bengali: 'রসিদ / বিল',
+      Telugu: 'రసీదు / బిల్లు'
+    },
+    Landmark: {
+      Hindi: 'पहचान चिह्न / मशहूर जगह',
+      Spanish: 'Punto de referencia',
+      French: 'Point de repère',
+      Marathi: 'ओळखीची खूण',
+      Tamil: 'அடையாள இடம்',
+      Bengali: 'পরিচিত স্থান',
+      Telugu: 'గుర్తుండిపోయే ప్రదేశం'
+    },
+    Affordable: {
+      Hindi: 'किफ़ायती / बजट में',
+      Spanish: 'Asequible / Económico',
+      French: 'Abordable',
+      Marathi: 'परवडणारे / स्वस्त',
+      Tamil: 'மலிவான / கட்டுப்படியாகும்',
+      Bengali: 'সাশ্রয়ী / নাগালের মধ্যে',
+      Telugu: 'సరసమైన ధరలో'
+    },
+    Delayed: {
+      Hindi: 'देरी से / लेट',
+      Spanish: 'Retrasado / Demorado',
+      French: 'Retardé',
+      Marathi: 'उशिरा झालेला',
+      Tamil: 'தாமதமான',
+      Bengali: 'বিলম্বিত / দেরি',
+      Telugu: 'ఆలస్యమైన'
+    },
+    Debited: {
+      Hindi: 'खाते से कटे हुए',
+      Spanish: 'Debitado / Descontado',
+      French: 'Débité',
+      Marathi: 'खात्यातून वजा झालेले',
+      Tamil: 'கணக்கிலிருந்து கழிக்கப்பட்டது',
+      Bengali: 'অ্যাকাউন্ট থেকে কাটা',
+      Telugu: 'ఖాతా నుండి కట్ అయిన'
+    },
+    Refund: {
+      Hindi: 'धन-वापसी / रिफंड',
+      Spanish: 'Reembolso',
+      French: 'Remboursement',
+      Marathi: 'परतावा (रिफंड)',
+      Tamil: 'பணம் திரும்பப் பெறுதல்',
+      Bengali: 'টাকা ফেরত / রিফান্ড',
+      Telugu: 'డబ్బు వాపసు / రీఫండ్'
+    },
+    Available: {
+      Hindi: 'उपलब्ध / खाली',
+      Spanish: 'Disponible',
+      French: 'Disponible',
+      Marathi: 'उपलब्ध',
+      Tamil: 'கிடைக்கக்கூடிய',
+      Bengali: 'উপলব্ধ / পাওয়া যাচ্ছে',
+      Telugu: 'అందుబాటులో ఉంది'
     }
   };
 
@@ -781,6 +844,123 @@
       Tamil: 'தயவுசெய்து மெயின் கேட் அருகே காத்திருங்கள்—நான் கீழே வருகிறேன்.',
       Bengali: 'দয়া করে মেইন গেটের কাছে অপেক্ষা করুন—আমি নিচে আসছি।',
       Telugu: 'దయచేసి మెయిన్ గేట్ దగ్గర ఆగండి—నేను కిందకు వస్తున్నాను.'
+    },
+    'How much is half a kilo of tomatoes?': {
+      Hindi: 'आधा किलो टमाटर कितने के हैं?',
+      Spanish: '¿Cuánto cuesta medio kilo de tomates?',
+      French: 'Combien coûte un demi-kilo de tomates ?',
+      Marathi: 'अर्धा किलो टोमॅटो किती रुपयांना आहेत?',
+      Tamil: 'அரை கிலோ தக்காளி எவ்வளவு?',
+      Bengali: 'আধা কেজি টমেটোর দাম কত?',
+      Telugu: 'అర కిలో టమాటాలు ఎంత?'
+    },
+    'Are these onions fresh today?': {
+      Hindi: 'क्या ये प्याज़ आज ताज़े हैं?',
+      Spanish: '¿Están frescas estas cebollas hoy?',
+      French: 'Ces oignons sont-ils frais aujourd’hui ?',
+      Marathi: 'हे कांदे आज ताजे आहेत का?',
+      Tamil: 'இந்த வெங்காயம் இன்று புதியதா?',
+      Bengali: 'এই পেঁয়াজগুলো কি আজকের তাজা?',
+      Telugu: 'ఈ ఉల్లిపాయలు ఈరోజు తాజాగా ఉన్నాయా?'
+    },
+    'Can I scan the UPI QR code, please?': {
+      Hindi: 'क्या मैं यूपीआई क्यूआर कोड स्कैन कर सकता हूँ?',
+      Spanish: '¿Puedo escanear el código QR para pagar?',
+      French: 'Puis-je scanner le QR code pour payer ?',
+      Marathi: 'मी यूपीआय क्यूआर कोड स्कॅन करू शकतो का?',
+      Tamil: 'நான் யுபிஐ க்யூஆர் குறியீட்டை ஸ்கேன் செய்யலாமா?',
+      Bengali: 'আমি কি ইউপিআই কিউআর কোড স্ক্যান করতে পারি?',
+      Telugu: 'నేను యూపీఐ క్యూఆర్ కోడ్ స్కాన్ చేయవచ్చా?'
+    },
+    'Hello! Nice to meet you—I joined today.': {
+      Hindi: 'नमस्ते! आपसे मिलकर अच्छा लगा—मैंने आज जॉइन किया है।',
+      Spanish: '¡Hola! Mucho gusto, empecé hoy.',
+      French: 'Bonjour ! Ravi de vous rencontrer, j’ai commencé aujourd’hui.',
+      Marathi: 'नमस्कार! तुम्हाला भेटून आनंद झाला—मी आजच जॉईन झालो.',
+      Tamil: 'வணக்கம்! உங்களைச் சந்தித்ததில் மகிழ்ச்சி—இன்று சேர்ந்தேன்.',
+      Bengali: 'নমস্কার! আপনার সাথে দেখা হয়ে ভালো লাগল—আমি আজ যোগ দিয়েছি।',
+      Telugu: 'నమస్కారం! మిమ్మల్ని కలవడం ఆనందంగా ఉంది—నేను ఈరోజే చేరాను.'
+    },
+    'Could I have one tea with less sugar, please?': {
+      Hindi: 'कृपया कम चीनी वाली एक चाय दीजिए।',
+      Spanish: '¿Me da un té con poca azúcar, por favor?',
+      French: 'Puis-je avoir un thé avec peu de sucre, s’il vous plaît ?',
+      Marathi: 'कृपया कमी साखरेचा एक चहा द्या.',
+      Tamil: 'தயவுசெய்து சர்க்கரை குறைவாக ஒரு தேநீர் கொடுங்கள்.',
+      Bengali: 'দয়া করে কম চিনি দিয়ে এক কাপ চা দিন।',
+      Telugu: 'దయచేసి తక్కువ చక్కెరతో ఒక టీ ఇస్తారా?'
+    },
+    'Do you have this cotton shirt in medium?': {
+      Hindi: 'क्या आपके पास यह कॉटन शर्ट मीडियम साइज में है?',
+      Spanish: '¿Tiene esta camisa de algodón en talla mediana?',
+      French: 'Avez-vous cette chemise en coton en taille M ?',
+      Marathi: 'ही कॉटन शर्ट मीडियम साइजमध्ये मिळेल का?',
+      Tamil: 'இந்த காட்டன் சட்டை மீடியம் அளவில் உள்ளதா?',
+      Bengali: 'এই সুতির শার্টটি কি মিডিয়াম সাইজে আছে?',
+      Telugu: 'ఈ కాటన్ షర్ట్ మీడియం సైజులో ఉందా?'
+    },
+    'I have the bill—could I exchange sizes please?': {
+      Hindi: 'मेरे पास बिल है—क्या मैं इसका साइज बदल सकता हूँ?',
+      Spanish: 'Tengo el recibo, ¿podría cambiar la talla por favor?',
+      French: 'J’ai le ticket, puis-je échanger la taille s’il vous plaît ?',
+      Marathi: 'माझ्याकडे बिल आहे—कृपया साइज बदलून मिळेल का?',
+      Tamil: 'என்னிடம் பில் உள்ளது—அளவை மாற்றலாமா?',
+      Bengali: 'আমার কাছে বিল আছে—দয়া করে কি সাইজ বদলানো যাবে?',
+      Telugu: 'నా దగ్గర బిల్ ఉంది—దయచేసి సైజు మార్చుకోవచ్చా?'
+    },
+    'Walk straight past the petrol pump and turn left.': {
+      Hindi: 'पेट्रोल पंप के आगे सीधे जाएँ और बाएँ मुड़ें।',
+      Spanish: 'Siga recto pasando la gasolinera y gire a la izquierda.',
+      French: 'Allez tout droit après la station-service et tournez à gauche.',
+      Marathi: 'पेट्रोल पंपापुढे सरळ जा आणि डावीकडे वळा.',
+      Tamil: 'பெட்ரோல் பம்பை தாண்டி நேராகச் சென்று இடதுபுறம் திரும்பவும்.',
+      Bengali: 'পেট্রোল পাম্প পেরিয়ে সোজা গিয়ে বাঁদিকে ঘুরুন।',
+      Telugu: 'పెట్రోల్ బంక్ దాటి నేరుగా వెళ్లి ఎడమవైపు తిరగండి.'
+    },
+    'Thank you so much for guiding me clearly!': {
+      Hindi: 'साफ़-साफ़ रास्ता बताने के लिए बहुत धन्यवाद!',
+      Spanish: '¡Muchas gracias por orientarme tan claramente!',
+      French: 'Merci beaucoup pour vos indications claires !',
+      Marathi: 'स्पष्ट मार्गदर्शन केल्याबद्दल खूप धन्यवाद!',
+      Tamil: 'தெளிவாக வழி காட்டியதற்கு மிக்க நன்றி!',
+      Bengali: 'পরিষ্কারভাবে পথ বলে দেওয়ার জন্য অনেক ধন্যবাদ!',
+      Telugu: 'చాలా స్పష్టంగా దారి చెప్పినందుకు ధన్యవాదాలు!'
+    },
+    'Could you check the earliest alternative departure?': {
+      Hindi: 'क्या आप सबसे जल्दी जाने वाली अगली ट्रेन/फ्लाइट देख सकते हैं?',
+      Spanish: '¿Podría revisar la próxima salida alternativa disponible?',
+      French: 'Pourriez-vous vérifier le prochain départ disponible ?',
+      Marathi: 'लवकरची पुढील पर्यायी वेळ तपासाल का?',
+      Tamil: 'அடுத்த விரைவான மாற்றுப் பயணத்தை பார்க்க முடியுமா?',
+      Bengali: 'পরবর্তী দ্রুততম বিকল্প যাত্রাটি একটু দেখবেন?',
+      Telugu: 'తదుపరి త్వరగా వెళ్లే ప్రత్యామ్నాయ సమయం చూడగలరా?'
+    },
+    'My account was debited twice—here is the transaction ID.': {
+      Hindi: 'मेरे खाते से दो बार पैसे कटे हैं—यह ट्रांज़ैक्शन आईडी है।',
+      Spanish: 'Se debitó dos veces de mi cuenta—aquí está el ID.',
+      French: 'Mon compte a été débité deux fois—voici l’identifiant.',
+      Marathi: 'माझ्या खात्यातून दोनदा पैसे कापले आहेत—हा ट्रान्झॅक्शन आयडी आहे.',
+      Tamil: 'என் கணக்கில் இருமுறை பணம் கழிக்கப்பட்டது—இதோ ஐடி.',
+      Bengali: 'আমার অ্যাকাউন্ট থেকে দুবার টাকা কেটেছে—এই হলো আইডি।',
+      Telugu: 'నా ఖాతా నుండి రెండుసార్లు డబ్బు కట్ అయింది—ఇదిగో ఐడీ.'
+    },
+    'I have had a mild fever and cough since Tuesday evening.': {
+      Hindi: 'मुझे मंगलवार शाम से हल्का बुखार और खांसी है।',
+      Spanish: 'Tengo fiebre leve y tos desde el martes por la tarde.',
+      French: 'J’ai une légère fièvre et de la toux depuis mardi soir.',
+      Marathi: 'मला मंगळवार संध्याकाळपासून सौम्य ताप आणि खोकला आहे.',
+      Tamil: 'செவ்வாய் மாலை முதல் லேசான காய்ச்சலும் இருமலும் உள்ளது.',
+      Bengali: 'মঙ্গলবার সন্ধ্যা থেকে আমার হালকা জ্বর ও কাশি আছে।',
+      Telugu: 'మంగళవారం సాయంత్రం నుండి నాకు తేలికపాటి జ్వరం మరియు దగ్గు ఉంది.'
+    },
+    'Good morning, sir! Have a wonderful day ahead.': {
+      Hindi: 'सुप्रभात सर! आपका दिन शुभ हो।',
+      Spanish: '¡Buenos días señor! Que tenga un excelente día.',
+      French: 'Bonjour monsieur ! Passez une merveilleuse journée.',
+      Marathi: 'सुप्रभात सर! तुमचा दिवस आनंदात जावो.',
+      Tamil: 'காலை வணக்கம் சார்! இனிய நாளாக அமையட்டும்.',
+      Bengali: 'সুপ্রভাত স্যার! আপনার দিনটি শুভ হোক।',
+      Telugu: 'శుభోదయం సార్! మీ రోజు బాగుండాలని కోరుకుంటున్నాను.'
     }
   };
 
@@ -846,6 +1026,42 @@
       Tamil: 'மரியாதையான வேண்டுகோள் (தயவுசெய்து உதவ முடியுமா?).',
       Bengali: 'ভদ্র অনুরোধ (আপনি কি আমাকে সাহায্য করতে পারেন?)।',
       Telugu: 'మర్యాదపూర్వక అభ్యర్థన (దయచేసి సహాయం చేయగలరా?).'
+    },
+    bp_g7: {
+      Hindi: 'Since (शुरुआती समय) बनाम For (कुल अवधि — 20 मिनट से)।',
+      Spanish: 'Desde (punto fijo) frente a Durante (duración total).',
+      French: 'Depuis (point de départ) / Pendant (durée).',
+      Marathi: 'Since (सुरुवात) आणि For (कालावधी — २० मिनिटांपासून).',
+      Tamil: 'Since (தொடக்க நேரம்) மற்றும் For (மொத்த கால அளவு).',
+      Bengali: 'Since (শুরুর সময়) বনাম For (মোট সময়কাল)।',
+      Telugu: 'Since (ప్రారంభ సమయం) మరియు For (మొత్తం సమయం).'
+    },
+    bp_g8: {
+      Hindi: 'A / An (सामान्य एक चीज़) और The (खास तय जगह/चीज़)।',
+      Spanish: 'Artículos indeterminados (un/una) frente a determinados (el/la).',
+      French: 'Articles indéfinis (un/une) vs définis (le/la).',
+      Marathi: 'A / An (सामान्य एकवचनी) आणि The (विशिष्ट वस्तू/ठिकाण).',
+      Tamil: 'A / An (பொதுவான ஒருமை) மற்றும் The (குறிப்பிட்ட பொருள்).',
+      Bengali: 'A / An (সাধারণ একটি) এবং The (নির্দিষ্ট কোনো জিনিস)।',
+      Telugu: 'A / An (సాధారణ ఏకవచనం) మరియు The (నిర్దిష్ట వస్తువు/స్థలం).'
+    },
+    bp_g9: {
+      Hindi: 'शर्त + परिणाम (अगर बस लेट हुई तो मैं कैब लूँगा)।',
+      Spanish: 'Primer condicional (Si llega tarde, tomaré un taxi).',
+      French: 'Première conditionnelle (Si le bus est en retard, je prendrai un taxi).',
+      Marathi: 'अट + पुढची योजना (बस उशिरा आली तर मी कॅब घेईन).',
+      Tamil: 'முதல் நிபந்தனை (பேருந்து தாமதமானால் நான் கேப் எடுப்பேன்).',
+      Bengali: 'শর্ত ও ভবিষ্যৎ ফল (বাস দেরি করলে আমি ক্যাব নেব)।',
+      Telugu: 'షరతు + ఫలితం (బస్సు ఆలస్యమైతే నేను క్యాబ్ తీసుకుంటాను).'
+    },
+    bp_g10: {
+      Hindi: 'At (सटीक समय/जगह), On (दिन), In (महीना/शहर)।',
+      Spanish: 'Preposiciones: a las (hora), el (día), en (mes/ciudad).',
+      French: 'Prépositions : à (heure), le (jour), en/dans (mois/ville).',
+      Marathi: 'At (वेळ/ठिकाण), On (वार/तारीख), In (महिना/शहर).',
+      Tamil: 'At (நேரம்/இடம்), On (நாள்), In (மாதம்/நகரம்).',
+      Bengali: 'At (সঠিক সময়/স্থান), On (দিন), In (মাস/শহর)।',
+      Telugu: 'At (సమయం/స్థలం), On (రోజు), In (నెల/నగరం).'
     }
   };
 

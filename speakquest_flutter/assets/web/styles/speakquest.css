@@ -22768,7 +22768,8 @@
        ========================================================================== */
 
     :root {
-      --sq-bp-bg: #F5F2FF;
+      color-scheme: light only;
+      --sq-bp-bg: #FFFFFF;
       --sq-bp-surface: #FFFFFF;
       --sq-bp-purple: #7C3AED;
       --sq-bp-purple-dark: #5B21B6;
@@ -22778,11 +22779,13 @@
     }
 
     html {
+      color-scheme: light only;
+      background: #FFFFFF !important;
       overflow-x: clip !important;
       overflow-y: auto !important;
     }
     body {
-      background: linear-gradient(180deg, #F3EEFF 0%, #FAF8FF 100%) !important;
+      background: #FFFFFF !important;
       color: var(--sq-bp-navy);
       overflow: visible !important;
       overflow-x: clip !important;
@@ -22790,11 +22793,14 @@
       overscroll-behavior-y: auto !important;
     }
     .app-shell {
-      background: linear-gradient(180deg, #F3EEFF 0%, #FAF8FF 100%) !important;
+      background: #FFFFFF !important;
       padding-bottom: 24px !important;
       max-width: 440px !important;
       margin: 0 auto !important;
       min-height: 100dvh !important;
+    }
+    .screen {
+      background: #FFFFFF !important;
     }
     body.sq-on-tabbar .app-shell {
       padding-bottom: 98px !important;
@@ -22906,9 +22912,9 @@
     .sq-dots-white .dot { background: rgba(255, 255, 255, 0.42) !important; }
     .sq-dots-white .dot.active { background: #FFFFFF !important; width: 22px !important; }
 
-    /* SCREENS 3-7 CURVED PURPLE HEADER + CLEAN LAVENDER CARDS */
+    /* SCREENS 3-7 CURVED PURPLE HEADER + CLEAN WHITE BODY */
     .sq-ob-purple-hdr {
-      background: linear-gradient(180deg, #F3EEFF 0%, #FAF8FF 100%);
+      background: #FFFFFF;
       justify-content: space-between;
       padding-bottom: max(22px, env(safe-area-inset-bottom));
     }
@@ -22983,7 +22989,7 @@
     }
 
     /* SCREEN 8 TOP HEADER & BOTTOM CAPSULE DOCK */
-    .app-header { background: rgba(243, 238, 255, 0.96) !important; border-bottom: none !important; padding: 10px 14px !important; }
+    .app-header { background: rgba(255, 255, 255, 0.98) !important; border-bottom: none !important; padding: 10px 14px !important; }
     .app-header .sq-brand-emblem { width: 34px !important; height: 34px !important; background: transparent !important; border: none !important; box-shadow: none !important; object-fit: contain !important; }
     .app-header .sq-brand-wordmark { font-family: var(--font-family-display) !important; font-size: 1.24rem !important; font-weight: 900 !important; color: #140D36 !important; }
     .app-header .sq-brand-wordmark span { color: #7C3AED !important; background: none !important; -webkit-text-fill-color: #7C3AED !important; }
@@ -22997,7 +23003,7 @@
     html[data-theme="dark"] .profile-avatar-frame { background: #2E1E59 !important; border-color: rgba(196, 181, 253, 0.35) !important; }
     html[data-theme="dark"] .sq-avatar-placeholder-svg { color: #DDD6FE; }
 
-    .bottom-nav.sq-dock-wrap { background: linear-gradient(180deg, rgba(245, 242, 255, 0) 0%, rgba(245, 242, 255, 0.96) 34%, #F5F2FF 100%) !important; padding: 6px 12px max(10px, env(safe-area-inset-bottom)) !important; }
+    .bottom-nav.sq-dock-wrap { background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 34%, #FFFFFF 100%) !important; padding: 6px 12px max(10px, env(safe-area-inset-bottom)) !important; }
     .sq-dock-capsule { background: rgba(255, 255, 255, 0.97) !important; border: 1px solid rgba(124, 58, 237, 0.14) !important; border-radius: 26px !important; box-shadow: 0 10px 28px rgba(76, 29, 149, 0.12) !important; padding: 5px 6px !important; }
     .sq-dock-capsule .nav-item { color: #1E1B4B !important; border-radius: 18px !important; padding: 6px 4px !important; }
     .sq-dock-capsule .nav-item.active { background: linear-gradient(180deg, #8B5CF6 0%, #6D28D9 100%) !important; color: #FFFFFF !important; border: none !important; box-shadow: 0 6px 16px rgba(109, 40, 217, 0.34) !important; }
@@ -23280,13 +23286,16 @@
 
     /* DARK MODE OVERRIDE (WHEN USER EXPLICITLY ENABLES DARK IN SETTINGS) */
     html[data-theme="dark"] {
+      color-scheme: dark;
       --sq-bp-bg: #120926;
       --sq-bp-surface: #231546;
       --sq-bp-navy: #F8FAFC;
       --sq-bp-muted: #CBD5E1;
     }
+    html[data-theme="dark"],
     html[data-theme="dark"] body,
-    html[data-theme="dark"] .app-shell { background: linear-gradient(180deg, #1E103C 0%, #120926 100%) !important; color: #F8FAFC !important; }
+    html[data-theme="dark"] .app-shell,
+    html[data-theme="dark"] .screen { background: linear-gradient(180deg, #1E103C 0%, #120926 100%) !important; color: #F8FAFC !important; }
     html[data-theme="dark"] .app-header { background: rgba(24, 13, 50, 0.94) !important; }
     html[data-theme="dark"] .app-header .sq-brand-wordmark { color: #FFFFFF !important; }
     html[data-theme="dark"] .sq-home-goal-row-card,

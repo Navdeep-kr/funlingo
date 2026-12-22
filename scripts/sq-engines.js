@@ -6185,6 +6185,7 @@
             try { window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'setTheme', theme: mode })); } catch (e) {}
           }
         }
+        window.applySpeakQuestTheme = applySpeakQuestTheme;
         applySpeakQuestTheme(localStorage.getItem('sq_theme') || 'light');
 
         // Wire Streak Modal Quest 2 Claim Button cleanly
@@ -6823,7 +6824,8 @@
         document.getElementById('settPageAppearanceRow')?.addEventListener('click', () => {
           const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
           const next = isDark ? 'light' : 'dark';
-          document.documentElement.setAttribute('data-theme', next);
+          if (typeof window.applySpeakQuestTheme === 'function') window.applySpeakQuestTheme(next);
+          else document.documentElement.setAttribute('data-theme', next);
           if (window.appState) { appState.theme = next; if (typeof saveState === 'function') saveState(appState); }
           const tv = document.getElementById('settPageThemeVal');
           if (tv) tv.textContent = next === 'dark' ? 'Current: Dark Mode' : 'Current: Light Mode';
