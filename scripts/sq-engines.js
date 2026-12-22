@@ -4382,7 +4382,7 @@
           if (spHeaderTitle) spHeaderTitle.textContent = 'Practice Speaking';
           const deck = getSpeakingFilteredDeck();
           let item = null;
-          if (speakingPromptIdx === 0) {
+          if (speakingPromptIdx === 0 && activeSpeakCat === 'all' && activeLevel === 'beginner') {
             item = {
               id: 'bp_spk_0',
               polite: 'Can you tell me the way to the metro station?',
@@ -4481,53 +4481,55 @@
               </div>
             `;
             window.openSqSheet('Speak Menu 🎙️', html);
-            setTimeout(() => {
-              document.querySelectorAll('#sqSheetBody [data-sp-nav]').forEach(b => {
-                b.onclick = () => {
-                  const sc = b.dataset.spNav;
+            document.querySelectorAll('#sqSheetBody [data-sp-nav]').forEach(b => {
+              b.onclick = () => {
+                const sc = b.dataset.spNav;
+                if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+                if (sc === 'settings') {
+                  document.getElementById('menuRowSettings')?.click();
+                } else {
+                  switchScreen(sc);
+                }
+              };
+            });
+            document.getElementById('spMenuNextPrompt')?.addEventListener('click', () => {
+              speakingPromptIdx++;
+              updateSpeakingPrompt();
+              if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+              if (sounds?.playBubble) sounds.playBubble();
+            });
+            document.getElementById('spMenuRoleplayBtn')?.addEventListener('click', () => {
+              if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+              if (window.SpeakQuestRoleplayEngine?.open) {
+                window.SpeakQuestRoleplayEngine.open('free');
+              } else {
+                document.getElementById('openRoleplayFromSpeakBtn')?.click();
+              }
+            });
+            document.querySelectorAll('#sqSheetBody [data-sp-lvl]').forEach(b => {
+              b.onclick = () => {
+                const targetLvl = b.dataset.spLvl;
+                if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessLevel(targetLvl)) {
                   if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
-                  if (sc === 'settings') {
-                    document.getElementById('menuRowSettings')?.click();
-                  } else {
-                    switchScreen(sc);
-                  }
-                };
-              });
-              document.getElementById('spMenuNextPrompt')?.addEventListener('click', () => {
-                speakingPromptIdx++;
+                  window.SpeakQuestAuthEngine.promptUpgrade('Create a free account to unlock Intermediate & Advanced levels!');
+                  return;
+                }
+                speakingPromptIdx = 0;
+                applyGlobalLevel(targetLvl, true);
                 updateSpeakingPrompt();
                 if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
-                if (sounds?.playBubble) sounds.playBubble();
-              });
-              document.getElementById('spMenuRoleplayBtn')?.addEventListener('click', () => {
+                if (sounds?.playPop) sounds.playPop();
+              };
+            });
+            document.querySelectorAll('#sqSheetBody [data-sp-cat]').forEach(b => {
+              b.onclick = () => {
+                activeSpeakCat = b.dataset.spCat || 'all';
+                speakingPromptIdx = 0;
+                updateSpeakingPrompt();
                 if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
-                document.getElementById('openRoleplayFromSpeakBtn')?.click();
-              });
-              document.querySelectorAll('#sqSheetBody [data-sp-lvl]').forEach(b => {
-                b.onclick = () => {
-                  const targetLvl = b.dataset.spLvl;
-                  if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessLevel(targetLvl)) {
-                    if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
-                    window.SpeakQuestAuthEngine.promptUpgrade('Create a free account to unlock Intermediate & Advanced levels!');
-                    return;
-                  }
-                  speakingPromptIdx = 0;
-                  applyGlobalLevel(targetLvl, true);
-                  updateSpeakingPrompt();
-                  if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
-                  if (sounds?.playPop) sounds.playPop();
-                };
-              });
-              document.querySelectorAll('#sqSheetBody [data-sp-cat]').forEach(b => {
-                b.onclick = () => {
-                  activeSpeakCat = b.dataset.spCat || 'all';
-                  speakingPromptIdx = 0;
-                  updateSpeakingPrompt();
-                  if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
-                  if (sounds?.playPop) sounds.playPop();
-                };
-              });
-            }, 20);
+                if (sounds?.playPop) sounds.playPop();
+              };
+            });
           };
         }
 

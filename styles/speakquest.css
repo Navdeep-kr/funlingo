@@ -23285,6 +23285,12 @@
     .sq-settings-exact-card .sq-sett-txt small { font-size: 0.74rem; color: var(--sq-bp-muted); font-weight: 600; }
 
     /* DARK MODE OVERRIDE (WHEN USER EXPLICITLY ENABLES DARK IN SETTINGS) */
+    html[data-theme="dark"] {
+      --sq-bp-bg: #120926;
+      --sq-bp-surface: #231546;
+      --sq-bp-navy: #F8FAFC;
+      --sq-bp-muted: #CBD5E1;
+    }
     html[data-theme="dark"] body,
     html[data-theme="dark"] .app-shell { background: linear-gradient(180deg, #1E103C 0%, #120926 100%) !important; color: #F8FAFC !important; }
     html[data-theme="dark"] .app-header { background: rgba(24, 13, 50, 0.94) !important; }

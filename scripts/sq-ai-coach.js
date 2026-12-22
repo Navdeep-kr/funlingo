@@ -726,6 +726,6 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', wireCoachUI);
   } else {
-    setTimeout(wireCoachUI, 300);
+    wireCoachUI();
   }
 })();
