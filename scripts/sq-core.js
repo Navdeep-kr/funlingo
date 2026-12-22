@@ -19054,7 +19054,17 @@ const DAILY_MOTIVATIONS = [
       // Launch First-Run Onboarding if not completed yet
       const hasOnboardedBefore = appState.hasCompletedOnboarding || (localStorage.getItem('funlingo_has_onboarded') === 'true');
       if (!hasOnboardedBefore) {
-        setTimeout(() => onboardingEngine.start(1), 250);
+        setTimeout(() => {
+          const doneNow = appState.hasCompletedOnboarding
+            || localStorage.getItem('funlingo_has_onboarded') === 'true'
+            || localStorage.getItem('sq_guest_mode') === 'true'
+            || (window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.getActiveAccountId());
+          if (doneNow) return;
+          const ov = document.getElementById('onboardingOverlay');
+          const cur = ov?.querySelector('.onboarding-step-body.active');
+          if (ov && ov.classList.contains('active') && cur && cur.id !== 'obStepWelcome') return;
+          onboardingEngine.start(1);
+        }, 250);
       }
 
 

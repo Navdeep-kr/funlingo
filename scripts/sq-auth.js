@@ -453,9 +453,13 @@
       if (sBg) sBg.textContent = `${badges}/6`;
     },
 
-    openWelcomeLanding() {
+    openWelcomeLanding(force = false) {
       const ov = document.getElementById('onboardingOverlay');
       if (!ov) return;
+      if (!force && ov.classList.contains('active')) {
+        const cur = ov.querySelector('.onboarding-step-body.active');
+        if (cur && cur.id !== 'obStepWelcome') return;
+      }
       document.querySelectorAll('.onboarding-step-body').forEach(b => b.classList.remove('active'));
       const w = document.getElementById('obStepWelcome');
       if (w) w.classList.add('active');
@@ -863,11 +867,23 @@
       }
     });
 
-    // Close / Guest dismissal enters 2-level Guest Trial cleanly
-    document.getElementById('sqAuthCloseBtn')?.addEventListener('click', () => AuthEngine.enterGuestTrial());
+    // Close modal: return to onboarding step if open, otherwise enter Guest Trial cleanly
+    document.getElementById('sqAuthCloseBtn')?.addEventListener('click', () => {
+      if (document.getElementById('onboardingOverlay')?.classList.contains('active')) {
+        AuthEngine.closeAuthModal();
+      } else {
+        AuthEngine.enterGuestTrial();
+      }
+    });
     document.getElementById('sqAuthGuestBtn')?.addEventListener('click', () => AuthEngine.enterGuestTrial());
     document.getElementById('sqAuthModal')?.addEventListener('click', (e) => {
-      if (e.target && e.target.id === 'sqAuthModal') AuthEngine.enterGuestTrial();
+      if (e.target && e.target.id === 'sqAuthModal') {
+        if (document.getElementById('onboardingOverlay')?.classList.contains('active')) {
+          AuthEngine.closeAuthModal();
+        } else {
+          AuthEngine.enterGuestTrial();
+        }
+      }
     });
 
     // Onboarding & Profile Auth Triggers
@@ -894,6 +910,6 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', wireAuthUI);
   } else {
-    setTimeout(wireAuthUI, 280);
+    wireAuthUI();
   }
 })();

@@ -1049,6 +1049,11 @@
         if (TOPIC_TRACKS[id]) return TOPIC_TRACKS[id];
         return COURSE_TRACKS.conversations;
       }
+      window.openSqCourseById = function(tid) {
+        currentTrackId = tid || 'conversations';
+        renderCourseDetail();
+        switchScreen('courseDetail');
+      };
 
       const TOPICS_CATALOG = Object.values(TOPIC_TRACKS);
 
@@ -2182,6 +2187,10 @@
           }
           if (subtitleBar) subtitleBar.textContent = `${turns[idx].speaker}: "${turns[idx].text}"`;
           if (lineCounter) lineCounter.textContent = `Line ${idx + 1} / ${turns.length}`;
+          const scrubFill = document.getElementById('videoScrubberFill');
+          const timeTxt = document.getElementById('videoTimeText');
+          if (scrubFill) scrubFill.style.width = `${Math.min(100, Math.round(((idx + 1) / Math.max(1, turns.length)) * 100))}%`;
+          if (timeTxt) timeTxt.textContent = `0:${String(Math.min(59, (idx + 1) * 18)).padStart(2, '0')} / 04:32`;
 
           const wordCount = turns[idx].text.split(/\s+/).filter(Boolean).length;
           const estMs = Math.max(1900, Math.round((wordCount * 410) / videoDialogueRate));
@@ -3393,6 +3402,13 @@
       function getTodayVocabIndex() {
         return 4; // Index 4 = "5 / 10" ("Confident") matching Blueprint Screen 14
       }
+      window.getSqDailyVocabStream = getDailyVocabStream;
+      window.openSqVocabById = function(wid) {
+        const list = getDailyVocabStream();
+        const idx = list.findIndex(w => w.id === wid);
+        if (idx >= 0) renderVocabCard(idx);
+        switchScreen('vocabBuilder');
+      };
       let vocabIdx = getTodayVocabIndex();
       let grammarIdx = 3; // Index 3 = "Lesson 4 of 10" ("Present Perfect Tense") matching Blueprint Screen 15
       let convCategory = 'travel';
@@ -3627,7 +3643,13 @@
           masterBtn.textContent = isMastered ? '✓ Mastered!' : '✓ Mark Mastered';
         }
         if (bmBtn) {
-          bmBtn.textContent = isBookmarked ? '⭐' : '🔖';
+          const svgPath = bmBtn.querySelector('svg path');
+          if (svgPath) {
+            svgPath.setAttribute('fill', isBookmarked ? '#7C3AED' : 'none');
+            svgPath.setAttribute('stroke', isBookmarked ? '#7C3AED' : '#1E1B4B');
+          } else {
+            bmBtn.textContent = isBookmarked ? '⭐' : '🔖';
+          }
         }
       }
 
@@ -4162,7 +4184,7 @@
                 this.activeFallbackTimer = setTimeout(() => {
                   this.activeFallbackTimer = null;
                   onFallback && onFallback('Speech API unavailable — guided pronunciation drill completed!');
-                }, 2200);
+                }, 1100);
                 return;
               }
 
@@ -4186,7 +4208,7 @@
                       onFallback && onFallback('No audio detected — guided pronunciation drill completed!');
                     }
                   }
-                }, 5500);
+                }, 4200);
 
                 rec.onresult = (event) => {
                   let combined = '';
@@ -4212,7 +4234,7 @@
                     this.activeFallbackTimer = setTimeout(() => {
                       this.activeFallbackTimer = null;
                       onFallback && onFallback('Mic check unavailable — guided pronunciation drill completed!');
-                    }, 900);
+                    }, 250);
                   }
                 };
 
@@ -4234,7 +4256,7 @@
                 this.activeFallbackTimer = setTimeout(() => {
                   this.activeFallbackTimer = null;
                   onFallback && onFallback('Guided pronunciation drill completed!');
-                }, 2200);
+                }, 1100);
               }
             }
           };
@@ -4429,6 +4451,8 @@
           if (lbl) lbl.textContent = txt;
         };
         let isRecording = false;
+        let lastSpokenInterim = '';
+        let pendingResultTimer = null;
         if (micBtn && waveform && feedback) {
           if (feedbackText && !feedbackText.dataset.drillWired) {
             feedbackText.dataset.drillWired = '1';
@@ -4444,13 +4468,15 @@
             });
           }
           micBtn.onclick = () => {
+            if (pendingResultTimer) { clearTimeout(pendingResultTimer); pendingResultTimer = null; }
             if (sounds?.playBubble) sounds.playBubble();
-            isRecording = !isRecording;
-            if (isRecording) {
-              const targetText = document.getElementById('targetSentenceDisplay')?.textContent || 'Can you tell me the way to the metro station?';
+            const targetText = document.getElementById('targetSentenceDisplay')?.textContent || 'Can you tell me the way to the metro station?';
+            if (!isRecording) {
+              isRecording = true;
+              lastSpokenInterim = '';
               waveform.classList.add('recording');
               feedback.className = 'speech-feedback-banner listening';
-              feedbackText.textContent = 'Listening... Speak clearly into your mic!';
+              feedbackText.textContent = 'Listening... Speak clearly (tap again to finish)';
               setKidsRoarMeter(48, '🌟 Listening... Roar loud!');
 
               window.SpeakQuestSpeechEngine.capture(targetText, {
@@ -4458,6 +4484,7 @@
                   if (isRecording) setKidsRoarMeter(pct, pct > 62 ? '🔥 Strong Voice! Keep going!' : '🌟 Listening... Roar loud!');
                 },
                 onInterim: (heard) => {
+                  lastSpokenInterim = heard || '';
                   feedbackText.textContent = `Heard: "${heard}"`;
                   setKidsRoarMeter(72, '🔥 Keep going, superstar!');
                 },
@@ -4481,7 +4508,7 @@
                   if (evalRes.pct >= 75 && sounds?.playRoarFanfare) sounds.playRoarFanfare();
                   else if (sounds?.playLevelUp) sounds.playLevelUp();
                   if (typeof window.openSpeakingResultScreen === 'function') {
-                    setTimeout(() => window.openSpeakingResultScreen(evalRes.pct), 650);
+                    pendingResultTimer = setTimeout(() => window.openSpeakingResultScreen(evalRes.pct), 450);
                   }
                 },
                 onFallback: (reason) => {
@@ -4496,15 +4523,23 @@
                   if (sounds?.playRoarFanfare) sounds.playRoarFanfare();
                   else if (sounds?.playLevelUp) sounds.playLevelUp();
                   if (typeof window.openSpeakingResultScreen === 'function') {
-                    setTimeout(() => window.openSpeakingResultScreen(87), 650);
+                    pendingResultTimer = setTimeout(() => window.openSpeakingResultScreen(87), 450);
                   }
                 }
               });
             } else {
+              // Tapping again while recording finishes & scores immediately!
+              isRecording = false;
               window.SpeakQuestSpeechEngine.stop();
               waveform.classList.remove('recording');
-              feedback.style.display = 'none';
-              setKidsRoarMeter(18, '🌱 Ready to Roar!');
+              if (lastSpokenInterim.trim()) {
+                const evalRes = window.SpeakQuestSpeechEngine.evaluateWords(targetText, lastSpokenInterim);
+                awardLearningXP(10);
+                if (typeof window.openSpeakingResultScreen === 'function') window.openSpeakingResultScreen(evalRes.pct);
+              } else {
+                awardLearningXP(10);
+                if (typeof window.openSpeakingResultScreen === 'function') window.openSpeakingResultScreen(87);
+              }
             }
           };
         }
@@ -5969,6 +6004,7 @@
 
         // 4. Menu Row 2: Bookmarks -> Populated from sq_vocab_bookmarks & sq_course_bookmarks
         const VOCAB_WORD_MAP = {
+          vb_confident: 'Confident',
           b1: 'Greeting', b2: 'Polite', b3: 'Schedule', b4: 'Neighbor', b5: 'Journey', b6: 'Delicious', b7: 'Helpful', b8: 'Message', b9: 'Weather', b10: 'Comfort',
           i1: 'Confident', i2: 'Fluency', i3: 'Enthusiastic', i4: 'Grateful', i5: 'Persevere', i6: 'Articulate', i7: 'Ambitious', i8: 'Empathetic', i9: 'Versatile', i10: 'Curious',
           a1: 'Eloquent', a2: 'Pragmatic', a3: 'Consensus', a4: 'Substantiate', a5: 'Diplomacy', a6: 'Discrepancy', a7: 'Nuance', a8: 'Resilient', a9: 'Cogent', a10: 'Formidable'
@@ -5991,7 +6027,12 @@
             try { vBm = JSON.parse(localStorage.getItem('sq_vocab_bookmarks') || '{}'); } catch (e) {}
             try { cBm = JSON.parse(localStorage.getItem('sq_course_bookmarks') || '{}'); } catch (e) {}
 
-            const savedWords = Object.keys(vBm).filter(k => vBm[k]).map(id => ({ id, label: VOCAB_WORD_MAP[id] || id }));
+            const streamList = (typeof window.getSqDailyVocabStream === 'function') ? window.getSqDailyVocabStream() : [];
+            const resolveWordLabel = (id) => {
+              const found = streamList.find(w => w.id === id);
+              return (found && found.word) || VOCAB_WORD_MAP[id] || id;
+            };
+            const savedWords = Object.keys(vBm).filter(k => vBm[k]).map(id => ({ id, label: resolveWordLabel(id) }));
             const savedCourses = Object.keys(cBm).filter(k => cBm[k]).map(id => ({ id, label: COURSE_NAME_MAP[id] || id }));
 
             let html = '';
@@ -6036,14 +6077,24 @@
 
             sheetBody.querySelectorAll('[data-jump-course]').forEach(row => {
               row.onclick = () => {
+                const tid = row.dataset.jumpCourse;
                 closeSqSheet();
-                switchScreen('learnCourses');
+                if (tid && typeof window.openSqCourseById === 'function') {
+                  window.openSqCourseById(tid);
+                } else {
+                  switchScreen('learnCourses');
+                }
               };
             });
             sheetBody.querySelectorAll('[data-jump-vocab]').forEach(row => {
               row.onclick = () => {
+                const wid = row.dataset.jumpVocab;
                 closeSqSheet();
-                switchScreen('vocabBuilder');
+                if (wid && typeof window.openSqVocabById === 'function') {
+                  window.openSqVocabById(wid);
+                } else {
+                  switchScreen('vocabBuilder');
+                }
               };
             });
           };
