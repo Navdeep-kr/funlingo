@@ -3582,6 +3582,13 @@ const DAILY_MOTIVATIONS = [
       if (screenName === 'myProfile' && window.SpeakQuestAuthEngine) {
         window.SpeakQuestAuthEngine.refreshProfileUI();
       }
+      if (screenName === 'myPlan' && typeof window.refreshMyPlanScreen === 'function') {
+        window.refreshMyPlanScreen();
+      } else if (screenName === 'dailyStreak' && typeof window.refreshDailyStreakScreen === 'function') {
+        window.refreshDailyStreakScreen();
+      } else if (screenName === 'rewards' && typeof window.refreshRewardsScreen === 'function') {
+        window.refreshRewardsScreen();
+      }
       const activeNav = document.querySelector(`.nav-item[data-nav="${screenName}"]`);
       if (activeNav) activeNav.classList.add('active');
       if (['learnCourses', 'courseDetail', 'videoLesson', 'listenLearn', 'vocabBuilder', 'grammarEasy', 'realConversations', 'gamesArena'].includes(screenName)) {

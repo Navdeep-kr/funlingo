@@ -478,39 +478,111 @@
     }
   };
 
+  const SUGGESTED_REPLIES = {
+    cafe: [
+      'Hi! May I have a cappuccino with less sugar, please?',
+      'Yes, could you please pack two croissants to take away?',
+      'Sure, I will pay by UPI. Could I have the bill?'
+    ],
+    interview: [
+      'Thank you for the opportunity. I am a dedicated learner with strong teamwork skills.',
+      'In my previous work, I handled customer queries and met daily deadlines on time.',
+      'Yes, when can I expect an update on the next round?'
+    ],
+    doctor: [
+      'Good morning, Doctor. I have had a mild fever and sore throat since yesterday.',
+      'Thank you. Should I take this medicine after breakfast or dinner?',
+      'Got it, I will rest well and drink warm water.'
+    ],
+    airport: [
+      'Hello, here is my passport and booking confirmation. Is my flight on time?',
+      'Yes, I am checking in one suitcase and carrying a small backpack.',
+      'Thank you! Could you tell me which direction Gate 12 is?'
+    ],
+    directions: [
+      'Excuse me, could you tell me the quickest way to the metro station?',
+      'Got it—go straight past the pharmacy and turn left. Thank you!',
+      'About how many minutes does it take on foot?'
+    ],
+    free: [
+      'This morning I had tea, reviewed my schedule, and practiced English for 10 minutes.',
+      'I enjoy learning practical phrases that help me speak smoothly at work and shops.',
+      'I want to sound more natural when asking polite questions on the phone.'
+    ]
+  };
+
+  function buildContextualReply(scenarioId, userText, turn) {
+    const clean = String(userText || '').trim().toLowerCase();
+    const sc = SCENARIOS[scenarioId] || SCENARIOS.cafe;
+    if (scenarioId === 'cafe') {
+      if (/\b(coffee|tea|latte|cappuccino|chai|mocha)\b/.test(clean)) return 'Great choice! Would you like it hot or iced, and should I add sugar?';
+      if (/\b(bill|pay|upi|card|cash|total)\b/.test(clean)) return 'Of course—your total comes to ₹180. You can scan the UPI QR code right here.';
+    } else if (scenarioId === 'interview') {
+      if (/\b(experience|project|skill|worked|graduate|college)\b/.test(clean)) return 'That sounds solid! Tell me about one situation where you solved a problem under pressure.';
+      if (/\b(salary|joining|notice|location|role)\b/.test(clean)) return 'Very clear question. Our team offers flexible onboarding and mentorship in the first month.';
+    } else if (scenarioId === 'doctor') {
+      if (/\b(fever|cold|cough|pain|headache|throat|stomach)\b/.test(clean)) return 'I see—have you checked your temperature, and how long have you had these symptoms?';
+      if (/\b(medicine|tablet|dose|after food|water)\b/.test(clean)) return 'Take one tablet twice a day after meals for three days, and stay well hydrated.';
+    } else if (scenarioId === 'airport') {
+      if (/\b(window|aisle|seat|bag|luggage|suitcase)\b/.test(clean)) return 'Done! I have reserved an aisle seat near the front and tagged your bag through to your destination.';
+      if (/\b(gate|boarding|delay|time)\b/.test(clean)) return 'Your flight is right on schedule—boarding begins at Gate 12 in 35 minutes.';
+    } else if (scenarioId === 'directions') {
+      if (/\b(metro|station|bus|auto|far|minutes)\b/.test(clean)) return 'It is roughly a 6-minute walk straight ahead—turn left at the traffic signal and you will spot the sign.';
+    }
+    return sc.followups[turn % sc.followups.length];
+  }
+
   function evaluateReplyCoach(userText) {
     const clean = String(userText || '').trim();
     const words = clean.split(/\s+/).filter(Boolean);
     const tips = [];
+    let slipFix = null;
     if (words.length <= 2) {
       tips.push('Try expanding into a short full sentence (5+ words) for stronger speaking flow.');
     }
     if (/^\s*myself\b/i.test(clean) || /\bmyself\s+[a-z]{2,}/i.test(clean)) {
+      slipFix = { id: 'rp_myself', answer: 'I am [Name]', exp: 'Use "I am [Name]" instead of "Myself [Name]".' };
       tips.push('Everyday fix: Say "I am [Name]" instead of "Myself [Name]".');
     }
     if (/\brevert\s+back\b/i.test(clean)) {
+      slipFix = { id: 'rp_revert', answer: 'Please reply soon', exp: 'Use "reply" or "get back to me" instead of redundant "revert back".' };
       tips.push('Everyday fix: Say "reply" or "get back to me" instead of "revert back".');
     }
     if (/\bgood\s+name\b/i.test(clean)) {
+      slipFix = { id: 'rp_goodname', answer: 'May I ask your name?', exp: 'Say "May I ask your name?" instead of "What is your good name?".' };
       tips.push('Polite phrasing: Ask "May I ask your name?" instead of "What is your good name?".');
     }
     if (/\bdiscuss\s+about\b/i.test(clean)) {
+      slipFix = { id: 'rp_discuss', answer: 'Let us discuss the plan', exp: 'Drop "about" after "discuss".' };
       tips.push('Grammar tip: Drop "about" after discuss — say "discuss the plan".');
     }
     if (/\bi\s+am\s+having\s+(a\s+)?(cold|fever|headache|cough|tension)\b/i.test(clean)) {
+      slipFix = { id: 'rp_having', answer: 'I have a fever / cold', exp: 'Say "I have a fever" instead of "I am having fever".' };
       tips.push('Natural phrasing: Say "I have a cold/fever" (avoid "I am having...").');
     }
     if (/\bpassed\s+out\b/i.test(clean) && /\b(college|school|20\d{2}|degree|year)\b/i.test(clean)) {
+      slipFix = { id: 'rp_passedout', answer: 'I graduated in 2024', exp: '"Passed out" means fainted; use "graduated" for education.' };
       tips.push('Interview tip: Say "graduated" or "completed my degree" instead of "passed out" (which means fainted!).');
     }
     if (/\bdid\s+(not\s+)?went\b/i.test(clean)) {
+      slipFix = { id: 'rp_didwent', answer: 'I did not go', exp: 'Always use the base verb after "did" (did not go).' };
       tips.push('Grammar fix: Use base verb after "did" — say "did not go" instead of "did not went".');
     }
     if (/\bi\s+wants\b/i.test(clean) || /\bi\s+want\b/i.test(clean)) {
       tips.push('Polite upgrade: Try "I would like..." or "Could I get..." instead of "I want".');
     }
     if (/\byesterday\b/i.test(clean) && /\bgo\b/i.test(clean)) {
+      slipFix = { id: 'rp_yestgo', answer: 'I went there yesterday', exp: 'Use past tense "went" with "yesterday".' };
       tips.push('Tense tip: With "yesterday", use the past tense "went" instead of "go".');
+    }
+    if (slipFix && window.SpeakQuestReviewEngine?.enqueue) {
+      window.SpeakQuestReviewEngine.enqueue({
+        id: slipFix.id,
+        type: 'roleplay-grammar',
+        title: `Roleplay slip: "${clean}"`,
+        answer: slipFix.answer,
+        explain: slipFix.exp
+      });
     }
     if (!tips.length) {
       tips.push(`Nice natural phrasing! (${words.length} words • Clear & relatable English)`);
@@ -627,8 +699,7 @@
       }
 
       if (!reply) {
-        const sc = SCENARIOS[this.scenario] || SCENARIOS.cafe;
-        reply = sc.followups[this.turn % sc.followups.length];
+        reply = buildContextualReply(this.scenario, clean, this.turn);
         this.turn++;
       }
 
@@ -682,6 +753,24 @@
 
     const rpInput = document.getElementById('rpTextInput');
     const rpSend = document.getElementById('rpSendBtn');
+    const rpSuggest = document.getElementById('rpSuggestBtn');
+    if (rpSuggest) {
+      rpSuggest.onclick = () => {
+        const list = SUGGESTED_REPLIES[RoleplayEngine.scenario] || SUGGESTED_REPLIES.free;
+        const idx = RoleplayEngine.turn % list.length;
+        const suggestion = list[idx];
+        if (rpInput) {
+          rpInput.value = suggestion;
+          rpInput.focus();
+        }
+        const tipStrip = document.getElementById('rpCoachTipStrip');
+        if (tipStrip) {
+          tipStrip.style.display = 'block';
+          tipStrip.textContent = `💡 Suggested Reply: "${suggestion}" (Edit or tap Send!)`;
+        }
+        speakText(suggestion);
+      };
+    }
     const submitInput = () => {
       if (!rpInput) return;
       const val = rpInput.value.trim();

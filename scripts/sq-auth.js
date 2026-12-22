@@ -236,7 +236,7 @@
       startingProgress.sq_user_name = cleanName;
       startingProgress.sq_user_handle = cleanHandle;
       startingProgress.sq_user_bio = startingProgress.sq_user_bio || 'Practicing spoken English every day on SpeakQuest.';
-      startingProgress.sq_native_lang = startingProgress.sq_native_lang || 'Hindi';
+      startingProgress.sq_native_lang = startingProgress.sq_native_lang || 'English';
       startingProgress.sq_target_focus = startingProgress.sq_target_focus || 'Spoken English';
 
       reg[newId] = {
@@ -408,7 +408,7 @@
       const badges = calcUnlockedBadgesCount();
       const acctCount = Object.keys(this.getRegistry()).length;
       const bio = localStorage.getItem('sq_user_bio') || acct?.bio || 'Practicing spoken English every day on SpeakQuest.';
-      const nativeLang = localStorage.getItem('sq_native_lang') || acct?.nativeLang || 'Hindi';
+      const nativeLang = localStorage.getItem('sq_native_lang') || acct?.nativeLang || 'English';
       const targetFocus = localStorage.getItem('sq_target_focus') || acct?.targetFocus || 'Spoken English';
       const sig = `${acct?.id || 'guest'}|${xp}|${streak}|${words}|${badges}|${acctCount}|${bio}|${nativeLang}|${targetFocus}`;
       if (this._lastProfileSig === sig) return;

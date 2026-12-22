@@ -1517,6 +1517,7 @@
 
         <div class="sq-rp-composer">
           <button type="button" class="sq-rp-mic-btn" id="rpMicBtn" title="Speak Reply">🎤</button>
+          <button type="button" class="sq-rp-mic-btn" id="rpSuggestBtn" title="Suggest Reply">💡</button>
           <input type="text" class="sq-input-field sq-rp-input" id="rpTextInput" placeholder="Speak or type your reply in English..." maxlength="240">
           <button type="button" class="sq-rp-send-btn" id="rpSendBtn">Send</button>
         </div>
@@ -1570,6 +1571,7 @@
         <div class="sq-sr-row"><span>Pronunciation</span><strong id="srPronPct">90%</strong></div>
         <div class="sq-sr-row"><span>Fluency</span><strong id="srFluPct">85%</strong></div>
         <div class="sq-sr-row"><span>Accuracy</span><strong id="srAccPct">86%</strong></div>
+        <div class="sq-sr-row" id="srPlaybackRow" style="display:none; cursor:pointer; color:#6D28D9;"><span>Your Recording</span><strong id="srPlaySelfBtn">▶ Hear Yourself</strong></div>
       </div>
       <button type="button" class="btn-3d btn-primary sq-full-cta" id="srPracticeAgainBtn">Practice Again ➔</button>
     </section>
@@ -4181,6 +4183,7 @@
 </div>
 
 <script src="scripts/sq-curriculum-data.js"></script>
+<script src="scripts/sq-i18n.js"></script>
 <script src="scripts/sq-engines.js"></script>
 <script src="scripts/sq-ai-coach.js"></script>
 <script src="scripts/sq-progress.js"></script>

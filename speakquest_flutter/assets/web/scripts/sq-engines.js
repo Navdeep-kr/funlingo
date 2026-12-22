@@ -217,16 +217,39 @@
       });
       document.getElementById('obFeaturesNextBtn')?.addEventListener('click', () => showObStep(stepLang));
 
+      if (window.SpeakQuestI18n && typeof window.SpeakQuestI18n.applyLanguage === 'function') {
+        window.SpeakQuestI18n.applyLanguage();
+      }
+
       document.querySelectorAll('#obLangOptionsList .exact-lang-option').forEach(opt => {
         opt.addEventListener('click', () => {
           document.querySelectorAll('#obLangOptionsList .exact-lang-option').forEach(o => o.classList.remove('selected'));
           opt.classList.add('selected');
           const lang = opt.dataset.lang || 'English';
           try { localStorage.setItem('sq_native_lang', lang); } catch (e) {}
+          if (window.SpeakQuestI18n && typeof window.SpeakQuestI18n.applyLanguage === 'function') {
+            window.SpeakQuestI18n.applyLanguage();
+          }
+          if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
           if (sounds && sounds.playPop) sounds.playPop();
         });
       });
       document.getElementById('obLangContinueBtn')?.addEventListener('click', () => {
+        const selectedOpt = document.querySelector('#obLangOptionsList .exact-lang-option.selected');
+        const lang = (selectedOpt && selectedOpt.dataset.lang) || localStorage.getItem('sq_native_lang') || 'English';
+        try { localStorage.setItem('sq_native_lang', lang); } catch (e) {}
+        if (window.SpeakQuestI18n && typeof window.SpeakQuestI18n.applyLanguage === 'function') {
+          window.SpeakQuestI18n.applyLanguage();
+        }
+        if (overlay && overlay.dataset.editMode === 'lang') {
+          overlay.dataset.editMode = '';
+          overlay.classList.remove('active');
+          const langEl = document.getElementById('settPageLangVal');
+          if (langEl) langEl.textContent = `App language: ${lang}`;
+          if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
+          if (typeof showToast === 'function') showToast(`App language set to ${lang} 🌐`);
+          return;
+        }
         const signedIn = window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.getActiveAccountId();
         showObStep(signedIn ? stepGoal : stepAcct);
       });
@@ -318,6 +341,15 @@
       if (btnLevelContinue) {
         btnLevelContinue.addEventListener('click', () => {
           saveObNameIfEntered();
+          if (overlay && overlay.dataset.editMode === 'prefs') {
+            overlay.dataset.editMode = '';
+            overlay.classList.remove('active');
+            if (typeof window.syncProfileIdentityUI === 'function') window.syncProfileIdentityUI();
+            if (typeof window.syncHomeGoalAndStreak === 'function') window.syncHomeGoalAndStreak();
+            if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
+            showToast('Learning preferences updated! 🎯');
+            return;
+          }
           if (sounds && sounds.playTrophyCheer) sounds.playTrophyCheer();
           if (typeof window.renderZippyTo === 'function') {
           window.renderZippyTo('rewardZippyMount', 'excited', 64);
@@ -1782,6 +1814,10 @@
           if (count === questions.length && !lessonQuizDone[mod.id]) {
             lessonQuizDone[mod.id] = true;
             setJSON('sq_lesson_quiz_done', lessonQuizDone);
+            try {
+              const qCount = parseInt(localStorage.getItem('sq_quizzes_done') || '0', 10) + 1;
+              localStorage.setItem('sq_quizzes_done', String(qCount));
+            } catch (e) {}
             if (typeof window.awardLearningXP === 'function') {
               window.awardLearningXP(10, `Quiz Check Passed for "${mod.title}" (+10 XP)!`);
             }
@@ -1866,12 +1902,19 @@
         }
 
         if (takeawaysList) {
-          takeawaysList.innerHTML = mod.takeaways.map(item => `
-            <div class="takeaway-item">
+          takeawaysList.innerHTML = mod.takeaways.map((item, tIdx) => `
+            <div class="takeaway-item" data-takeaway-idx="${tIdx}" style="cursor:pointer;" title="Tap to listen">
               <span class="takeaway-check-icon">✓</span>
               <span>${item}</span>
             </div>
           `).join('');
+          takeawaysList.querySelectorAll('[data-takeaway-idx]').forEach(row => {
+            row.onclick = () => {
+              const tIdx = parseInt(row.dataset.takeawayIdx || '0', 10);
+              const txt = mod.takeaways[tIdx];
+              if (txt) speakShortPhrase(txt);
+            };
+          });
         }
 
         const spotEl = document.getElementById('videoVocabSpotlight');
@@ -2212,6 +2255,7 @@
             const utter = new SpeechSynthesisUtterance(turns[idx].text);
             utter.lang = 'en-US';
             utter.rate = videoDialogueRate;
+            utter.pitch = idx % 2 === 0 ? 1.06 : 0.92;
             if (!window.SpeakQuestNative) {
               utter.onend = advance;
             }
@@ -2228,12 +2272,31 @@
             videoDialoguePlaying = true;
             if (playBtn) playBtn.textContent = '⏸';
             if (playSeqBtn) playSeqBtn.textContent = '⏸';
-            playDialogueFrom(0);
+            playDialogueFrom(videoActiveLineIdx || 0);
           }
         }
 
         if (playBtn) playBtn.onclick = toggleSequentialDialogue;
         if (playSeqBtn) playSeqBtn.onclick = toggleSequentialDialogue;
+
+        const scrubTrack = document.querySelector('#videoScrubberBar .sq-vs-track');
+        if (scrubTrack) {
+          scrubTrack.style.cursor = 'pointer';
+          scrubTrack.onclick = (e) => {
+            const track = getTrackById(currentTrackId);
+            const mod = track.modules[currentModuleIndex] || track.modules[0];
+            const turns = getDialogueTurns(mod);
+            if (!turns.length) return;
+            const rect = scrubTrack.getBoundingClientRect();
+            const pct = rect.width ? Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width)) : 0;
+            const targetIdx = Math.max(0, Math.min(turns.length - 1, Math.floor(pct * turns.length)));
+            stopVideoDialoguePlayback();
+            videoDialoguePlaying = true;
+            if (playBtn) playBtn.textContent = '⏸';
+            if (playSeqBtn) playSeqBtn.textContent = '⏸';
+            playDialogueFrom(targetIdx);
+          };
+        }
 
         document.querySelectorAll('#videoSpeedPills .sq-speed-pill').forEach(pill => {
           pill.onclick = () => {
@@ -3058,6 +3121,14 @@
         const cur = parseInt(localStorage.getItem('sq_user_xp') || '0', 10) + finalAmount;
         try {
           localStorage.setItem('sq_user_xp', String(cur));
+          const qPts = parseInt(localStorage.getItem('sq_quest_points') || String(cur), 10) + finalAmount;
+          localStorage.setItem('sq_quest_points', String(qPts));
+          const daysList = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          const todayDay = daysList[new Date().getDay()];
+          let dayMap = {};
+          try { dayMap = JSON.parse(localStorage.getItem('sq_streak_days_map') || '{}') || {}; } catch (err) {}
+          dayMap[todayDay] = true;
+          localStorage.setItem('sq_streak_days_map', JSON.stringify(dayMap));
           const today = new Date().toISOString().slice(0, 10);
           const lastActive = localStorage.getItem('sq_last_active_date');
           let streak = parseInt(localStorage.getItem('sq_user_streak') || '1', 10);
@@ -3603,7 +3674,10 @@
         }
         if (wordEl) wordEl.textContent = item.word;
         if (phonEl) phonEl.textContent = item.phonetic;
-        if (meanEl) meanEl.textContent = item.meaning;
+        if (meanEl) {
+          const nativeGloss = window.SpeakQuestI18n?.getVocabGloss ? window.SpeakQuestI18n.getVocabGloss(item.word) : '';
+          meanEl.textContent = nativeGloss ? `${item.meaning} (${nativeGloss})` : item.meaning;
+        }
         if (whereEl) whereEl.textContent = item.whereUsed || 'Everyday calls, shops, travel & conversations';
 
         const examplesArr = Array.isArray(item.examples) && item.examples.length
@@ -3688,7 +3762,10 @@
         if (counterEl) counterEl.textContent = `Lesson ${grammarIdx + 1} of ${deck.length}`;
         if (fillEl) fillEl.style.width = `${((grammarIdx + 1) / deck.length) * 100}%`;
         if (titleEl) titleEl.textContent = lesson.title;
-        if (descEl) descEl.textContent = lesson.desc;
+        if (descEl) {
+          const nativeNote = window.SpeakQuestI18n?.getGrammarNote ? window.SpeakQuestI18n.getGrammarNote(lesson.id) : '';
+          descEl.textContent = nativeNote ? `${lesson.desc} • ${nativeNote}` : lesson.desc;
+        }
         if (formulaEl) formulaEl.textContent = lesson.formula;
         if (listEl) {
           listEl.innerHTML = lesson.examples.map(ex => `
@@ -3919,7 +3996,7 @@
       window.refreshMultiLevelLessons = function() {
         lastProgressAnalyticsSig = '';
         const storedLvl = localStorage.getItem('sq_user_level') || activeLevel;
-        applyGlobalLevel(storedLvl, storedLvl !== activeLevel);
+        applyGlobalLevel(storedLvl, true);
         syncProgressAnalytics(true);
       };
 
@@ -4060,15 +4137,30 @@
             },
             evaluateWords(targetText, spokenText) {
               const targetRawWords = String(targetText || '').trim().split(/\s+/).filter(Boolean);
-              const spokenSet = new Set(this.normalize(spokenText).split(/\s+/).filter(Boolean));
+              const spokenTokens = this.normalize(spokenText).split(/\s+/).filter(Boolean);
+              const spokenSet = new Set(spokenTokens);
               let matched = 0;
+              let ordered = 0;
+              let cursor = 0;
               targetRawWords.forEach(origWord => {
                 const clean = this.normalize(origWord);
-                if (clean && spokenSet.has(clean)) matched++;
+                if (clean && spokenSet.has(clean)) {
+                  matched++;
+                  const foundIdx = spokenTokens.indexOf(clean, cursor);
+                  if (foundIdx !== -1) {
+                    ordered++;
+                    cursor = foundIdx + 1;
+                  }
+                }
               });
               const pct = targetRawWords.length ? Math.round((matched / targetRawWords.length) * 100) : 0;
+              const orderScore = targetRawWords.length ? Math.round((ordered / targetRawWords.length) * 100) : pct;
+              const lenRatio = targetRawWords.length ? Math.min(1.15, spokenTokens.length / targetRawWords.length) : 1;
+              const acc = Math.max(40, Math.min(99, pct));
+              const pron = Math.max(45, Math.min(99, Math.round(pct * 0.7 + orderScore * 0.3)));
+              const flu = Math.max(42, Math.min(99, Math.round(pct * 0.65 + Math.min(1, lenRatio) * 35)));
               const highlightedHtml = this.buildDrillTokens(targetText, spokenText, false);
-              return { pct, matched, total: targetRawWords.length, highlightedHtml, spokenText };
+              return { pct, pron, flu, acc, matched, total: targetRawWords.length, highlightedHtml, spokenText };
             },
             activeRec: null,
             activeFallbackTimer: null,
@@ -4076,20 +4168,42 @@
             micMonitorStream: null,
             micMonitorCtx: null,
             micMonitorRaf: null,
+            mediaRecorder: null,
+            recordedChunks: [],
             startMicVolumeMonitor(onVolume) {
               this.stopMicVolumeMonitor();
-              if (typeof onVolume !== 'function' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+              if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
               try {
                 navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                  this.micMonitorStream = stream;
+                  if (typeof MediaRecorder !== 'undefined') {
+                    try {
+                      this.recordedChunks = [];
+                      const mr = new MediaRecorder(stream);
+                      mr.ondataavailable = (ev) => {
+                        if (ev.data && ev.data.size > 0) this.recordedChunks.push(ev.data);
+                      };
+                      mr.onstop = () => {
+                        try {
+                          if (this.recordedChunks.length) {
+                            if (window._sqLastRecordedAudioUrl) URL.revokeObjectURL(window._sqLastRecordedAudioUrl);
+                            const blob = new Blob(this.recordedChunks, { type: mr.mimeType || 'audio/webm' });
+                            window._sqLastRecordedAudioUrl = URL.createObjectURL(blob);
+                          }
+                        } catch (e) {}
+                      };
+                      mr.start();
+                      this.mediaRecorder = mr;
+                    } catch (e) {}
+                  }
                   const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                  if (!AudioCtx) { stream.getTracks().forEach(t => t.stop()); return; }
+                  if (!AudioCtx || typeof onVolume !== 'function') return;
                   const ctx = new AudioCtx();
                   const src = ctx.createMediaStreamSource(stream);
                   const analyser = ctx.createAnalyser();
                   analyser.fftSize = 256;
                   src.connect(analyser);
                   const data = new Uint8Array(analyser.frequencyBinCount);
-                  this.micMonitorStream = stream;
                   this.micMonitorCtx = ctx;
                   const loop = () => {
                     if (!this.micMonitorStream) return;
@@ -4110,6 +4224,10 @@
             },
             stopMicVolumeMonitor() {
               if (this.micMonitorRaf) { cancelAnimationFrame(this.micMonitorRaf); this.micMonitorRaf = null; }
+              if (this.mediaRecorder) {
+                try { if (this.mediaRecorder.state !== 'inactive') this.mediaRecorder.stop(); } catch (e) {}
+                this.mediaRecorder = null;
+              }
               if (this.micMonitorStream) {
                 try { this.micMonitorStream.getTracks().forEach(t => t.stop()); } catch (e) {}
                 this.micMonitorStream = null;
@@ -4618,8 +4736,12 @@
                   }
                   if (evalRes.pct >= 75 && sounds?.playRoarFanfare) sounds.playRoarFanfare();
                   else if (sounds?.playLevelUp) sounds.playLevelUp();
+                  try {
+                    const sCount = parseInt(localStorage.getItem('sq_speaking_sessions_done') || '0', 10) + 1;
+                    localStorage.setItem('sq_speaking_sessions_done', String(sCount));
+                  } catch (e) {}
                   if (typeof window.openSpeakingResultScreen === 'function') {
-                    pendingResultTimer = setTimeout(() => window.openSpeakingResultScreen(evalRes.pct), 450);
+                    pendingResultTimer = setTimeout(() => window.openSpeakingResultScreen(evalRes), 450);
                   }
                 },
                 onFallback: (reason) => {
@@ -4631,6 +4753,10 @@
                   setKidsRoarMeter(100, '🦁 MEGA ROAR! ⭐⭐⭐ (+10 XP)');
                   if (typeof window.markDailyQuestStep === 'function') window.markDailyQuestStep('speak');
                   awardLearningXP(10);
+                  try {
+                    const sCount = parseInt(localStorage.getItem('sq_speaking_sessions_done') || '0', 10) + 1;
+                    localStorage.setItem('sq_speaking_sessions_done', String(sCount));
+                  } catch (e) {}
                   if (sounds?.playRoarFanfare) sounds.playRoarFanfare();
                   else if (sounds?.playLevelUp) sounds.playLevelUp();
                   if (typeof window.openSpeakingResultScreen === 'function') {
@@ -4643,10 +4769,14 @@
               isRecording = false;
               window.SpeakQuestSpeechEngine.stop();
               waveform.classList.remove('recording');
+              try {
+                const sCount = parseInt(localStorage.getItem('sq_speaking_sessions_done') || '0', 10) + 1;
+                localStorage.setItem('sq_speaking_sessions_done', String(sCount));
+              } catch (e) {}
               if (lastSpokenInterim.trim()) {
                 const evalRes = window.SpeakQuestSpeechEngine.evaluateWords(targetText, lastSpokenInterim);
                 awardLearningXP(10);
-                if (typeof window.openSpeakingResultScreen === 'function') window.openSpeakingResultScreen(evalRes.pct);
+                if (typeof window.openSpeakingResultScreen === 'function') window.openSpeakingResultScreen(evalRes);
               } else {
                 awardLearningXP(10);
                 if (typeof window.openSpeakingResultScreen === 'function') window.openSpeakingResultScreen(87);
@@ -4662,7 +4792,8 @@
             if (feedback && feedbackText) {
               feedback.className = 'speech-feedback-banner listening';
               const customHint = (currentSpeakItem && currentSpeakItem.hint) || 'Speak slowly, clearly, and stress the key noun or verb.';
-              feedbackText.textContent = `💡 ${customHint}`;
+              const localizedHint = window.SpeakQuestI18n?.getSpeakingHint ? window.SpeakQuestI18n.getSpeakingHint(customHint) : customHint;
+              feedbackText.textContent = `💡 ${localizedHint}`;
             }
           };
         }
@@ -5996,7 +6127,7 @@
           const curName = localStorage.getItem('sq_user_name') || 'SpeakQuest Learner';
           const curHandle = localStorage.getItem('sq_user_handle') || (window.SpeakQuestAuthEngine?.getCurrentAccount()?.handle) || '';
           const curBio = localStorage.getItem('sq_user_bio') || 'Practicing spoken English every day on SpeakQuest.';
-          const curNative = localStorage.getItem('sq_native_lang') || 'Hindi';
+          const curNative = localStorage.getItem('sq_native_lang') || 'English';
           const curFocus = localStorage.getItem('sq_target_focus') || 'Spoken English';
           const rawSavedAvatar = (localStorage.getItem('sq_user_avatar') || '').trim();
           const curAvatar = (rawSavedAvatar.startsWith('data:image/') || rawSavedAvatar.startsWith('blob:') || rawSavedAvatar.startsWith('http')) ? rawSavedAvatar : '';
@@ -6443,6 +6574,7 @@
         document.getElementById('settPagePrefsRow')?.addEventListener('click', () => {
           const ov = document.getElementById('onboardingOverlay');
           if (ov) {
+            ov.dataset.editMode = 'prefs';
             document.querySelectorAll('#onboardingOverlay .onboarding-step-body').forEach(b => b.classList.remove('active'));
             document.getElementById('obStepGoal')?.classList.add('active');
             ov.classList.add('active');
@@ -6451,6 +6583,8 @@
         document.getElementById('settPageLangRow')?.addEventListener('click', () => {
           const ov = document.getElementById('onboardingOverlay');
           if (ov) {
+            ov.dataset.editMode = 'lang';
+            if (window.SpeakQuestI18n?.applyLanguage) window.SpeakQuestI18n.applyLanguage();
             document.querySelectorAll('#onboardingOverlay .onboarding-step-body').forEach(b => b.classList.remove('active'));
             document.getElementById('obStepLanguage')?.classList.add('active');
             ov.classList.add('active');
@@ -6470,12 +6604,31 @@
         const settOfflineToggle = document.getElementById('settPageOfflineToggle');
         if (settOfflineToggle) {
           settOfflineToggle.classList.toggle('on', localStorage.getItem('sq_offline_mode') === 'true');
-          settOfflineToggle.onclick = () => {
+          settOfflineToggle.onclick = async () => {
             const on = !settOfflineToggle.classList.contains('on');
             settOfflineToggle.classList.toggle('on', on);
             localStorage.setItem('sq_offline_mode', String(on));
             if (sounds?.playPop) sounds.playPop();
-            showToast(on ? 'Offline lessons enabled ⬇️' : 'Offline download turned off');
+            if ('caches' in window) {
+              try {
+                if (on) {
+                  const cache = await caches.open('speakquest-offline-v1');
+                  await cache.addAll([
+                    './',
+                    './index.html',
+                    './scripts/sq-curriculum-data.js',
+                    './scripts/sq-i18n.js',
+                    './scripts/sq-engines.js',
+                    './scripts/sq-ai-coach.js',
+                    './scripts/sq-progress.js',
+                    './scripts/sq-auth.js'
+                  ]);
+                } else {
+                  await caches.delete('speakquest-offline-v1');
+                }
+              } catch (e) {}
+            }
+            showToast(on ? 'Offline lessons & scripts cached ⬇️' : 'Offline cache cleared');
           };
         }
         document.getElementById('settPageAppearanceRow')?.addEventListener('click', () => {
@@ -6490,32 +6643,95 @@
         });
         document.getElementById('settPageAboutRow')?.addEventListener('click', () => {
           openSqSheet('About SpeakQuest ℹ️', `
-            <div class="sq-sheet-row"><div><p class="sq-sheet-row-title">SpeakQuest English Mastery</p><p class="sq-sheet-row-sub">Version 1.0.0 • Offline-first speech & real-life conversations</p></div></div>
+            <div class="sq-sheet-row"><div><p class="sq-sheet-row-title">SpeakQuest English Mastery</p><p class="sq-sheet-row-sub">Version 1.2.1 • Offline-first speech & real-life conversations</p></div></div>
+            <div class="sq-sheet-row" style="cursor:pointer;" id="aboutReplayTourBtn"><div><p class="sq-sheet-row-title">🔄 Replay Welcome Tour</p><p class="sq-sheet-row-sub">Review intro, language, goal & level setup anytime</p></div><span>›</span></div>
             <div class="sq-sheet-row" style="cursor:pointer;" id="aboutPrivacyOpenBtn"><div><p class="sq-sheet-row-title">🛡️ Privacy &amp; Data Policy</p><p class="sq-sheet-row-sub">Read how your local progress stays safe</p></div><span>›</span></div>
             <div class="sq-sheet-row" style="cursor:pointer;" id="aboutParentHubBtn"><div><p class="sq-sheet-row-title">👨‍👩‍👧 Parent Controls &amp; Report</p><p class="sq-sheet-row-sub">Weekly activity &amp; 4-digit PIN lock</p></div><span>›</span></div>
           `);
+          document.getElementById('aboutReplayTourBtn')?.addEventListener('click', () => {
+            closeSqSheet();
+            const ov = document.getElementById('onboardingOverlay');
+            const sp = document.getElementById('speakquestSplashScreen');
+            if (sp) {
+              sp.classList.remove('hidden');
+              setTimeout(() => sp.classList.add('hidden'), 950);
+            }
+            if (ov) {
+              ov.dataset.editMode = '';
+              document.querySelectorAll('#onboardingOverlay .onboarding-step-body').forEach(b => b.classList.remove('active'));
+              document.getElementById('obStepWelcome')?.classList.add('active');
+              ov.classList.add('active');
+            }
+          });
           document.getElementById('aboutPrivacyOpenBtn')?.addEventListener('click', () => { closeSqSheet(); document.getElementById('menuRowPrivacy')?.click(); });
           document.getElementById('aboutParentHubBtn')?.addEventListener('click', () => { closeSqSheet(); document.getElementById('menuRowParentHub')?.click(); });
         });
 
         // 7. Wire Screens 13 (Speaking Result), 19 (Daily Streak), 20 (Rewards), 21 (My Plan), 22 (Notifications)
-        window.openSpeakingResultScreen = function(rawPct) {
-          const pct = Math.max(45, Math.min(99, parseInt(rawPct || 87, 10) || 87));
-          const pron = Math.min(99, pct + 3);
-          const flu = Math.max(40, pct - 2);
-          const acc = Math.max(42, pct - 1);
+        window.openSpeakingResultScreen = function(rawInput) {
+          const isObj = rawInput && typeof rawInput === 'object';
+          const pct = Math.max(45, Math.min(99, parseInt(isObj ? rawInput.pct : (rawInput || 87), 10) || 87));
+          const pron = isObj && rawInput.pron ? rawInput.pron : Math.min(99, pct + 3);
+          const flu = isObj && rawInput.flu ? rawInput.flu : Math.max(40, pct - 2);
+          const acc = isObj && rawInput.acc ? rawInput.acc : Math.max(42, pct - 1);
           const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-          setT('srHeadline', pct >= 80 ? 'Great Job!' : 'Good Effort!');
+          setT('srHeadline', pct >= 85 ? 'Great Job!' : (pct >= 70 ? 'Good Effort!' : 'Keep Practicing!'));
           setT('srTotalPct', `${pct}%`);
           setT('srPronPct', `${pron}%`);
           setT('srFluPct', `${flu}%`);
           setT('srAccPct', `${acc}%`);
           const arc = document.getElementById('srArcFill');
           if (arc) arc.setAttribute('stroke-dashoffset', String(Math.round(245 * (1 - pct / 100))));
+          const pbRow = document.getElementById('srPlaybackRow');
+          const pbBtn = document.getElementById('srPlaySelfBtn');
+          if (pbRow) {
+            pbRow.style.display = window._sqLastRecordedAudioUrl ? 'flex' : 'none';
+            if (pbBtn) pbBtn.textContent = '▶ Hear Yourself';
+            pbRow.onclick = () => {
+              if (!window._sqLastRecordedAudioUrl) return;
+              try {
+                const aud = new Audio(window._sqLastRecordedAudioUrl);
+                if (pbBtn) pbBtn.textContent = '🔊 Playing...';
+                aud.onended = () => { if (pbBtn) pbBtn.textContent = '▶ Hear Yourself'; };
+                aud.onerror = () => { if (pbBtn) pbBtn.textContent = '▶ Hear Yourself'; };
+                aud.play().catch(() => { if (pbBtn) pbBtn.textContent = '▶ Hear Yourself'; });
+              } catch (e) {}
+            };
+          }
           switchScreen('speakingResult');
         };
         document.getElementById('speakingResultBackBtn')?.addEventListener('click', () => switchScreen('practiceSpeaking'));
         document.getElementById('srPracticeAgainBtn')?.addEventListener('click', () => switchScreen('practiceSpeaking'));
+
+        const renderDailyStreakScreen = () => {
+          const streak = parseInt(localStorage.getItem('sq_user_streak') || '0', 10) || 1;
+          const bigEl = document.getElementById('dsBigStreakNum');
+          if (bigEl) bigEl.textContent = String(streak);
+          const row = document.getElementById('dsWeekDaysRow');
+          if (row) {
+            let dayMap = {};
+            try { dayMap = JSON.parse(localStorage.getItem('sq_streak_days_map') || '{}') || {}; } catch (e) {}
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const todayIdx = (new Date().getDay() + 6) % 7;
+            if (!Object.keys(dayMap).length && streak > 0) dayMap[days[todayIdx]] = true;
+            row.innerHTML = days.map(d => {
+              const done = !!dayMap[d];
+              return `<div class="sq-ds-day ${done ? 'done' : ''}"><span>${d}</span><i>${done ? '✓' : ''}</i></div>`;
+            }).join('');
+          }
+        };
+        window.refreshDailyStreakScreen = renderDailyStreakScreen;
+
+        const getQuestPoints = () => {
+          const saved = localStorage.getItem('sq_quest_points');
+          if (saved !== null) return Math.max(0, parseInt(saved, 10) || 0);
+          return Math.max(0, parseInt(localStorage.getItem('sq_user_xp') || '0', 10) || 0);
+        };
+        const renderRewardsScreen = () => {
+          const ptsEl = document.getElementById('rewardsTotalPoints');
+          if (ptsEl) ptsEl.textContent = getQuestPoints().toLocaleString();
+        };
+        window.refreshRewardsScreen = renderRewardsScreen;
 
         document.getElementById('dailyStreakBackBtn')?.addEventListener('click', () => switchScreen('learn'));
         document.getElementById('dsOpenRewardsBtn')?.addEventListener('click', () => switchScreen('rewards'));
@@ -6523,21 +6739,80 @@
 
         document.getElementById('rewardsBackBtn')?.addEventListener('click', () => switchScreen('dailyStreak'));
         document.getElementById('rewardsRedeemBtn')?.addEventListener('click', () => {
-          if (sounds?.playSuccessChime) sounds.playSuccessChime();
-          showToast('🎁 Streak Freeze & Pro Badge Boost unlocked!', '⭐');
+          const openRewardsStore = () => {
+            const pts = getQuestPoints();
+            const freezes = parseInt(localStorage.getItem('sq_streak_freezes') || '0', 10) || 0;
+            const catalog = [
+              { id: 'freeze', icon: '🛡️', title: 'Streak Freeze Shield', sub: `Protect streak for 1 missed day • Owned: ${freezes}`, cost: 200 },
+              { id: 'doublexp', icon: '⚡', title: '2× XP Boost (2 Hours)', sub: 'Earn double XP across Speaking, Courses & Games', cost: 300 },
+              { id: 'cert', icon: '🏅', title: 'Fluency Progress Certificate', sub: 'Copy your personalized SpeakQuest achievement summary', cost: 500 }
+            ];
+            openSqSheet(`Quest Points Store ⭐ (${pts.toLocaleString()} pts)`, catalog.map(c => `
+              <div class="sq-sheet-row">
+                <div>
+                  <p class="sq-sheet-row-title">${c.icon} ${c.title}</p>
+                  <p class="sq-sheet-row-sub">${c.sub}</p>
+                </div>
+                <button type="button" class="sq-master-toggle-btn ${pts >= c.cost ? 'completed' : ''}" data-redeem-id="${c.id}" style="padding:7px 11px;">${c.cost} pts</button>
+              </div>
+            `).join(''));
+            document.querySelectorAll('[data-redeem-id]').forEach(btn => {
+              btn.onclick = () => {
+                const item = catalog.find(x => x.id === btn.dataset.redeemId);
+                if (!item) return;
+                const curPts = getQuestPoints();
+                if (curPts < item.cost) {
+                  if (typeof showToast === 'function') showToast(`Need ${item.cost - curPts} more Quest Points!`, '⭐');
+                  return;
+                }
+                const nextPts = curPts - item.cost;
+                localStorage.setItem('sq_quest_points', String(nextPts));
+                try {
+                  const redeemed = JSON.parse(localStorage.getItem('sq_rewards_redeemed') || '[]') || [];
+                  redeemed.push({ id: item.id, cost: item.cost, at: new Date().toISOString() });
+                  localStorage.setItem('sq_rewards_redeemed', JSON.stringify(redeemed.slice(-30)));
+                } catch (e) {}
+                if (item.id === 'freeze') {
+                  localStorage.setItem('sq_streak_freezes', String((parseInt(localStorage.getItem('sq_streak_freezes') || '0', 10) || 0) + 1));
+                } else if (item.id === 'doublexp') {
+                  localStorage.setItem('sq_2x_xp_until', String(Date.now() + 2 * 3600 * 1000));
+                } else if (item.id === 'cert') {
+                  const name = localStorage.getItem('sq_user_name') || 'SpeakQuest Learner';
+                  const xp = parseInt(localStorage.getItem('sq_user_xp') || '0', 10) || 0;
+                  const certTxt = `SpeakQuest Achievement Certificate • ${name} • ${xp} XP earned practicing English Speaking & Conversations.`;
+                  try { navigator.clipboard?.writeText(certTxt); } catch (e) {}
+                }
+                renderRewardsScreen();
+                if (sounds?.playSuccessChime) sounds.playSuccessChime();
+                showToast(`🎁 Redeemed ${item.title}! (-${item.cost} pts)`);
+                openRewardsStore();
+              };
+            });
+          };
+          openRewardsStore();
         });
 
-        const renderMyPlanScreen = (period = 'week') => {
+        let activePlanPeriod = 'week';
+        const renderMyPlanScreen = (period = activePlanPeriod) => {
+          activePlanPeriod = period;
           const host = document.getElementById('myPlanStepperList');
           if (!host) return;
           const mult = period === 'month' ? 4 : (period === 'overall' ? 12 : 1);
           const mods = (() => { try { return Object.values(JSON.parse(localStorage.getItem('sq_course_modules_done') || '{}') || {}).filter(Boolean).length; } catch(e) { return 0; } })();
           const words = (() => { try { return Object.keys(JSON.parse(localStorage.getItem('sq_vocab_mastered') || '{}') || {}).length; } catch(e) { return 0; } })();
+          const speaks = parseInt(localStorage.getItem('sq_speaking_sessions_done') || '0', 10) || 0;
+          const quizzes = (() => {
+            const explicit = parseInt(localStorage.getItem('sq_quizzes_done') || '0', 10) || 0;
+            try {
+              const lq = Object.values(JSON.parse(localStorage.getItem('sq_lesson_quiz_done') || '{}') || {}).filter(Boolean).length;
+              return Math.max(explicit, lq);
+            } catch (e) { return explicit; }
+          })();
           const rows = [
-            { t: `Complete ${5 * mult} Lessons`, done: Math.min(5 * mult, mods || 3), tot: 5 * mult, go: 'learnCourses' },
-            { t: 'Practice Speaking', done: Math.min(3 * mult, (parseInt(localStorage.getItem('sq_user_xp') || '0', 10) >= 10 ? 2 : 2)), tot: 3 * mult, go: 'practiceSpeaking' },
-            { t: `Learn ${20 * mult} New Words`, done: Math.min(20 * mult, words || 12), tot: 20 * mult, go: 'vocabBuilder' },
-            { t: `Take ${1 * mult} Quiz`, done: 0, tot: 1 * mult, go: 'gamesArena' }
+            { t: `Complete ${5 * mult} Lessons`, done: Math.min(5 * mult, mods), tot: 5 * mult, go: 'learnCourses' },
+            { t: `Practice Speaking (${3 * mult})`, done: Math.min(3 * mult, speaks), tot: 3 * mult, go: 'practiceSpeaking' },
+            { t: `Learn ${20 * mult} New Words`, done: Math.min(20 * mult, words), tot: 20 * mult, go: 'vocabBuilder' },
+            { t: `Take ${1 * mult} Quiz`, done: Math.min(1 * mult, quizzes), tot: 1 * mult, go: 'gamesArena' }
           ];
           host.innerHTML = rows.map(r => {
             const pct = Math.min(100, Math.round((r.done / r.tot) * 100));
@@ -6555,6 +6830,7 @@
             el.onclick = () => switchScreen(el.dataset.planGo);
           });
         };
+        window.refreshMyPlanScreen = renderMyPlanScreen;
         document.getElementById('myPlanBackBtn')?.addEventListener('click', () => switchScreen('learn'));
         document.querySelectorAll('#myPlanPeriodTabs .learn-filter-pill').forEach(tab => {
           tab.onclick = () => {
@@ -6563,6 +6839,8 @@
             renderMyPlanScreen(tab.dataset.pperiod || 'week');
           };
         });
+        renderDailyStreakScreen();
+        renderRewardsScreen();
         renderMyPlanScreen('week');
 
         document.getElementById('progRingOpenChallenge')?.addEventListener('click', () => switchScreen('fluencyChallenge'));
