@@ -444,7 +444,10 @@
       }
 
       if (bioEl) bioEl.textContent = bio;
-      if (langEl) langEl.textContent = `🌐 ${nativeLang} ➔ ${targetFocus}`;
+      if (langEl) {
+        const sl = window.SpeakQuestI18n?.getStudyLanguages ? window.SpeakQuestI18n.getStudyLanguages() : [targetFocus];
+        langEl.textContent = `🌐 ${nativeLang} ➔ ${sl.join(', ')}`;
+      }
 
       const sXp = document.getElementById('profileStatXp');
       const sSt = document.getElementById('profileStatStreak');

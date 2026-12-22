@@ -3713,9 +3713,37 @@
             fixBox.style.display = 'none';
           }
         }
-        if (deckLabel) deckLabel.textContent = "Today's Words";
+        if (deckLabel) deckLabel.textContent = (window.SpeakQuestI18n?.t('vocab_deck_lbl')) || "Today's Words";
         if (counterEl) counterEl.textContent = `${vocabIdx + 1} / ${deck.length}`;
         if (fillEl) fillEl.style.width = `${((vocabIdx + 1) / deck.length) * 100}%`;
+
+        const mlBox = document.getElementById('vocabMultiLangBox');
+        if (mlBox) {
+          const i18n = window.SpeakQuestI18n;
+          const studyList = i18n?.getStudyLanguages ? i18n.getStudyLanguages() : ['English'];
+          if (studyList.length > 1 || (studyList[0] && studyList[0] !== 'English')) {
+            const rows = i18n.getWordTranslations(item.word);
+            mlBox.style.display = 'flex';
+            mlBox.innerHTML = `<div class="sq-ml-title">🌐 Multi-Language Study (${rows.length} Active)</div>` + rows.map((r, rIdx) => `
+              <div class="sq-ml-row" data-vml-idx="${rIdx}">
+                <div class="sq-ml-row-left">
+                  <span class="sq-ml-code">${r.meta?.code || r.lang.slice(0, 2).toUpperCase()}</span>
+                  <span class="sq-ml-txt">${r.text}</span>
+                </div>
+                <span aria-hidden="true">🔊</span>
+              </div>
+            `).join('');
+            mlBox.querySelectorAll('[data-vml-idx]').forEach(rowEl => {
+              rowEl.onclick = () => {
+                const rowItem = rows[parseInt(rowEl.dataset.vmlIdx || '0', 10)];
+                if (rowItem && i18n?.speakInLanguage) i18n.speakInLanguage(rowItem.speakText, rowItem.lang, 0.9);
+              };
+            });
+          } else {
+            mlBox.style.display = 'none';
+            mlBox.innerHTML = '';
+          }
+        }
 
         if (masterBtn) {
           masterBtn.classList.toggle('completed', isMastered);
@@ -3775,6 +3803,25 @@
             </div>
           `).join('');
         }
+        const gMlBox = document.getElementById('grammarMultiLangBox');
+        if (gMlBox) {
+          const i18n = window.SpeakQuestI18n;
+          const gRows = i18n?.getGrammarMultiNotes ? i18n.getGrammarMultiNotes(lesson.id) : [];
+          if (gRows.length) {
+            gMlBox.style.display = 'flex';
+            gMlBox.innerHTML = `<div class="sq-ml-title">🌐 Multi-Language Comparison</div>` + gRows.map(gr => `
+              <div class="sq-ml-row">
+                <div class="sq-ml-row-left">
+                  <span class="sq-ml-code">${gr.meta?.code || gr.lang.slice(0, 2).toUpperCase()}</span>
+                  <span class="sq-ml-txt">${gr.note}</span>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            gMlBox.style.display = 'none';
+            gMlBox.innerHTML = '';
+          }
+        }
       }
 
       function getCurrentConversationScenario() {
@@ -3816,7 +3863,7 @@
 
         const isKidsTalesCat = convCategory === 'kids' && !convCustomTopic;
         const convHeaderTitle = document.querySelector('#realConversationsScreen .engine-header-title');
-        if (convHeaderTitle) convHeaderTitle.textContent = 'Real-Life Conversations';
+        if (convHeaderTitle) convHeaderTitle.textContent = (window.SpeakQuestI18n?.t('conv_title')) || 'Real-Life Conversations';
 
         const sc = getCurrentConversationScenario();
         const isDone = !!convCompleted[sc.id];
@@ -3851,12 +3898,35 @@
         if (subEl) subEl.textContent = sc.sub;
 
         if (phrasesEl) {
-          phrasesEl.innerHTML = sc.phrases.map(p => `
-            <div class="phrase-row-item" data-phrase="${p.replace(/"/g, '&quot;')}">
-              <span class="phrase-audio-btn">🔊</span>
-              <span class="phrase-text">${p}</span>
-            </div>
-          `).join('');
+          const i18n = window.SpeakQuestI18n;
+          const studyList = i18n?.getStudyLanguages ? i18n.getStudyLanguages() : ['English'];
+          const extraLangs = studyList.filter(l => l !== 'English');
+          phrasesEl.innerHTML = sc.phrases.map((p, pIdx) => {
+            const subsHtml = extraLangs.map(lang => {
+              const tr = i18n.getSentenceTranslation(p, lang);
+              const meta = i18n.STUDY_LANG_META?.[lang];
+              return `<span class="sq-ml-sub" data-conv-tr="${pIdx}" data-conv-lang="${lang}"><strong>${meta?.code || lang}:</strong> ${tr} 🔊</span>`;
+            }).join('');
+            return `
+              <div class="phrase-row-item" data-phrase="${p.replace(/"/g, '&quot;')}">
+                <span class="phrase-audio-btn">🔊</span>
+                <div style="flex:1;min-width:0;">
+                  <span class="phrase-text">${p}</span>
+                  ${subsHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          phrasesEl.querySelectorAll('.sq-ml-sub').forEach(subEl => {
+            subEl.onclick = (e) => {
+              e.stopPropagation();
+              const idx = parseInt(subEl.dataset.convTr || '0', 10);
+              const lang = subEl.dataset.convLang || 'English';
+              const tr = i18n?.getSentenceTranslation ? i18n.getSentenceTranslation(sc.phrases[idx], lang) : sc.phrases[idx];
+              if (i18n?.speakInLanguage) i18n.speakInLanguage(tr, lang, 0.92);
+            };
+          });
 
           phrasesEl.querySelectorAll('.phrase-row-item').forEach(row => {
             row.onclick = () => {
@@ -4051,7 +4121,10 @@
           listenBtn.onclick = () => {
             if (sounds?.playPop) sounds.playPop();
             const txt = document.getElementById('targetSentenceDisplay')?.textContent || 'Can you tell me the way to the metro station?';
-            if ('speechSynthesis' in window) {
+            const activeLang = window.SpeakQuestI18n?.getActiveSpeakLang ? window.SpeakQuestI18n.getActiveSpeakLang() : 'English';
+            if (activeLang !== 'English' && window.SpeakQuestI18n?.speakInLanguage) {
+              window.SpeakQuestI18n.speakInLanguage(txt, activeLang, 0.92);
+            } else if ('speechSynthesis' in window) {
               const utter = new SpeechSynthesisUtterance(txt);
               utter.rate = 0.92;
               speechSynthesis.speak(utter);
@@ -4076,7 +4149,8 @@
           const speakNativeOrWeb = function(utter) {
             if (!utter || !utter.text) return;
             if (window.appState && appState.soundEnabled === false) return;
-            const prefLang = localStorage.getItem('sq_voice_accent') || (window.appState && appState.ttsVoiceAccent) || utter.lang || 'en-US';
+            const explicitLocale = utter._sqExplicitLang && utter.lang ? utter.lang : '';
+            const prefLang = explicitLocale || localStorage.getItem('sq_voice_accent') || (window.appState && appState.ttsVoiceAccent) || utter.lang || 'en-US';
             const prefRate = parseFloat(localStorage.getItem('sq_speech_speed') || (window.appState && appState.speechSpeed) || '1.0') || 1.0;
             nativePost({
               action: 'ttsSpeak',
@@ -4110,7 +4184,8 @@
           window.speechSynthesis.speak = function(utter) {
             if (window.appState && appState.soundEnabled === false) return;
             if (utter) {
-              const prefLang = localStorage.getItem('sq_voice_accent') || (window.appState && appState.ttsVoiceAccent) || '';
+              const explicitLocale = utter._sqExplicitLang && utter.lang ? utter.lang : '';
+              const prefLang = explicitLocale || localStorage.getItem('sq_voice_accent') || (window.appState && appState.ttsVoiceAccent) || '';
               const prefRate = parseFloat(localStorage.getItem('sq_speech_speed') || '1.0') || 1.0;
               if (prefLang) utter.lang = prefLang;
               if (typeof utter.rate !== 'number' || utter.rate === 1.0) utter.rate = prefRate;
@@ -4123,7 +4198,11 @@
         if (!window.SpeakQuestSpeechEngine) {
           window.SpeakQuestSpeechEngine = {
             normalize(txt) {
-              return String(txt || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
+              try {
+                return String(txt || '').toLowerCase().replace(/[^\p{L}\p{N}\s']/gu, ' ').replace(/\s+/g, ' ').trim();
+              } catch (e) {
+                return String(txt || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
+              }
             },
             buildDrillTokens(targetText, spokenText, forceAllClickable) {
               const targetRawWords = String(targetText || '').trim().split(/\s+/).filter(Boolean);
@@ -4295,8 +4374,9 @@
                 }, 6500);
 
                 try {
-                  const accentLang = localStorage.getItem('sq_voice_accent') || 'en-US';
-                  window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'sttStart', lang: accentLang }));
+                  const activeSpeakLang = window.SpeakQuestI18n?.getActiveSpeakLang ? window.SpeakQuestI18n.getActiveSpeakLang() : 'English';
+                  const activeLocale = (activeSpeakLang !== 'English' && window.SpeakQuestI18n?.STUDY_LANG_META?.[activeSpeakLang]?.speechLocale) || localStorage.getItem('sq_voice_accent') || 'en-US';
+                  window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'sttStart', lang: activeLocale }));
                   return;
                 } catch (e) {}
               }
@@ -4316,7 +4396,8 @@
               try {
                 const rec = new SpeechRec();
                 this.activeRec = rec;
-                rec.lang = 'en-US';
+                const activeSpeakLang = window.SpeakQuestI18n?.getActiveSpeakLang ? window.SpeakQuestI18n.getActiveSpeakLang() : 'English';
+                rec.lang = (activeSpeakLang !== 'English' && window.SpeakQuestI18n?.STUDY_LANG_META?.[activeSpeakLang]?.speechLocale) || localStorage.getItem('sq_voice_accent') || 'en-US';
                 rec.interimResults = true;
                 rec.maxAlternatives = 1;
 
@@ -4426,7 +4507,46 @@
             counterEl.textContent = `${cardPos} / ${totalCount}+ • ♾️ More`;
           }
           const chosenText = (speakingToneMode === 'casual' && item.casual) ? item.casual : (item.polite || item.casual || '');
-          if (display && chosenText) display.textContent = chosenText;
+          const i18n = window.SpeakQuestI18n;
+          const studyList = i18n?.getStudyLanguages ? i18n.getStudyLanguages() : ['English'];
+          const activeSpeakLang = i18n?.getActiveSpeakLang ? i18n.getActiveSpeakLang() : 'English';
+          const mainSpeakText = (chosenText && activeSpeakLang !== 'English' && i18n?.getSentenceTranslation)
+            ? i18n.getSentenceTranslation(chosenText, activeSpeakLang)
+            : chosenText;
+          if (display && mainSpeakText) display.textContent = mainSpeakText;
+
+          const spMlBox = document.getElementById('speakMultiLangBox');
+          if (spMlBox) {
+            if (chosenText && (studyList.length > 1 || activeSpeakLang !== 'English')) {
+              spMlBox.style.display = 'flex';
+              spMlBox.innerHTML = `<div class="sq-ml-title">🌐 Multi-Language Speaking (Tap to switch voice)</div>` + studyList.map(lang => {
+                const meta = i18n.STUDY_LANG_META?.[lang];
+                const trText = i18n.getSentenceTranslation(chosenText, lang);
+                const isAct = lang === activeSpeakLang;
+                return `
+                  <div class="sq-ml-row ${isAct ? 'active-speak' : ''}" data-spk-lang="${lang}">
+                    <div class="sq-ml-row-left">
+                      <span class="sq-ml-code">${meta?.code || lang.slice(0, 2).toUpperCase()}</span>
+                      <span class="sq-ml-txt">${trText}</span>
+                    </div>
+                    <span>${isAct ? '🎤' : '🔊'}</span>
+                  </div>
+                `;
+              }).join('');
+              spMlBox.querySelectorAll('[data-spk-lang]').forEach(row => {
+                row.onclick = () => {
+                  const targetLang = row.dataset.spkLang || 'English';
+                  i18n.setActiveSpeakLang(targetLang);
+                  const spoken = i18n.getSentenceTranslation(chosenText, targetLang);
+                  i18n.speakInLanguage(spoken, targetLang, 0.92);
+                  renderSpeakingCard(item, totalCount, cardPos);
+                };
+              });
+            } else {
+              spMlBox.style.display = 'none';
+              spMlBox.innerHTML = '';
+            }
+          }
           if (toneRow) {
             toneRow.querySelectorAll('.sq-tone-btn').forEach(btn => {
               btn.classList.toggle('active', btn.dataset.tone === speakingToneMode);
@@ -4492,7 +4612,7 @@
 
         const updateSpeakingPrompt = () => {
           const spHeaderTitle = document.querySelector('#practiceSpeakingScreen .engine-header-title');
-          if (spHeaderTitle) spHeaderTitle.textContent = 'Practice Speaking';
+          if (spHeaderTitle) spHeaderTitle.textContent = (window.SpeakQuestI18n?.t('speak_title')) || 'Practice Speaking';
           const deck = getSpeakingFilteredDeck();
           let item = null;
           if (speakingPromptIdx === 0 && activeSpeakCat === 'all' && activeLevel === 'beginner') {
@@ -6559,8 +6679,7 @@
         if (rowSettings) {
           rowSettings.onclick = () => {
             if (sounds?.playPop) sounds.playPop();
-            const langEl = document.getElementById('settPageLangVal');
-            if (langEl) langEl.textContent = `App language: ${localStorage.getItem('sq_native_lang') || 'English'}`;
+            if (window.SpeakQuestI18n?.applyLanguage) window.SpeakQuestI18n.applyLanguage();
             const curTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Dark' : 'Light';
             const themeEl = document.getElementById('settPageThemeVal');
             if (themeEl) themeEl.textContent = `Current: ${curTheme} (Light / Dark / System)`;
@@ -6580,15 +6699,85 @@
             ov.classList.add('active');
           }
         });
+        window.openLanguageHubSheet = function() {
+          const i18n = window.SpeakQuestI18n;
+          if (!i18n) return;
+          const renderHub = () => {
+            const curUi = i18n.getLang();
+            const studyList = i18n.getStudyLanguages();
+            const uiLangs = ['English', 'Hindi', 'Marathi', 'Tamil', 'Bengali', 'Telugu'];
+            const studyAll = Object.keys(i18n.STUDY_LANG_META || {});
+            openSqSheet('🌐 Languages & Multi-Study', `
+              <p class="sq-sheet-row-sub" style="margin:0 0 6px;"><strong>1. App Interface Language</strong> (updates all screens instantly)</p>
+              <div class="sq-lang-hub-grid">
+                ${uiLangs.map(l => {
+                  const m = i18n.STUDY_LANG_META?.[l];
+                  return `<button type="button" class="sq-lang-chip-toggle ${l === curUi ? 'selected' : ''}" data-hub-ui="${l}"><span>${m?.flag || '🌐'} ${m?.label || l}</span><span>${l === curUi ? '✓' : ''}</span></button>`;
+                }).join('')}
+              </div>
+              <p class="sq-sheet-row-sub" style="margin:4px 0 6px;"><strong>2. Learn Multiple Languages Together</strong> (${studyList.length} active)</p>
+              <div class="sq-lang-hub-grid">
+                ${studyAll.map(l => {
+                  const m = i18n.STUDY_LANG_META?.[l];
+                  const on = studyList.includes(l);
+                  return `<button type="button" class="sq-lang-chip-toggle ${on ? 'selected' : ''}" data-hub-study="${l}"><span>${m?.flag || '🌐'} ${m?.label || l}</span><span>${on ? '✓' : '+'}</span></button>`;
+                }).join('')}
+              </div>
+              <div class="sq-sheet-row" style="cursor:pointer;" id="hubGuidedLangStepBtn">
+                <div><p class="sq-sheet-row-title">🎯 Open Guided Language Picker</p><p class="sq-sheet-row-sub">Switch using full-screen Step 4 view</p></div>
+                <span>›</span>
+              </div>
+            `);
+            document.querySelectorAll('[data-hub-ui]').forEach(btn => {
+              btn.onclick = () => {
+                const nextLang = btn.dataset.hubUi || 'English';
+                try { localStorage.setItem('sq_native_lang', nextLang); } catch (e) {}
+                i18n.applyLanguage();
+                if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
+                if (typeof window._sqRefreshSpeakingDeck === 'function') window._sqRefreshSpeakingDeck();
+                if (window.SpeakQuestAuthEngine?.refreshProfileUI) window.SpeakQuestAuthEngine.refreshProfileUI();
+                if (sounds?.playPop) sounds.playPop();
+                if (typeof showToast === 'function') showToast(`App language changed to ${nextLang} 🌐`);
+                renderHub();
+              };
+            });
+            document.querySelectorAll('[data-hub-study]').forEach(btn => {
+              btn.onclick = () => {
+                const tLang = btn.dataset.hubStudy || 'English';
+                const beforeLen = i18n.getStudyLanguages().length;
+                const next = i18n.toggleStudyLanguage(tLang);
+                if (next.length === 1 && beforeLen === 1 && next[0] === tLang) {
+                  if (typeof showToast === 'function') showToast('Keep at least 1 language active', '🌐');
+                  return;
+                }
+                if (!next.includes(i18n.getActiveSpeakLang())) i18n.setActiveSpeakLang(next[0]);
+                i18n.applyLanguage();
+                if (typeof window.refreshMultiLevelLessons === 'function') window.refreshMultiLevelLessons();
+                if (typeof window._sqRefreshSpeakingDeck === 'function') window._sqRefreshSpeakingDeck();
+                if (sounds?.playBubble) sounds.playBubble();
+                renderHub();
+              };
+            });
+            document.getElementById('hubGuidedLangStepBtn')?.addEventListener('click', () => {
+              closeSqSheet();
+              const ov = document.getElementById('onboardingOverlay');
+              if (ov) {
+                ov.dataset.editMode = 'lang';
+                i18n.applyLanguage();
+                document.querySelectorAll('#onboardingOverlay .onboarding-step-body').forEach(b => b.classList.remove('active'));
+                document.getElementById('obStepLanguage')?.classList.add('active');
+                ov.classList.add('active');
+              }
+            });
+          };
+          renderHub();
+        };
+
+        document.getElementById('headerLangSwitchBtn')?.addEventListener('click', () => window.openLanguageHubSheet());
+        document.getElementById('profileLangPairDisplay')?.addEventListener('click', () => window.openLanguageHubSheet());
+
         document.getElementById('settPageLangRow')?.addEventListener('click', () => {
-          const ov = document.getElementById('onboardingOverlay');
-          if (ov) {
-            ov.dataset.editMode = 'lang';
-            if (window.SpeakQuestI18n?.applyLanguage) window.SpeakQuestI18n.applyLanguage();
-            document.querySelectorAll('#onboardingOverlay .onboarding-step-body').forEach(b => b.classList.remove('active'));
-            document.getElementById('obStepLanguage')?.classList.add('active');
-            ov.classList.add('active');
-          }
+          window.openLanguageHubSheet();
         });
         const settNotifyToggle = document.getElementById('settPageNotifyToggle');
         if (settNotifyToggle) {

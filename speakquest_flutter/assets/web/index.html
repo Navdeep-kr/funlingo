@@ -115,6 +115,7 @@
 
       <div class="header-actions-group">
         <button type="button" class="sq-kids-gem-pill" id="headerKidsGemPill" title="Quest Points &amp; Rewards" style="display:none;">⭐ <span id="headerKidsGemCount">1250</span></button>
+        <button type="button" class="sq-hdr-lang-btn" id="headerLangSwitchBtn" title="Change Language &amp; Study Languages" aria-label="Change Language"><span>🌐</span><strong>EN</strong></button>
         <div class="header-action-icon-btn sq-bell-btn" id="headerNotifyBtn" title="Notifications" aria-label="Notifications">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -667,6 +668,7 @@
       <!-- Target Sentence Card -->
       <div class="target-sentence-card">
         <h2 class="target-sentence-text" id="targetSentenceDisplay">Can you tell me the way to the metro station?</h2>
+        <div id="speakMultiLangBox" class="sq-ml-box" style="display:none;"></div>
         <div class="speech-feedback-banner" id="speechFeedbackBanner">
           <span id="speechFeedbackText">Listening...</span>
         </div>
@@ -751,6 +753,7 @@
           <span class="vocab-pill-badge example">Example</span>
           <p class="vocab-body-text" id="vocabExampleText">She was <strong>confident</strong> during the interview.</p>
         </div>
+        <div id="vocabMultiLangBox" class="sq-ml-box" style="display:none;"></div>
       </div>
 
       <!-- Exact < > Arrow Footer -->
@@ -813,6 +816,7 @@
             <div class="grammar-example-item"><span class="grammar-example-bullet"></span><span>• We have seen this movie.</span></div>
           </div>
         </div>
+        <div id="grammarMultiLangBox" class="sq-ml-box" style="display:none;"></div>
       </div>
 
       <!-- Exact Full-Width CTA -->
@@ -1690,11 +1694,11 @@
           <span class="menu-chevron-arrow">›</span>
         </div>
         <div class="profile-menu-row">
-          <div class="menu-left-wrap"><span class="menu-icon-pill">🔔</span><div class="sq-sett-txt"><strong>Notifications</strong><small>Lesson, reminder, and updates</small></div></div>
+          <div class="menu-left-wrap"><span class="menu-icon-pill">🔔</span><div class="sq-sett-txt"><strong id="settNotifyTitleText">Notifications</strong><small id="settNotifySubText">Lesson, reminder, and updates</small></div></div>
           <button type="button" class="sq-toggle-switch on" id="settPageNotifyToggle" aria-label="Toggle Notifications"></button>
         </div>
         <div class="profile-menu-row">
-          <div class="menu-left-wrap"><span class="menu-icon-pill">⬇️</span><div class="sq-sett-txt"><strong>Download for Offline</strong><small>Learn without internet</small></div></div>
+          <div class="menu-left-wrap"><span class="menu-icon-pill">⬇️</span><div class="sq-sett-txt"><strong id="settOfflineTitleText">Download for Offline</strong><small id="settOfflineSubText">Learn without internet</small></div></div>
           <button type="button" class="sq-toggle-switch" id="settPageOfflineToggle" aria-label="Toggle Download for Offline"></button>
         </div>
         <div class="profile-menu-row" id="settPageAppearanceRow">
