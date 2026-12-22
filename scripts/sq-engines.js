@@ -4417,6 +4417,110 @@
           };
         }
 
+        const speakMenuBtn = document.getElementById('practiceSpeakingMenuBtn');
+        if (speakMenuBtn) {
+          speakMenuBtn.onclick = () => {
+            if (sounds?.playPop) sounds.playPop();
+            if (typeof window.openSqSheet !== 'function') return;
+            const lvls = [
+              { id: 'beginner', label: '🌱 Beginner' },
+              { id: 'intermediate', label: '🚀 Intermediate' },
+              { id: 'advanced', label: '👑 Advanced' }
+            ];
+            const cats = [
+              { id: 'all', label: 'All Topics' },
+              { id: 'travel', label: 'Travel' },
+              { id: 'work', label: 'Work' },
+              { id: 'daily', label: 'Daily Life' },
+              { id: 'shopping', label: 'Shopping' }
+            ];
+            const navs = [
+              { screen: 'learn', label: '🏠 Home' },
+              { screen: 'learnCourses', label: '📚 Learn' },
+              { screen: 'myProgress', label: '📊 Progress' },
+              { screen: 'myProfile', label: '👤 Profile' },
+              { screen: 'settings', label: '⚙️ Settings' }
+            ];
+            const html = `
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                  <div class="sq-sheet-row-title" style="margin-bottom:8px;">Quick Navigate</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    ${navs.map(n => `<button type="button" class="learn-filter-pill" data-sp-nav="${n.screen}" style="padding:8px 12px;">${n.label}</button>`).join('')}
+                  </div>
+                </div>
+                <div>
+                  <div class="sq-sheet-row-title" style="margin-bottom:8px;">Speaking Prompts</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn-3d btn-primary" id="spMenuNextPrompt" style="flex:1;padding:11px 14px;border-radius:14px;font-size:0.9rem;">Next Sentence ➔</button>
+                    <button type="button" class="learn-filter-pill" id="spMenuRoleplayBtn" style="padding:11px 14px;font-weight:800;">💬 AI Roleplay</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="sq-sheet-row-title" style="margin-bottom:8px;">Difficulty Level</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    ${lvls.map(l => `<button type="button" class="learn-filter-pill ${activeLevel === l.id ? 'active' : ''}" data-sp-lvl="${l.id}" style="padding:8px 12px;">${l.label}</button>`).join('')}
+                  </div>
+                </div>
+                <div>
+                  <div class="sq-sheet-row-title" style="margin-bottom:8px;">Topic Category</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    ${cats.map(c => `<button type="button" class="learn-filter-pill ${activeSpeakCat === c.id ? 'active' : ''}" data-sp-cat="${c.id}" style="padding:8px 12px;">${c.label}</button>`).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+            window.openSqSheet('Speak Menu 🎙️', html);
+            setTimeout(() => {
+              document.querySelectorAll('#sqSheetBody [data-sp-nav]').forEach(b => {
+                b.onclick = () => {
+                  const sc = b.dataset.spNav;
+                  if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+                  if (sc === 'settings') {
+                    document.getElementById('menuRowSettings')?.click();
+                  } else {
+                    switchScreen(sc);
+                  }
+                };
+              });
+              document.getElementById('spMenuNextPrompt')?.addEventListener('click', () => {
+                speakingPromptIdx++;
+                updateSpeakingPrompt();
+                if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+                if (sounds?.playBubble) sounds.playBubble();
+              });
+              document.getElementById('spMenuRoleplayBtn')?.addEventListener('click', () => {
+                if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+                document.getElementById('openRoleplayFromSpeakBtn')?.click();
+              });
+              document.querySelectorAll('#sqSheetBody [data-sp-lvl]').forEach(b => {
+                b.onclick = () => {
+                  const targetLvl = b.dataset.spLvl;
+                  if (window.SpeakQuestAuthEngine && !window.SpeakQuestAuthEngine.canAccessLevel(targetLvl)) {
+                    if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+                    window.SpeakQuestAuthEngine.promptUpgrade('Create a free account to unlock Intermediate & Advanced levels!');
+                    return;
+                  }
+                  speakingPromptIdx = 0;
+                  applyGlobalLevel(targetLvl, true);
+                  updateSpeakingPrompt();
+                  if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+                  if (sounds?.playPop) sounds.playPop();
+                };
+              });
+              document.querySelectorAll('#sqSheetBody [data-sp-cat]').forEach(b => {
+                b.onclick = () => {
+                  activeSpeakCat = b.dataset.spCat || 'all';
+                  speakingPromptIdx = 0;
+                  updateSpeakingPrompt();
+                  if (typeof window.closeSqSheet === 'function') window.closeSqSheet();
+                  if (sounds?.playPop) sounds.playPop();
+                };
+              });
+            }, 20);
+          };
+        }
+
         const micRecoveryBtn = document.getElementById('speakingMicRecoveryBtn');
         if (micRecoveryBtn) {
           micRecoveryBtn.onclick = () => {

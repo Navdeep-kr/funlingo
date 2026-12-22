@@ -188,8 +188,11 @@
 
 
 
-    html, body {
+    html {
       overscroll-behavior-y: contain;
+    }
+
+    html, body {
       -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -12737,7 +12740,7 @@
       padding: 0 !important;
       overflow: visible !important;
       overflow-x: clip !important;
-      overscroll-behavior-y: contain !important;
+      overscroll-behavior-y: auto !important;
       touch-action: pan-y !important;
       background: #EDE8FC !important;
       -webkit-tap-highlight-color: transparent !important;
@@ -15205,7 +15208,7 @@
       background: #F4EFFE !important;
       overflow: visible !important;
       overflow-x: clip !important;
-      overscroll-behavior-y: contain !important;
+      overscroll-behavior-y: auto !important;
       touch-action: pan-y !important;
       -webkit-tap-highlight-color: transparent !important;
     }
@@ -22782,10 +22785,17 @@
       --sq-bp-gold: #FDE047;
     }
 
+    html {
+      overflow-x: clip !important;
+      overflow-y: auto !important;
+    }
     body {
       background: linear-gradient(180deg, #F3EEFF 0%, #FAF8FF 100%) !important;
       color: var(--sq-bp-navy);
-      overflow-x: hidden !important;
+      overflow: visible !important;
+      overflow-x: clip !important;
+      overflow-y: visible !important;
+      overscroll-behavior-y: auto !important;
     }
     .app-shell {
       background: linear-gradient(180deg, #F3EEFF 0%, #FAF8FF 100%) !important;
