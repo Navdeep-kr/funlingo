@@ -3584,37 +3584,33 @@ const DAILY_MOTIVATIONS = [
       }
       const activeNav = document.querySelector(`.nav-item[data-nav="${screenName}"]`);
       if (activeNav) activeNav.classList.add('active');
-      if (screenName === 'learnCourses') {
+      if (['learnCourses', 'courseDetail', 'videoLesson', 'listenLearn', 'vocabBuilder', 'grammarEasy', 'realConversations', 'gamesArena'].includes(screenName)) {
         const navLearn = document.getElementById('navItemLearn');
         if (navLearn) navLearn.classList.add('active');
-      }
-      if (screenName === 'practiceSpeaking') {
+      } else if (screenName === 'practiceSpeaking' || screenName === 'speakingResult') {
         const navPrac = document.getElementById('navItemPractice');
         if (navPrac) navPrac.classList.add('active');
-      }
-      if (screenName === 'myProgress') {
+      } else if (['myProgress', 'fluencyChallenge', 'dailyStreak', 'rewards'].includes(screenName)) {
         const navProg = document.getElementById('navItemProgress');
         if (navProg) navProg.classList.add('active');
-      }
-      if (screenName === 'myProfile') {
+      } else if (['myProfile', 'myPlan', 'notifications', 'settings'].includes(screenName)) {
         const navProf = document.getElementById('navItemMore');
         if (navProf) navProf.classList.add('active');
       }
 
       // Top brand header ONLY on Screen 8 (Home)
       document.body.classList.toggle('sq-on-home', screenName === 'learn');
-      document.body.classList.toggle('sq-on-tabbar', screenName === 'learn' || screenName === 'learnCourses');
+      document.body.classList.add('sq-on-tabbar');
       const appHeader = document.querySelector('.app-header');
       if (appHeader) {
         appHeader.style.display = (screenName === 'learn') ? 'flex' : 'none';
       }
 
-      // Bottom capsule dock ONLY on Screen 8 (Home) and Screen 9 (Learn)
+      // Bottom capsule dock visible across all app pages
       const bottomNav = document.querySelector('.bottom-nav');
       if (bottomNav) {
-        const showTabBar = (screenName === 'learn' || screenName === 'learnCourses');
-        bottomNav.style.display = showTabBar ? 'grid' : 'none';
-        document.body.classList.toggle('in-lesson', !showTabBar);
+        bottomNav.style.display = 'grid';
+        document.body.classList.remove('in-lesson');
       }
 
 
