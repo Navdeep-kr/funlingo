@@ -1070,10 +1070,10 @@
         </div>
 
         <div class="sq-profile-name-row">
-          <h1 class="profile-user-name" id="profileUserNameDisplay" style="margin:0;">Navdeep Kr.</h1>
+          <h1 class="profile-user-name" id="profileUserNameDisplay" style="margin:0;">SpeakQuest Learner</h1>
           <span class="sq-acct-status-pill" id="profileAccountBadge" style="display:none;">Verified</span>
         </div>
-        <p class="sq-profile-handle-line" id="profileHandleDisplay" style="display:none;">@navdeep</p>
+        <p class="sq-profile-handle-line" id="profileHandleDisplay" style="display:none;">@learner</p>
         <p class="sq-profile-bio-text" id="profileBioDisplay" style="display:none;"></p>
         <div class="sq-profile-lang-pill" id="profileLangPairDisplay" style="display:none;"></div>
 
@@ -4152,6 +4152,28 @@
       <div style="display:flex; gap:8px;">
         <button type="button" class="sq-master-toggle-btn" id="authBackToLoginBtn">← Back</button>
         <button type="submit" class="btn-3d btn-primary" style="flex:1; padding:12px; border-radius:999px; font-weight:900;">Reset Password</button>
+      </div>
+    </form>
+
+    <!-- SOCIAL QUICK PROFILE PANEL (GOOGLE / APPLE) -->
+    <form id="sqSocialForm" class="sq-auth-form" style="display:none;">
+      <div class="sq-auth-trial-note" id="authSocialProviderBanner" style="margin-bottom:4px;">
+        <strong id="authSocialProviderTitle">Continue with Google</strong><br>
+        <span id="authSocialProviderSub">Enter your name &amp; email to save your personal profile on this device.</span>
+      </div>
+      <div id="authSocialSavedWrap" style="display:none; flex-direction:column; gap:6px; margin-bottom:4px;"></div>
+      <div class="sq-auth-field">
+        <label for="authSocialName">Your Full Name</label>
+        <input type="text" id="authSocialName" class="sq-input-field" maxlength="28" placeholder="Aarav Sharma" required>
+      </div>
+      <div class="sq-auth-field">
+        <label for="authSocialEmail">Email Address</label>
+        <input type="email" id="authSocialEmail" class="sq-input-field" maxlength="64" placeholder="you@gmail.com" required>
+      </div>
+      <p class="sq-auth-error" id="authSocialError" style="display:none;"></p>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="sq-master-toggle-btn" id="authSocialBackBtn">← Back</button>
+        <button type="submit" class="btn-3d btn-primary" id="authSocialSubmitBtn" style="flex:1; padding:12px; border-radius:999px; font-weight:900;">Continue &amp; Save Profile ➔</button>
       </div>
     </form>
 

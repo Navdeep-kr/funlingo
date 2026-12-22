@@ -189,7 +189,7 @@
       }
     },
 
-    async signUp({ name, handle, email, password, secQ, secA, migrateGuest }) {
+    async signUp({ name, handle, email, password, secQ, secA, migrateGuest, provider, stayInOnboarding }) {
       const cleanName = String(name || '').trim();
       const cleanHandle = sanitizeHandle(handle);
       const cleanEmail = String(email || '').trim().toLowerCase();
@@ -252,6 +252,7 @@
         nativeLang: startingProgress.sq_native_lang,
         targetFocus: startingProgress.sq_target_focus,
         avatar: startingProgress.sq_user_avatar || 'assets/speakquest/avatar_navdeep_clean.png',
+        provider: provider || 'email',
         level: startingProgress.sq_user_level || 'beginner',
         xp: parseInt(startingProgress.sq_user_xp || '0', 10),
         createdAt: Date.now(),
@@ -265,15 +266,17 @@
         localStorage.removeItem('sq_guest_mode');
         localStorage.removeItem('sq_guest_games_played');
         localStorage.removeItem('sq_guest_rp_turns');
-        localStorage.setItem('funlingo_has_onboarded', 'true');
-        localStorage.setItem('sq_onboarding_done', 'true');
+        if (!stayInOnboarding) {
+          localStorage.setItem('funlingo_has_onboarded', 'true');
+          localStorage.setItem('sq_onboarding_done', 'true');
+        }
       } catch (e) {}
 
       restoreProgress(startingProgress);
       refreshAllAppViews();
       this.closeAuthModal();
       const ob = document.getElementById('onboardingOverlay');
-      if (ob) ob.classList.remove('active');
+      if (ob && !stayInOnboarding) ob.classList.remove('active');
       if (typeof showToast === 'function') showToast(`Welcome, ${cleanName}! Account created 🎉`);
       return { ok: true, account: reg[newId] };
     },
@@ -473,32 +476,126 @@
       }
     },
 
-    async socialQuickSignIn(provider) {
-      const cleanName = provider === 'apple' ? 'SpeakQuest Learner' : 'Navdeep Kr.';
-      const handle = provider === 'apple' ? 'apple_learner' : 'navdeep_kr';
-      const email = provider === 'apple' ? 'learner@icloud.local' : 'navdeep@speakquest.local';
+    async socialQuickSignIn(provider, opts = {}) {
+      const prov = provider === 'apple' ? 'apple' : 'google';
+      const cleanName = String(opts.name || '').trim();
+      const cleanEmail = String(opts.email || '').trim().toLowerCase();
       const reg = this.getRegistry();
-      const existing = Object.values(reg).find(a => a.email === email || a.handle === handle);
+
+      // If no user details supplied, check for an existing saved profile for this provider;
+      // otherwise open the user-entered quick-connect form (no hardcoded demo account).
+      if (!cleanName || !cleanEmail) {
+        const savedForProvider = Object.values(reg).find(a => a.provider === prov);
+        if (!savedForProvider) {
+          this.openSocialAuthModal(prov, opts.onSuccess);
+          return null;
+        }
+        try {
+          localStorage.setItem(ACTIVE_ID_KEY, savedForProvider.id);
+          localStorage.removeItem('sq_guest_mode');
+        } catch (e) {}
+        restoreProgress(savedForProvider.progress || {});
+        refreshAllAppViews();
+        if (typeof showToast === 'function') showToast(`Signed in as ${savedForProvider.name} ✓`);
+        return savedForProvider;
+      }
+
+      if (cleanName.length < 2) return { ok: false, error: 'Please enter your full name (2+ characters).' };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return { ok: false, error: 'Please enter a valid email address.' };
+
+      const existing = Object.values(reg).find(a => a.email === cleanEmail);
       if (existing) {
+        this.persistActiveVault();
         try {
           localStorage.setItem(ACTIVE_ID_KEY, existing.id);
           localStorage.removeItem('sq_guest_mode');
+          if (!opts.stayInOnboarding) {
+            localStorage.setItem('funlingo_has_onboarded', 'true');
+            localStorage.setItem('sq_onboarding_done', 'true');
+          }
         } catch (e) {}
         restoreProgress(existing.progress || {});
         refreshAllAppViews();
+        this.closeAuthModal();
         if (typeof showToast === 'function') showToast(`Signed in as ${existing.name} ✓`);
         return existing;
       }
+
+      let baseHandle = sanitizeHandle(cleanName) || 'learner';
+      if (baseHandle.length < 3) baseHandle = (baseHandle + '_sq').slice(0, 20);
+      let candidateHandle = baseHandle;
+      let suffix = 2;
+      while (Object.values(reg).some(a => a.handle === candidateHandle)) {
+        candidateHandle = `${baseHandle.slice(0, 16)}${suffix++}`;
+      }
+
       const res = await this.signUp({
         name: cleanName,
-        handle,
-        email,
-        password: provider + '_quick_pass_123',
+        handle: candidateHandle,
+        email: cleanEmail,
+        password: randomSalt() + '_spq',
         secQ: 'school',
-        secA: 'speakquest',
-        migrateGuest: true
+        secA: randomSalt(),
+        migrateGuest: true,
+        provider: prov,
+        stayInOnboarding: !!opts.stayInOnboarding
       });
+      if (!res.ok) return res;
       return res.account || null;
+    },
+
+    openSocialAuthModal(provider, onSuccess) {
+      const prov = provider === 'apple' ? 'apple' : 'google';
+      this._pendingSocialProvider = prov;
+      this._pendingSocialOnSuccess = typeof onSuccess === 'function' ? onSuccess : null;
+      this.closeWelcomeLanding();
+      const modal = document.getElementById('sqAuthModal');
+      if (!modal) return;
+      this.setAuthTab('social');
+
+      const titleEl = document.getElementById('authSocialProviderTitle');
+      const subEl = document.getElementById('authSocialProviderSub');
+      const emailEl = document.getElementById('authSocialEmail');
+      const nameEl = document.getElementById('authSocialName');
+      const errEl = document.getElementById('authSocialError');
+      const savedWrap = document.getElementById('authSocialSavedWrap');
+
+      if (titleEl) titleEl.textContent = prov === 'apple' ? 'Continue with Apple' : 'Continue with Google';
+      if (subEl) subEl.textContent = 'Enter your name & email to create or load your personal profile on this device.';
+      if (emailEl) {
+        emailEl.value = '';
+        emailEl.placeholder = prov === 'apple' ? 'you@icloud.com' : 'you@gmail.com';
+      }
+      if (nameEl) nameEl.value = localStorage.getItem('sq_user_name') || '';
+      if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+
+      if (savedWrap) {
+        const accounts = Object.values(this.getRegistry());
+        if (accounts.length) {
+          savedWrap.style.display = 'flex';
+          savedWrap.innerHTML = accounts.slice(0, 3).map(a => `
+            <button type="button" class="sq-social-auth-btn" data-quick-acct="${a.id}" style="padding:10px 12px; font-size:0.86rem; justify-content:space-between;">
+              <span>👤 ${escapeHtml(a.name)} (@${escapeHtml(a.handle)})</span>
+              <span style="color:#6D28D9; font-weight:900;">Use ➔</span>
+            </button>
+          `).join('');
+          savedWrap.querySelectorAll('[data-quick-acct]').forEach(btn => {
+            btn.onclick = () => {
+              this.switchAccount(btn.dataset.quickAcct);
+              this.closeAuthModal();
+              const cb = this._pendingSocialOnSuccess;
+              this._pendingSocialOnSuccess = null;
+              if (cb) cb();
+            };
+          });
+        } else {
+          savedWrap.style.display = 'none';
+          savedWrap.innerHTML = '';
+        }
+      }
+
+      modal.classList.add('active');
+      if (window.sounds?.playBubble) window.sounds.playBubble();
     },
 
     openAuthModal(initialTab = 'signup') {
@@ -525,11 +622,22 @@
       const signUpF = document.getElementById('sqSignUpForm');
       const loginF = document.getElementById('sqLoginForm');
       const forgotF = document.getElementById('sqForgotForm');
+      const socialF = document.getElementById('sqSocialForm');
       const tabsBar = document.getElementById('sqAuthTabs');
-      ['authSignUpError', 'authLoginError', 'authForgotError'].forEach(id => {
+      ['authSignUpError', 'authLoginError', 'authForgotError', 'authSocialError'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.style.display = 'none'; el.textContent = ''; }
       });
+
+      if (tab === 'social') {
+        if (tabsBar) tabsBar.style.display = 'none';
+        if (signUpF) signUpF.style.display = 'none';
+        if (loginF) loginF.style.display = 'none';
+        if (forgotF) forgotF.style.display = 'none';
+        if (socialF) socialF.style.display = 'flex';
+        return;
+      }
+      if (socialF) socialF.style.display = 'none';
 
       if (tab === 'forgot') {
         if (tabsBar) tabsBar.style.display = 'none';
@@ -802,10 +910,39 @@
       });
     }
 
+    // Social Quick Profile submit (Google / Apple user-entered profile)
+    document.getElementById('sqSocialForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('authSocialError');
+      const inOb = !!document.getElementById('onboardingOverlay')?.classList.contains('active');
+      const prov = AuthEngine._pendingSocialProvider || 'google';
+      const out = await AuthEngine.socialQuickSignIn(prov, {
+        name: document.getElementById('authSocialName')?.value,
+        email: document.getElementById('authSocialEmail')?.value,
+        stayInOnboarding: inOb
+      });
+      if (out && out.ok === false && out.error) {
+        if (errEl) { errEl.textContent = out.error; errEl.style.display = 'block'; }
+        return;
+      }
+      const cb = AuthEngine._pendingSocialOnSuccess;
+      AuthEngine._pendingSocialOnSuccess = null;
+      if (cb) cb();
+    });
+    document.getElementById('authSocialBackBtn')?.addEventListener('click', () => {
+      if (document.getElementById('onboardingOverlay')?.classList.contains('active')) {
+        AuthEngine.closeAuthModal();
+      } else {
+        AuthEngine.setAuthTab('signup');
+      }
+    });
+
     // Sign Up submit
     document.getElementById('sqSignUpForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('authSignUpError');
+      const onObAccount = !!document.getElementById('onboardingOverlay')?.classList.contains('active')
+        && !!document.getElementById('obStepAccount')?.classList.contains('active');
       const res = await AuthEngine.signUp({
         name: document.getElementById('authSignUpName')?.value,
         handle: document.getElementById('authSignUpHandle')?.value,
@@ -813,11 +950,17 @@
         password: document.getElementById('authSignUpPassword')?.value,
         secQ: document.getElementById('authSignUpSecQ')?.value,
         secA: document.getElementById('authSignUpSecA')?.value,
-        migrateGuest: !!document.getElementById('authMigrateGuestChk')?.checked
+        migrateGuest: !!document.getElementById('authMigrateGuestChk')?.checked,
+        stayInOnboarding: onObAccount
       });
       if (!res.ok && errEl) {
         errEl.textContent = res.error;
         errEl.style.display = 'block';
+        return;
+      }
+      if (res.ok && onObAccount) {
+        document.querySelectorAll('#onboardingOverlay .onboarding-step-body').forEach(b => b.classList.remove('active'));
+        document.getElementById('obStepGoal')?.classList.add('active');
       }
     });
 

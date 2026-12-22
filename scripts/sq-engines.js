@@ -231,16 +231,26 @@
         showObStep(signedIn ? stepGoal : stepAcct);
       });
 
-      document.getElementById('obGoogleBtn')?.addEventListener('click', async () => {
-        if (window.SpeakQuestAuthEngine?.socialQuickSignIn) await window.SpeakQuestAuthEngine.socialQuickSignIn('google');
-        if (overlay) overlay.classList.add('active');
-        showObStep(stepGoal);
-      });
-      document.getElementById('obAppleBtn')?.addEventListener('click', async () => {
-        if (window.SpeakQuestAuthEngine?.socialQuickSignIn) await window.SpeakQuestAuthEngine.socialQuickSignIn('apple');
-        if (overlay) overlay.classList.add('active');
-        showObStep(stepGoal);
-      });
+      const handleSocialAuthClick = async (provider) => {
+        const auth = window.SpeakQuestAuthEngine;
+        if (!auth) { showObStep(stepGoal); return; }
+        const reg = auth.getRegistry ? auth.getRegistry() : {};
+        const existing = Object.values(reg).find(a => a.provider === provider);
+        if (existing) {
+          await auth.socialQuickSignIn(provider, { name: existing.name, email: existing.email, stayInOnboarding: true });
+          if (overlay) overlay.classList.add('active');
+          showObStep(stepGoal);
+          return;
+        }
+        if (typeof auth.openSocialAuthModal === 'function') {
+          auth.openSocialAuthModal(provider, () => {
+            if (overlay) overlay.classList.add('active');
+            showObStep(stepGoal);
+          });
+        }
+      };
+      document.getElementById('obGoogleBtn')?.addEventListener('click', () => handleSocialAuthClick('google'));
+      document.getElementById('obAppleBtn')?.addEventListener('click', () => handleSocialAuthClick('apple'));
       document.getElementById('obGuestContinueBtn')?.addEventListener('click', () => {
         if (window.SpeakQuestAuthEngine?.enterGuestTrial) window.SpeakQuestAuthEngine.enterGuestTrial();
         if (overlay) overlay.classList.add('active');
