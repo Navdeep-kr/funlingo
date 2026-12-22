@@ -5185,28 +5185,48 @@
           };
         }
 
-        // Screen 15: Load & Sync Profile Info (Name, Avatar, Level)
-        const AVATAR_OPTIONS = [
-          'assets/speakquest/avatar_navdeep_clean.png',
-          'assets/speakquest/kids_avatar_explorer.png',
-          'assets/speakquest/welcome_girl_art.png',
-          'assets/speakquest/character_master.png',
-          'assets/speakquest/header_avatar_exact.png'
-        ];
+        // Screen 15: Load & Sync Profile Info (Name, Uploaded Photo Only After Auth + Upload, Level)
         function syncProfileIdentityUI() {
+          const isSignedIn = !!(window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.getActiveAccountId());
           const savedName = localStorage.getItem('sq_user_name') || 'SpeakQuest Learner';
-          const savedAvatar = localStorage.getItem('sq_user_avatar') || AVATAR_OPTIONS[0];
+          const rawAvatar = (localStorage.getItem('sq_user_avatar') || '').trim();
+          const hasUploadedPhoto = isSignedIn && !!rawAvatar && (
+            rawAvatar.startsWith('data:image/') ||
+            rawAvatar.startsWith('blob:') ||
+            rawAvatar.startsWith('http')
+          );
           const savedLvl = localStorage.getItem('sq_user_level') || 'beginner';
           const lvlNames = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 
           const nameEl = document.getElementById('profileUserNameDisplay');
           const heroImg = document.getElementById('profileHeroAvatarImg');
+          const heroPlaceholder = document.getElementById('profileHeroPlaceholderSvg');
           const headerImg = document.querySelector('#headerProfileAvatarBtn img');
+          const headerPlaceholder = document.getElementById('headerProfilePlaceholderSvg');
           const levelValEl = document.getElementById('profileLevelTextVal');
 
           if (nameEl) nameEl.textContent = savedName;
-          if (heroImg) heroImg.src = savedAvatar;
-          if (headerImg) headerImg.src = savedAvatar;
+          if (heroImg) {
+            if (hasUploadedPhoto) {
+              heroImg.src = rawAvatar;
+              heroImg.style.display = 'block';
+            } else {
+              heroImg.removeAttribute('src');
+              heroImg.style.display = 'none';
+            }
+          }
+          if (heroPlaceholder) heroPlaceholder.style.display = hasUploadedPhoto ? 'none' : 'block';
+
+          if (headerImg) {
+            if (hasUploadedPhoto) {
+              headerImg.src = rawAvatar;
+              headerImg.style.display = 'block';
+            } else {
+              headerImg.removeAttribute('src');
+              headerImg.style.display = 'none';
+            }
+          }
+          if (headerPlaceholder) headerPlaceholder.style.display = hasUploadedPhoto ? 'none' : 'block';
           if (levelValEl) levelValEl.textContent = lvlNames[savedLvl] || 'Beginner';
         }
         window.syncProfileIdentityUI = syncProfileIdentityUI;
@@ -5300,11 +5320,7 @@
 
           // Master Blueprint 24-Screen Visual System (clean light surface by default)
           document.documentElement.removeAttribute('data-kids');
-
-          const headerAvatarImg = document.querySelector('#headerProfileAvatarBtn img');
-          if (headerAvatarImg) {
-            headerAvatarImg.src = localStorage.getItem('sq_user_avatar') || 'assets/speakquest/avatar_navdeep_clean.png';
-          }
+          syncProfileIdentityUI();
 
           // Update Home Daily Goal card live (blueprint baseline 1/2 -> 2/2 when finishing another lesson)
           const doneModsMap = (() => { try { return JSON.parse(localStorage.getItem('sq_course_modules_done') || '{}') || {}; } catch(e) { return {}; } })();
@@ -5970,14 +5986,20 @@
           };
         }
 
-        // 1. Edit Profile Sheet (Name, @handle, Bio, Languages, Avatar, Fluency Level)
+        // 1. Edit Profile Sheet (Name, @handle, Bio, Languages, Real Photo Upload, Fluency Level)
         function openEditProfileSheet() {
+          const isSignedIn = !!(window.SpeakQuestAuthEngine && window.SpeakQuestAuthEngine.getActiveAccountId());
+          if (!isSignedIn && window.SpeakQuestAuthEngine?.openAuthModal) {
+            window.SpeakQuestAuthEngine.openAuthModal('signup');
+            return;
+          }
           const curName = localStorage.getItem('sq_user_name') || 'SpeakQuest Learner';
           const curHandle = localStorage.getItem('sq_user_handle') || (window.SpeakQuestAuthEngine?.getCurrentAccount()?.handle) || '';
           const curBio = localStorage.getItem('sq_user_bio') || 'Practicing spoken English every day on SpeakQuest.';
           const curNative = localStorage.getItem('sq_native_lang') || 'Hindi';
           const curFocus = localStorage.getItem('sq_target_focus') || 'Spoken English';
-          const curAvatar = localStorage.getItem('sq_user_avatar') || AVATAR_OPTIONS[0];
+          const rawSavedAvatar = (localStorage.getItem('sq_user_avatar') || '').trim();
+          const curAvatar = (rawSavedAvatar.startsWith('data:image/') || rawSavedAvatar.startsWith('blob:') || rawSavedAvatar.startsWith('http')) ? rawSavedAvatar : '';
           const curLvl = localStorage.getItem('sq_user_level') || 'intermediate';
 
           openSqSheet('Edit Profile ✏️', `
@@ -6008,13 +6030,17 @@
               </div>
             </div>
             <div>
-              <label style="font-size: 0.78rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 6px;">Choose Avatar</label>
-              <div class="sq-avatar-picker-grid">
-                ${AVATAR_OPTIONS.map((src, idx) => `
-                  <div class="sq-avatar-choice ${curAvatar === src ? 'selected' : ''}" data-avatar-src="${src}">
-                    <img src="${src}" alt="Avatar ${idx + 1}">
-                  </div>
-                `).join('')}
+              <label style="font-size: 0.78rem; font-weight: 800; color: #64748B; display: block; margin-bottom: 6px;">Profile Photo</label>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="profile-avatar-frame" style="width:58px; height:58px; flex-shrink:0;">
+                  <img id="editProfilePhotoPreviewImg" src="${curAvatar}" alt="Preview" style="display:${curAvatar ? 'block' : 'none'}; width:100%; height:100%; object-fit:cover; border-radius:50%;">
+                  <svg class="sq-avatar-placeholder-svg" id="editProfilePhotoPlaceholder" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:${curAvatar ? 'none' : 'block'};"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+                  <input type="file" id="editProfilePhotoInput" accept="image/*" style="display:none;">
+                  <button type="button" class="sq-master-toggle-btn completed" id="editProfileUploadBtn" style="padding:8px 12px;">📷 Upload Photo</button>
+                  <button type="button" class="sq-master-toggle-btn" id="editProfileRemovePhotoBtn" style="padding:8px 12px; display:${curAvatar ? 'inline-flex' : 'none'};">Remove</button>
+                </div>
               </div>
             </div>
             <div>
@@ -6031,13 +6057,59 @@
           let pickedAvatar = curAvatar;
           let pickedLvl = curLvl;
 
-          sheetBody.querySelectorAll('.sq-avatar-choice').forEach(el => {
-            el.onclick = () => {
-              sheetBody.querySelectorAll('.sq-avatar-choice').forEach(a => a.classList.remove('selected'));
-              el.classList.add('selected');
-              pickedAvatar = el.dataset.avatarSrc;
-              if (sounds?.playPop) sounds.playPop();
+          const previewImg = document.getElementById('editProfilePhotoPreviewImg');
+          const previewPlaceholder = document.getElementById('editProfilePhotoPlaceholder');
+          const removePhotoBtn = document.getElementById('editProfileRemovePhotoBtn');
+          const photoInput = document.getElementById('editProfilePhotoInput');
+          const updatePhotoPreview = (dataUrl) => {
+            pickedAvatar = dataUrl || '';
+            if (previewImg) {
+              if (pickedAvatar) {
+                previewImg.src = pickedAvatar;
+                previewImg.style.display = 'block';
+              } else {
+                previewImg.removeAttribute('src');
+                previewImg.style.display = 'none';
+              }
+            }
+            if (previewPlaceholder) previewPlaceholder.style.display = pickedAvatar ? 'none' : 'block';
+            if (removePhotoBtn) removePhotoBtn.style.display = pickedAvatar ? 'inline-flex' : 'none';
+          };
+
+          document.getElementById('editProfileUploadBtn')?.addEventListener('click', () => {
+            photoInput?.click();
+          });
+          removePhotoBtn?.addEventListener('click', () => {
+            updatePhotoPreview('');
+            if (photoInput) photoInput.value = '';
+            if (sounds?.playPop) sounds.playPop();
+          });
+          photoInput?.addEventListener('change', (ev) => {
+            const file = ev.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              const rawData = String(reader.result || '');
+              const img = new Image();
+              img.onload = () => {
+                try {
+                  const maxSide = 256;
+                  const scale = Math.min(1, maxSide / Math.max(img.width || maxSide, img.height || maxSide));
+                  const cw = Math.max(1, Math.round(img.width * scale));
+                  const ch = Math.max(1, Math.round(img.height * scale));
+                  const canvas = document.createElement('canvas');
+                  canvas.width = cw;
+                  canvas.height = ch;
+                  canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+                  updatePhotoPreview(canvas.toDataURL('image/jpeg', 0.85));
+                } catch (err) {
+                  updatePhotoPreview(rawData);
+                }
+              };
+              img.onerror = () => updatePhotoPreview(rawData);
+              img.src = rawData;
             };
+            reader.readAsDataURL(file);
           });
 
           sheetBody.querySelectorAll('[data-edit-lvl]').forEach(btn => {
@@ -6063,7 +6135,11 @@
                 localStorage.setItem('sq_user_bio', bioVal);
                 localStorage.setItem('sq_native_lang', nativeVal);
                 localStorage.setItem('sq_target_focus', focusVal);
-                localStorage.setItem('sq_user_avatar', pickedAvatar);
+                if (pickedAvatar) {
+                  localStorage.setItem('sq_user_avatar', pickedAvatar);
+                } else {
+                  localStorage.removeItem('sq_user_avatar');
+                }
                 localStorage.setItem('sq_user_level', pickedLvl);
               } catch (e) {}
               syncProfileIdentityUI();

@@ -123,8 +123,9 @@
           <span class="sq-bell-dot" aria-hidden="true"></span>
         </div>
 
-        <div class="header-action-icon-btn" id="headerProfileAvatarBtn" title="Profile &amp; Account">
-          <img src="assets/speakquest/avatar_navdeep_clean.png" alt="Profile">
+        <div class="header-action-icon-btn" id="headerProfileAvatarBtn" title="Profile &amp; Account" aria-label="Profile &amp; Account">
+          <img id="headerProfileAvatarImg" src="" alt="Profile" style="display:none;">
+          <svg class="sq-avatar-placeholder-svg" id="headerProfilePlaceholderSvg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </div>
       </div>
 
@@ -1065,8 +1066,9 @@
       <div id="profileMemberContent">
       <div class="profile-hero-section sq-profile-hero-clean">
         <div class="profile-avatar-frame" id="profileAvatarFrameBtn" style="cursor: pointer;" title="Edit Profile">
-          <img src="assets/speakquest/avatar_navdeep_clean.png" alt="Learner Profile" id="profileHeroAvatarImg">
-          <span class="profile-edit-badge" id="profileEditTriggerBtn" title="Edit Name & Avatar">✏️</span>
+          <img src="" alt="Learner Profile" id="profileHeroAvatarImg" style="display:none;">
+          <svg class="sq-avatar-placeholder-svg lg" id="profileHeroPlaceholderSvg" viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span class="profile-edit-badge" id="profileEditTriggerBtn" title="Edit Name &amp; Photo">✏️</span>
         </div>
 
         <div class="sq-profile-name-row">

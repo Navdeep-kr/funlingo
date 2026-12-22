@@ -251,7 +251,7 @@
         bio: startingProgress.sq_user_bio,
         nativeLang: startingProgress.sq_native_lang,
         targetFocus: startingProgress.sq_target_focus,
-        avatar: startingProgress.sq_user_avatar || 'assets/speakquest/avatar_navdeep_clean.png',
+        avatar: startingProgress.sq_user_avatar || '',
         provider: provider || 'email',
         level: startingProgress.sq_user_level || 'beginner',
         xp: parseInt(startingProgress.sq_user_xp || '0', 10),

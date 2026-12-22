@@ -1,5 +1,5 @@
-// SpeakQuest Network-First PWA Service Worker v80
-const CACHE_NAME = 'speakquest-pwa-v80';
+// SpeakQuest Network-First PWA Service Worker v81
+const CACHE_NAME = 'speakquest-pwa-v81';
 const ASSETS = [
   './',
   './index.html',
@@ -18,14 +18,10 @@ const ASSETS = [
   './icon-512.svg',
   './screenshot-1.png',
   './screenshot-2.png',
-  './assets/speakquest/avatar_navdeep_clean.png',
-  './assets/speakquest/character_master.png',
   './assets/speakquest/conv_airport_clean.png',
   './assets/speakquest/course_cafe_clean.png',
-  './assets/speakquest/header_avatar_exact.png',
   './assets/speakquest/hero_banner_exact.png',
   './assets/speakquest/hero_banner_master.png',
-  './assets/speakquest/kids_avatar_explorer.png',
   './assets/speakquest/kids_bear_balloon.png',
   './assets/speakquest/kids_closet_spotlight.png',
   './assets/speakquest/kids_hatch_dino.png',
@@ -55,7 +51,6 @@ const ASSETS = [
   './assets/speakquest/track_grammar_clean.png',
   './assets/speakquest/track_vocab_clean.png',
   './assets/speakquest/trophy_challenge_clean.png',
-  './assets/speakquest/welcome_girl_art.png',
   './assets/speakquest/welcome_hero_clean.png',
   './assets/speakquest/welcome_screen2_clean.png'
 ];

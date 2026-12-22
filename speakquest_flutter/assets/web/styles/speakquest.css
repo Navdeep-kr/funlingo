@@ -22989,7 +22989,13 @@
     .app-header .sq-brand-wordmark span { color: #7C3AED !important; background: none !important; -webkit-text-fill-color: #7C3AED !important; }
     .app-header #headerNotifyBtn { background: transparent !important; border: none !important; box-shadow: none !important; color: #4C1D95 !important; }
     .app-header #headerNotifyBtn svg { stroke: #4C1D95 !important; fill: #4C1D95 !important; }
-    .app-header #headerProfileAvatarBtn { width: 36px !important; height: 36px !important; border: 2px solid #FFFFFF !important; box-shadow: 0 4px 12px rgba(76, 29, 149, 0.22) !important; }
+    .app-header #headerProfileAvatarBtn { width: 36px !important; height: 36px !important; border: 2px solid #FFFFFF !important; box-shadow: 0 4px 12px rgba(76, 29, 149, 0.22) !important; background: #EDE9FE !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+    .app-header #headerProfileAvatarBtn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .profile-avatar-frame { display: flex !important; align-items: center !important; justify-content: center !important; }
+    .sq-avatar-placeholder-svg { color: #6D28D9; display: block; flex-shrink: 0; }
+    html[data-theme="dark"] .app-header #headerProfileAvatarBtn { background: #2E1E59 !important; border-color: rgba(196, 181, 253, 0.35) !important; }
+    html[data-theme="dark"] .profile-avatar-frame { background: #2E1E59 !important; border-color: rgba(196, 181, 253, 0.35) !important; }
+    html[data-theme="dark"] .sq-avatar-placeholder-svg { color: #DDD6FE; }
 
     .bottom-nav.sq-dock-wrap { background: linear-gradient(180deg, rgba(245, 242, 255, 0) 0%, rgba(245, 242, 255, 0.96) 34%, #F5F2FF 100%) !important; padding: 6px 12px max(10px, env(safe-area-inset-bottom)) !important; }
     .sq-dock-capsule { background: rgba(255, 255, 255, 0.97) !important; border: 1px solid rgba(124, 58, 237, 0.14) !important; border-radius: 26px !important; box-shadow: 0 10px 28px rgba(76, 29, 149, 0.12) !important; padding: 5px 6px !important; }
