@@ -23421,3 +23421,132 @@
       border-color: rgba(167, 139, 250, 0.3);
       color: #F8FAFC;
     }
+
+    /* INTERACTIVE ANIMATED LESSON & CONVERSATION VIDEO PLAYERS */
+    @keyframes sqKenBurns {
+      0% { transform: scale(1.0) translate3d(0, 0, 0); }
+      50% { transform: scale(1.1) translate3d(-2%, -1.5%, 0); }
+      100% { transform: scale(1.04) translate3d(2%, 1%, 0); }
+    }
+    @keyframes sqEqBounce {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+    .video-player-card.is-playing .video-player-img,
+    .scenario-hero-frame.is-playing #scenarioHeroImg {
+      animation: sqKenBurns 11s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    .video-player-card.is-playing .video-play-overlay-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .video-player-card.is-playing:hover .video-play-overlay-btn {
+      opacity: 0.92;
+      pointer-events: auto;
+    }
+    .sq-video-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .sq-vh-speaker,
+    .sq-vh-speed-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 10, 35, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+    .sq-vh-speed-btn { cursor: pointer; background: rgba(124, 58, 237, 0.9); }
+    .sq-vh-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .sq-vh-eq i {
+      display: block; width: 2.5px; height: 10px; border-radius: 2px; background: #FDE047;
+      transform-origin: bottom;
+    }
+    .is-playing .sq-vh-eq i:nth-child(1) { animation: sqEqBounce 0.55s ease-in-out infinite; }
+    .is-playing .sq-vh-eq i:nth-child(2) { animation: sqEqBounce 0.45s ease-in-out 0.15s infinite; }
+    .is-playing .sq-vh-eq i:nth-child(3) { animation: sqEqBounce 0.65s ease-in-out 0.3s infinite; }
+    .sq-video-caption-overlay {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 42px;
+      z-index: 4;
+      background: rgba(15, 10, 35, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 8px 11px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .sq-video-caption-overlay.conv {
+      bottom: 10px;
+    }
+    .sq-vc-main {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.32;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .sq-vc-word.active {
+      color: #FDE047;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .sq-vc-sub {
+      margin: 3px 0 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #DDD6FE;
+    }
+    .sq-conv-prog-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .sq-conv-prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #A78BFA, #FDE047);
+      transition: width 0.2s linear;
+    }
+    .video-player-card.sq-video-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99998 !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      background: #090514 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .video-player-card.sq-video-fullscreen .video-player-img {
+      max-height: 85vh !important;
+      border-radius: 0 !important;
+      object-fit: contain !important;
+    }
+    .video-player-card.sq-video-fullscreen .sq-video-caption-overlay {
+      bottom: 64px;
+      max-width: 520px;
+      margin: 0 auto;
+    }

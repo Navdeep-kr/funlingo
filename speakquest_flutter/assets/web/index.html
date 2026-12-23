@@ -419,15 +419,27 @@
       </div>
       <h1 class="video-lesson-title" id="videoLessonTitle" style="display:none;">Asking Questions</h1>
 
-      <!-- Video Player Card (Exact Scrubber Overlay) -->
+      <!-- Video Player Card (Exact Scrubber Overlay + Interactive Cinema Mode) -->
       <div class="video-player-card" id="lessonVideoCard">
         <img class="video-player-img" src="assets/speakquest/lesson_video_clean.png" alt="Dialogue Scene" id="videoLessonSceneImg">
+        <div class="sq-video-hud" id="videoPlayerActiveHud" style="display:none;">
+          <div class="sq-vh-speaker" id="videoHudSpeakerBadge">
+            <span class="sq-vh-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="videoHudSpeakerText">Speaker A</span>
+            <small id="videoHudLineBadge">1/5</small>
+          </div>
+          <button type="button" class="sq-vh-speed-btn" id="videoPlayerSpeedBtn" title="Playback Speed">1.0×</button>
+        </div>
         <button class="video-play-overlay-btn" id="videoPlayOverlayBtn" title="Play Dialogue">▶</button>
+        <div class="sq-video-caption-overlay" id="videoPlayerCaptionOverlay" style="display:none;">
+          <p class="sq-vc-main" id="videoCaptionMainText"></p>
+          <p class="sq-vc-sub" id="videoCaptionSubText" style="display:none;"></p>
+        </div>
         <div class="sq-video-scrubber-bar" id="videoScrubberBar">
           <button type="button" class="sq-vs-play-mini" id="videoPlaySeqBtn" aria-label="Play Dialogue">▶</button>
           <span class="sq-vs-time" id="videoTimeText">0:00 / 04:32</span>
           <div class="sq-vs-track"><div class="sq-vs-fill" id="videoScrubberFill" style="width: 22%;"></div></div>
-          <span class="sq-vs-fs" aria-hidden="true">⛶</span>
+          <button type="button" class="sq-vs-fs" id="videoFullscreenBtn" aria-label="Fullscreen Video" title="Fullscreen Video" style="background:none;border:none;color:#FFFFFF;cursor:pointer;padding:2px 4px;">⛶</button>
         </div>
       </div>
 
@@ -851,8 +863,21 @@
       </div>
 
       <!-- Hero Dialogue Banner -->
-      <div class="scenario-hero-frame">
+      <div class="scenario-hero-frame" id="convScenarioVideoCard">
         <img src="assets/speakquest/conv_airport_clean.png" alt="At the Airport" id="scenarioHeroImg">
+        <div class="sq-video-hud" id="convVideoActiveHud" style="display:none;">
+          <div class="sq-vh-speaker" id="convHudSpeakerBadge">
+            <span class="sq-vh-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="convHudSpeakerText">Speaker A</span>
+            <small id="convHudLineBadge">1/3</small>
+          </div>
+          <button type="button" class="sq-vh-speed-btn" id="convPlayerStopBtn" title="Stop Video">⏸ Pause</button>
+        </div>
+        <div class="sq-video-caption-overlay conv" id="convVideoCaptionOverlay" style="display:none;">
+          <p class="sq-vc-main" id="convCaptionMainText"></p>
+          <p class="sq-vc-sub" id="convCaptionSubText" style="display:none;"></p>
+          <div class="sq-conv-prog-track"><div class="sq-conv-prog-fill" id="convVideoProgressFill" style="width:0%;"></div></div>
+        </div>
         <button class="scenario-play-btn" id="scenarioPlayAudioBtn" title="Play Conversation">▶</button>
       </div>
 

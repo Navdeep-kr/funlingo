@@ -3546,6 +3546,9 @@ const DAILY_MOTIVATIONS = [
       if (screenName !== 'videoLesson' && typeof window.stopVideoDialoguePlayback === 'function') {
         window.stopVideoDialoguePlayback();
       }
+      if (screenName !== 'realConversations' && typeof window.stopConvVideoPlayback === 'function') {
+        window.stopConvVideoPlayback();
+      }
       if (screenName !== 'listenLearn' && typeof window.stopListenLearnPlayback === 'function') {
         window.stopListenLearnPlayback();
       }

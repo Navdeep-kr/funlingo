@@ -1136,6 +1136,27 @@
       let videoDialoguePlaying = false;
       let videoActiveLineIdx = 0;
       let videoPlaybackTimer = null;
+      let videoProgressInterval = null;
+      let videoSpeakDelayTimer = null;
+
+      function getTurnEstMs(text, rate) {
+        const words = String(text || '').split(/\s+/).filter(Boolean).length;
+        return Math.max(2100, Math.round((words * 420) / (rate || 1.0)));
+      }
+
+      function formatVidClock(totalSec) {
+        const s = Math.max(0, Math.round(totalSec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function escapeVidHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
 
       function getDialogueTurns(mod) {
         const raw = String((mod && mod.dialogue) || '').trim();
@@ -1152,14 +1173,24 @@
         return turns;
       }
 
-      function stopVideoDialoguePlayback() {
+      function stopVideoDialoguePlayback(keepPausedOverlay = false) {
         videoDialoguePlaying = false;
-        if (videoPlaybackTimer) {
-          clearTimeout(videoPlaybackTimer);
-          videoPlaybackTimer = null;
-        }
+        if (videoPlaybackTimer) { clearTimeout(videoPlaybackTimer); videoPlaybackTimer = null; }
+        if (videoProgressInterval) { clearInterval(videoProgressInterval); videoProgressInterval = null; }
+        if (videoSpeakDelayTimer) { clearTimeout(videoSpeakDelayTimer); videoSpeakDelayTimer = null; }
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        const card = document.getElementById('lessonVideoCard');
+        const hud = document.getElementById('videoPlayerActiveHud');
+        const cap = document.getElementById('videoPlayerCaptionOverlay');
+        if (card) card.classList.remove('is-playing');
+        if (!keepPausedOverlay) {
+          if (card) card.classList.remove('sq-video-fullscreen');
+          const fsBtn = document.getElementById('videoFullscreenBtn');
+          if (fsBtn) fsBtn.textContent = '⛶';
+          if (hud) hud.style.display = 'none';
+          if (cap) cap.style.display = 'none';
         }
         const playBtn = document.getElementById('videoPlayOverlayBtn');
         const seqBtn = document.getElementById('videoPlaySeqBtn');
@@ -2211,23 +2242,54 @@
           };
         }
 
-        // Screen 8 Synchronized Dialogue Player & Speed Pills
+        // Screen 8 Synchronized Dialogue Video Player, Karaoke Captions & Speed/Fullscreen Controls
         const playBtn = document.getElementById('videoPlayOverlayBtn');
         const playSeqBtn = document.getElementById('videoPlaySeqBtn');
+        const videoCard = document.getElementById('lessonVideoCard');
+        const videoImg = document.getElementById('videoLessonSceneImg');
+        const videoSpeedBtn = document.getElementById('videoPlayerSpeedBtn');
+        const videoFsBtn = document.getElementById('videoFullscreenBtn');
 
         function playDialogueFrom(idx) {
           const track = getTrackById(currentTrackId);
           const mod = track.modules[currentModuleIndex] || track.modules[0];
           const turns = getDialogueTurns(mod);
-          if (!videoDialoguePlaying || idx >= turns.length) {
-            stopVideoDialoguePlayback();
+          if (!videoDialoguePlaying || !turns.length) {
+            stopVideoDialoguePlayback(false);
+            return;
+          }
+          if (idx >= turns.length) {
+            stopVideoDialoguePlayback(false);
+            videoActiveLineIdx = 0;
+            const scrubFill = document.getElementById('videoScrubberFill');
+            if (scrubFill) scrubFill.style.width = '100%';
+            if (sounds?.playCorrect) sounds.playCorrect();
+            if (typeof showToast === 'function') showToast('🎬 Video dialogue finished! Try the Practice tab next.', '✓');
             return;
           }
 
           videoActiveLineIdx = idx;
+          if (videoProgressInterval) { clearInterval(videoProgressInterval); videoProgressInterval = null; }
+          if (videoSpeakDelayTimer) { clearTimeout(videoSpeakDelayTimer); videoSpeakDelayTimer = null; }
+
           const transcriptEl = document.getElementById('videoTranscriptList');
           const subtitleBar = document.getElementById('videoLiveSubtitleBar');
           const lineCounter = document.getElementById('videoLineCounter');
+          const hud = document.getElementById('videoPlayerActiveHud');
+          const hudSpk = document.getElementById('videoHudSpeakerText');
+          const hudLine = document.getElementById('videoHudLineBadge');
+          const capBox = document.getElementById('videoPlayerCaptionOverlay');
+          const capMain = document.getElementById('videoCaptionMainText');
+          const capSub = document.getElementById('videoCaptionSubText');
+          const scrubFill = document.getElementById('videoScrubberFill');
+          const timeTxt = document.getElementById('videoTimeText');
+
+          if (videoCard) videoCard.classList.add('is-playing');
+          if (hud) hud.style.display = 'flex';
+          if (capBox) capBox.style.display = 'block';
+          if (hudSpk) hudSpk.textContent = idx % 2 === 0 ? `🗣️ ${turns[idx].speaker}` : `🎙️ ${turns[idx].speaker}`;
+          if (hudLine) hudLine.textContent = `${idx + 1}/${turns.length}`;
+
           if (transcriptEl) {
             transcriptEl.querySelectorAll('.sq-transcript-line').forEach((row, rIdx) => {
               row.classList.toggle('active', rIdx === idx);
@@ -2235,39 +2297,73 @@
           }
           if (subtitleBar) subtitleBar.textContent = `${turns[idx].speaker}: "${turns[idx].text}"`;
           if (lineCounter) lineCounter.textContent = `Line ${idx + 1} / ${turns.length}`;
-          const scrubFill = document.getElementById('videoScrubberFill');
-          const timeTxt = document.getElementById('videoTimeText');
-          if (scrubFill) scrubFill.style.width = `${Math.min(100, Math.round(((idx + 1) / Math.max(1, turns.length)) * 100))}%`;
-          if (timeTxt) timeTxt.textContent = `0:${String(Math.min(59, (idx + 1) * 18)).padStart(2, '0')} / 04:32`;
 
-          const wordCount = turns[idx].text.split(/\s+/).filter(Boolean).length;
-          const estMs = Math.max(1900, Math.round((wordCount * 410) / videoDialogueRate));
+          const words = turns[idx].text.split(/\s+/).filter(Boolean);
+          if (capMain) {
+            capMain.innerHTML = words.map((w, wIdx) => `<span class="sq-vc-word ${wIdx === 0 ? 'active' : ''}" data-vw="${wIdx}">${escapeVidHtml(w)}</span>`).join(' ');
+          }
+          if (capSub) {
+            const i18n = window.SpeakQuestI18n;
+            const studyList = i18n?.getStudyLanguages ? i18n.getStudyLanguages().filter(l => l !== 'English') : [];
+            if (studyList.length && i18n?.getSentenceTranslation) {
+              const targetL = studyList[0];
+              capSub.textContent = `${i18n.STUDY_LANG_META?.[targetL]?.code || targetL}: ${i18n.getSentenceTranslation(turns[idx].text, targetL)}`;
+              capSub.style.display = 'block';
+            } else {
+              capSub.style.display = 'none';
+            }
+          }
+
+          const durations = turns.map(t => getTurnEstMs(t.text, videoDialogueRate));
+          const totalMs = Math.max(4000, durations.reduce((a, b) => a + b, 0));
+          const elapsedBefore = durations.slice(0, idx).reduce((a, b) => a + b, 0);
+          const estMs = durations[idx];
+          const turnStartAt = Date.now();
+
+          const updateVisualProgress = () => {
+            const elapsedTurn = Math.min(estMs, Date.now() - turnStartAt);
+            const frac = estMs ? (elapsedTurn / estMs) : 1;
+            const totalPct = Math.min(100, Math.round(((elapsedBefore + elapsedTurn) / totalMs) * 100));
+            if (scrubFill) scrubFill.style.width = `${Math.max(4, totalPct)}%`;
+            if (timeTxt) timeTxt.textContent = `${formatVidClock((elapsedBefore + elapsedTurn) / 1000)} / ${formatVidClock(totalMs / 1000)}`;
+            if (capMain && words.length > 1) {
+              const activeW = Math.min(words.length - 1, Math.floor(frac * words.length));
+              capMain.querySelectorAll('.sq-vc-word').forEach((sp, wi) => sp.classList.toggle('active', wi === activeW));
+            }
+          };
+          updateVisualProgress();
+          videoProgressInterval = setInterval(updateVisualProgress, 120);
+
           let advanced = false;
           const advance = () => {
             if (advanced || !videoDialoguePlaying) return;
             advanced = true;
             if (videoPlaybackTimer) { clearTimeout(videoPlaybackTimer); videoPlaybackTimer = null; }
+            if (videoProgressInterval) { clearInterval(videoProgressInterval); videoProgressInterval = null; }
             playDialogueFrom(idx + 1);
           };
 
           if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(turns[idx].text);
-            utter.lang = 'en-US';
-            utter.rate = videoDialogueRate;
-            utter.pitch = idx % 2 === 0 ? 1.06 : 0.92;
-            if (!window.SpeakQuestNative) {
-              utter.onend = advance;
-            }
-            window.speechSynthesis.speak(utter);
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            videoSpeakDelayTimer = setTimeout(() => {
+              if (!videoDialoguePlaying) return;
+              const utter = new SpeechSynthesisUtterance(turns[idx].text);
+              utter.lang = 'en-US';
+              utter.rate = videoDialogueRate;
+              utter.pitch = idx % 2 === 0 ? 1.06 : 0.92;
+              if (!window.SpeakQuestNative) {
+                utter.onend = () => { setTimeout(advance, 220); };
+              }
+              try { window.speechSynthesis.speak(utter); } catch (e) {}
+            }, 35);
           }
-          videoPlaybackTimer = setTimeout(advance, window.SpeakQuestNative ? estMs : estMs + 1200);
+          videoPlaybackTimer = setTimeout(advance, window.SpeakQuestNative ? estMs : estMs + 1300);
         }
 
         function toggleSequentialDialogue() {
           if (sounds?.playBubble) sounds.playBubble();
           if (videoDialoguePlaying) {
-            stopVideoDialoguePlayback();
+            stopVideoDialoguePlayback(true);
           } else {
             videoDialoguePlaying = true;
             if (playBtn) playBtn.textContent = '⏸';
@@ -2278,11 +2374,36 @@
 
         if (playBtn) playBtn.onclick = toggleSequentialDialogue;
         if (playSeqBtn) playSeqBtn.onclick = toggleSequentialDialogue;
+        if (videoImg) {
+          videoImg.style.cursor = 'pointer';
+          videoImg.onclick = toggleSequentialDialogue;
+        }
+        if (videoSpeedBtn) {
+          videoSpeedBtn.onclick = (e) => {
+            e.stopPropagation();
+            const steps = [1.0, 0.8, 1.2];
+            const curIdx = steps.indexOf(videoDialogueRate);
+            videoDialogueRate = steps[(curIdx + 1) % steps.length];
+            videoSpeedBtn.textContent = `${videoDialogueRate.toFixed(1)}×`;
+            try { localStorage.setItem('sq_speech_speed', String(videoDialogueRate)); } catch (err) {}
+            if (sounds?.playPop) sounds.playPop();
+            if (videoDialoguePlaying) playDialogueFrom(videoActiveLineIdx);
+          };
+        }
+        if (videoFsBtn && videoCard) {
+          videoFsBtn.onclick = (e) => {
+            e.stopPropagation();
+            const isFs = videoCard.classList.toggle('sq-video-fullscreen');
+            videoFsBtn.textContent = isFs ? '✕' : '⛶';
+            if (sounds?.playPop) sounds.playPop();
+          };
+        }
 
         const scrubTrack = document.querySelector('#videoScrubberBar .sq-vs-track');
         if (scrubTrack) {
           scrubTrack.style.cursor = 'pointer';
           scrubTrack.onclick = (e) => {
+            e.stopPropagation();
             const track = getTrackById(currentTrackId);
             const mod = track.modules[currentModuleIndex] || track.modules[0];
             const turns = getDialogueTurns(mod);
@@ -2290,7 +2411,7 @@
             const rect = scrubTrack.getBoundingClientRect();
             const pct = rect.width ? Math.max(0, Math.min(0.999, (e.clientX - rect.left) / rect.width)) : 0;
             const targetIdx = Math.max(0, Math.min(turns.length - 1, Math.floor(pct * turns.length)));
-            stopVideoDialoguePlayback();
+            stopVideoDialoguePlayback(true);
             videoDialoguePlaying = true;
             if (playBtn) playBtn.textContent = '⏸';
             if (playSeqBtn) playSeqBtn.textContent = '⏸';
@@ -5217,21 +5338,128 @@
         }
 
         const convPlayBtn = document.getElementById('scenarioPlayAudioBtn');
+        const convStopBtn = document.getElementById('convPlayerStopBtn');
+        let convVideoTimer = null;
+        let convVideoTicker = null;
+        let convSpeakDelay = null;
+
+        const stopConvVideoPlayback = () => {
+          isPlayingConvAudio = false;
+          if (convVideoTimer) { clearTimeout(convVideoTimer); convVideoTimer = null; }
+          if (convVideoTicker) { clearInterval(convVideoTicker); convVideoTicker = null; }
+          if (convSpeakDelay) { clearTimeout(convSpeakDelay); convSpeakDelay = null; }
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          const frame = document.getElementById('convScenarioVideoCard');
+          const hud = document.getElementById('convVideoActiveHud');
+          const cap = document.getElementById('convVideoCaptionOverlay');
+          if (frame) frame.classList.remove('is-playing');
+          if (hud) hud.style.display = 'none';
+          if (cap) cap.style.display = 'none';
+          if (convPlayBtn) convPlayBtn.textContent = '▶';
+        };
+        window.stopConvVideoPlayback = stopConvVideoPlayback;
+
+        const playConvTurn = (turns, idx) => {
+          if (!isPlayingConvAudio) { stopConvVideoPlayback(); return; }
+          if (idx >= turns.length) {
+            stopConvVideoPlayback();
+            if (sounds?.playPop) sounds.playPop();
+            return;
+          }
+          if (convVideoTicker) { clearInterval(convVideoTicker); convVideoTicker = null; }
+          if (convSpeakDelay) { clearTimeout(convSpeakDelay); convSpeakDelay = null; }
+
+          const frame = document.getElementById('convScenarioVideoCard');
+          const hud = document.getElementById('convVideoActiveHud');
+          const hudSpk = document.getElementById('convHudSpeakerText');
+          const hudLine = document.getElementById('convHudLineBadge');
+          const cap = document.getElementById('convVideoCaptionOverlay');
+          const capMain = document.getElementById('convCaptionMainText');
+          const capSub = document.getElementById('convCaptionSubText');
+          const progFill = document.getElementById('convVideoProgressFill');
+
+          if (frame) frame.classList.add('is-playing');
+          if (hud) hud.style.display = 'flex';
+          if (cap) cap.style.display = 'block';
+          if (hudSpk) hudSpk.textContent = idx % 2 === 0 ? '🗣️ Speaker A' : '🎙️ Speaker B';
+          if (hudLine) hudLine.textContent = `${idx + 1}/${turns.length}`;
+
+          const words = turns[idx].split(/\s+/).filter(Boolean);
+          if (capMain) {
+            capMain.innerHTML = words.map((w, wi) => `<span class="sq-vc-word ${wi === 0 ? 'active' : ''}">${w.replace(/</g, '&lt;')}</span>`).join(' ');
+          }
+          if (capSub) {
+            const i18n = window.SpeakQuestI18n;
+            const extra = i18n?.getStudyLanguages ? i18n.getStudyLanguages().filter(l => l !== 'English') : [];
+            if (extra.length && i18n?.getSentenceTranslation) {
+              const lang = extra[0];
+              capSub.textContent = `${i18n.STUDY_LANG_META?.[lang]?.code || lang}: ${i18n.getSentenceTranslation(turns[idx], lang)}`;
+              capSub.style.display = 'block';
+            } else {
+              capSub.style.display = 'none';
+            }
+          }
+
+          const estMs = Math.max(2000, words.length * 420);
+          const startAt = Date.now();
+          const tick = () => {
+            const elapsed = Math.min(estMs, Date.now() - startAt);
+            const overallPct = Math.min(100, Math.round(((idx + elapsed / estMs) / turns.length) * 100));
+            if (progFill) progFill.style.width = `${Math.max(5, overallPct)}%`;
+            if (capMain && words.length > 1) {
+              const wi = Math.min(words.length - 1, Math.floor((elapsed / estMs) * words.length));
+              capMain.querySelectorAll('.sq-vc-word').forEach((sp, k) => sp.classList.toggle('active', k === wi));
+            }
+          };
+          tick();
+          convVideoTicker = setInterval(tick, 120);
+
+          let moved = false;
+          const next = () => {
+            if (moved || !isPlayingConvAudio) return;
+            moved = true;
+            if (convVideoTimer) { clearTimeout(convVideoTimer); convVideoTimer = null; }
+            if (convVideoTicker) { clearInterval(convVideoTicker); convVideoTicker = null; }
+            playConvTurn(turns, idx + 1);
+          };
+
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            convSpeakDelay = setTimeout(() => {
+              if (!isPlayingConvAudio) return;
+              const utter = new SpeechSynthesisUtterance(turns[idx]);
+              utter.lang = 'en-US';
+              utter.rate = 0.94;
+              utter.pitch = idx % 2 === 0 ? 1.06 : 0.92;
+              if (!window.SpeakQuestNative) utter.onend = () => setTimeout(next, 220);
+              try { window.speechSynthesis.speak(utter); } catch (e) {}
+            }, 35);
+          }
+          convVideoTimer = setTimeout(next, window.SpeakQuestNative ? estMs : estMs + 1300);
+        };
+
         if (convPlayBtn) {
           convPlayBtn.onclick = () => {
             if (sounds?.playBubble) sounds.playBubble();
-            const sc = getCurrentConversationScenario();
-            isPlayingConvAudio = !isPlayingConvAudio;
-            convPlayBtn.textContent = isPlayingConvAudio ? '⏸' : '▶';
-            if (isPlayingConvAudio && 'speechSynthesis' in window) {
-              window.speechSynthesis.cancel();
-              const utter = new SpeechSynthesisUtterance(sc.dialogue);
-              utter.rate = 0.94;
-              utter.onend = () => { isPlayingConvAudio = false; convPlayBtn.textContent = '▶'; };
-              speechSynthesis.speak(utter);
-            } else if ('speechSynthesis' in window) {
-              window.speechSynthesis.cancel();
+            if (isPlayingConvAudio) {
+              stopConvVideoPlayback();
+              return;
             }
+            const sc = getCurrentConversationScenario();
+            const raw = String(sc.dialogue || sc.phrases?.join(' ') || '').trim();
+            const turns = (raw.match(/[^.!?]+[.!?]+/g) || [raw]).map(s => s.trim()).filter(Boolean);
+            isPlayingConvAudio = true;
+            convPlayBtn.textContent = '⏸';
+            playConvTurn(turns.length ? turns : [sc.title], 0);
+          };
+        }
+        if (convStopBtn) {
+          convStopBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (sounds?.playPop) sounds.playPop();
+            stopConvVideoPlayback();
           };
         }
 
