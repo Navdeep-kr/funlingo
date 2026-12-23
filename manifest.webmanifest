@@ -2,7 +2,7 @@
   "id": "com.speakquest.app",
   "name": "SpeakQuest - Spoken English Mastery",
   "short_name": "SpeakQuest",
-  "description": "Speak English confidently with real-time pronunciation practice, interactive mini-games, 3 fluency levels, and real-life conversation courses.",
+  "description": "Learn, practice, and speak English and 7 languages daily with synchronized lessons, live voice coaching, vocabulary builder, grammar guides, and real-life conversations.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -62,10 +62,17 @@
       "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Fun Learning Games",
-      "short_name": "Games",
-      "description": "Word Blitz, Sentence Scramble, Voice Echo & Grammar Rush",
-      "url": "./?action=games",
+      "name": "Build Vocabulary",
+      "short_name": "Vocab",
+      "description": "Daily practical words with meanings, examples & audio",
+      "url": "./?action=vocab",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Real-Life Conversations",
+      "short_name": "Talk",
+      "description": "Practice real daily conversations & AI roleplay",
+      "url": "./?action=conversations",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {

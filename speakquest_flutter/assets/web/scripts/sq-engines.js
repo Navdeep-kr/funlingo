@@ -3962,7 +3962,7 @@
           if (kidsChats.length) {
             const kIdx = ((convStreamIdx % kidsChats.length) + kidsChats.length) % kidsChats.length;
             const kc = kidsChats[kIdx];
-            const kImg = kIdx % 2 === 0 ? 'assets/speakquest/kids_bear_balloon.png' : 'assets/speakquest/kids_puppy_playful.png';
+            const kImg = 'assets/speakquest/s_bubble_logo.png';
             return {
               id: kc.id,
               title: `${kc.icon} ${kc.title}`,
@@ -5881,7 +5881,7 @@
             const heroDressPill = document.getElementById('kidsHeroDressBtn');
             if (heroOwlWrap) {
               if (!hasCustomGear) {
-                heroOwlWrap.innerHTML = '<img decoding="async" src="assets/speakquest/kids_zippy_hero_owl.png" alt="Zippy the Owl">';
+                heroOwlWrap.innerHTML = '<img decoding="async" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">';
                 if (heroBubble) heroBubble.textContent = 'Ready to play & speak?';
                 if (heroDressPill) heroDressPill.textContent = '👕 Closet';
               } else if (typeof window.renderZippyTo === 'function') {
@@ -6155,7 +6155,7 @@
               const arenaBox = document.querySelector('#kidsEggHatchOverlay .sq-hatch-arena');
               if (arenaBox) arenaBox.setAttribute('data-buddy-theme', targetBuddy.id);
               if (mainImg) {
-                mainImg.src = 'assets/speakquest/kids_mystery_egg.png';
+                mainImg.src = 'assets/speakquest/s_bubble_logo.png';
                 mainImg.classList.remove('cracked-pop');
               }
               if (saveBtn) saveBtn.textContent = `${targetBuddy.icon} High-Five & Save Buddy! ➔`;
@@ -6198,9 +6198,7 @@
                   ribbonEl.textContent = `${targetBuddy.icon} ${targetBuddy.name} Unlocked! (${hatched.length}/${buddies.length || 12} Buddies)`;
                 }
                 if (mainImg) {
-                  mainImg.src = targetBuddy.id === 'stk_dino' || !targetBuddy.img
-                    ? 'assets/speakquest/kids_hatch_dino.png'
-                    : targetBuddy.img;
+                  mainImg.src = targetBuddy.img || 'assets/speakquest/s_bubble_logo.png';
                   mainImg.classList.add('cracked-pop');
                 }
                 if (sounds?.playRoarFanfare) sounds.playRoarFanfare();
@@ -6241,7 +6239,7 @@
                 const bodyHtml = `
                   <div class="sq-closet-sheet-stage">
                     <div class="sq-closet-ribbon"><span>${zippyTitle}</span></div>
-                    <div id="sheetZippyStageMount">${useHdSpotlight ? '<img class="sq-closet-hd-owl" src="assets/speakquest/kids_closet_spotlight.png" alt="Zippy the Owl">' : ''}</div>
+                    <div id="sheetZippyStageMount">${useHdSpotlight ? '<img class="sq-closet-hd-owl" src="assets/speakquest/s_bubble_logo.png" alt="SpeakQuest">' : ''}</div>
                     <div class="sq-closet-gem-pill">💎 ${parseInt(localStorage.getItem('sq_user_gems') || String(curGems), 10)} Gems</div>
                   </div>
                   <h4 style="margin:10px 0 6px; font-weight:900; color:var(--text-primary);">👕 Zippy’s Dress-Up Gear</h4>

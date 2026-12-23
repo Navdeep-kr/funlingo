@@ -1,7 +1,7 @@
 name: speakquest
 description: "SpeakQuest - Spoken English Mastery & Interactive Practice App"
 publish_to: "none"
-version: 1.2.6+10
+version: 1.2.6+11
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -37,8 +37,6 @@ flutter:
     - assets/web/scripts/sq-auth.js
     - assets/web/icon-192.png
     - assets/web/icon-512.png
-    - assets/web/icon-192.svg
-    - assets/web/icon-512.svg
     - assets/web/manifest.webmanifest
     - assets/web/sw.js
     - assets/web/assets/speakquest/

@@ -1,9 +1,9 @@
-# SpeakQuest — Google Play Store Launch Kit & Real-Device QA Guide (v1.2.3)
+# SpeakQuest — Google Play Store Launch Kit & Real-Device QA Guide (v1.2.6)
 
-## 1. Release Artifacts (`com.speakquest.app` • v1.2.3+6)
+## 1. Release Artifacts (`com.speakquest.app` • v1.2.6+11)
 - **Release App Bundle (AAB)**: `d:\funlingo\SpeakQuest.aab` (signed with release keystore, stripped native libs + `BUNDLE-METADATA` debug symbols)
 - **Direct Phone Install APKs**: `d:\funlingo\SpeakQuest-arm64.apk` (recommended for modern Android phones) & `d:\funlingo\SpeakQuest.apk` (universal)
-- **Live Web / Privacy Policy URL**: `https://speakquest-phi.vercel.app/` and `https://speakquest-phi.vercel.app/privacy.html`
+- **Live Web / Privacy Policy URL**: `https://speakquest-phi.vercel.app/` and `https://speakquest-phi.vercel.app/privacy`
 
 ---
 
@@ -30,7 +30,14 @@
 
 ## 3. Store Graphics Checklist
 - **App Icon (`512 × 512`)**: `d:\funlingo\icon-512.png`
-- **Phone Screenshots**: Re-capture updated 24-screen showcase / fresh mobile phone screenshots (`screenshot-1.png`, `screenshot-2.png`, and any `9:16` Play Console screenshots matching the clean white-and-purple UI).
+- **Feature Graphic (`1024 × 500`)**: `d:\funlingo\play_store_assets\play_store_feature_graphic.png`
+- **Phone Screenshots (`9:16` / `1080 × 1920` from live updated UI)**:
+  - `d:\funlingo\play_store_assets\screenshot_1_home.png` (Home Dashboard)
+  - `d:\funlingo\play_store_assets\screenshot_2_vocab.png` (Build Vocabulary)
+  - `d:\funlingo\play_store_assets\screenshot_3_speaking.png` (Practice Speaking)
+  - `d:\funlingo\play_store_assets\screenshot_4_conversations.png` (Real-Life Conversations)
+  - `d:\funlingo\play_store_assets\screenshot_5_progress.png` (My Progress)
+  - `d:\funlingo\play_store_assets\screenshot_6_lesson.png` (Interactive Video Lesson)
 
 ---
 
@@ -43,7 +50,7 @@ Aligned with `privacy.html`:
 
 ---
 
-## 5. Real Android Phone Pre-Launch QA Checklist (`v1.2.3+6`)
+## 5. Real Android Phone Pre-Launch QA Checklist (`v1.2.6+11`)
 Install `SpeakQuest-arm64.apk` on a physical Android phone and verify:
 - [ ] **Clean White Background & Theme**: Confirm light mode renders crisp `#FFFFFF` background across onboarding cards, Home, Learn, Speaking, Profile, and Settings (even if Android System Dark Mode is enabled), and test Dark Mode toggle inside Settings.
 - [ ] **Quick Language Switcher (`🌐 EN`) & Multi-Language Learning**: Switch UI language and turn on 2–3 study languages; verify Vocab, Speaking, Grammar, and Conversations play native audio across languages.
