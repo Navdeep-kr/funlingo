@@ -23550,3 +23550,19 @@
       max-width: 520px;
       margin: 0 auto;
     }
+    .sq-char-video-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      border-radius: 22px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .video-player-card.sq-video-fullscreen .sq-char-video-canvas {
+      border-radius: 0;
+      max-height: 82vh;
+      top: 50%;
+      transform: translateY(-50%);
+    }

@@ -1185,6 +1185,9 @@
         const hud = document.getElementById('videoPlayerActiveHud');
         const cap = document.getElementById('videoPlayerCaptionOverlay');
         if (card) card.classList.remove('is-playing');
+        if (window.SpeakQuestCharVideo && window.SpeakQuestCharVideo.lesson) {
+          window.SpeakQuestCharVideo.lesson.stop(!keepPausedOverlay);
+        }
         if (!keepPausedOverlay) {
           if (card) card.classList.remove('sq-video-fullscreen');
           const fsBtn = document.getElementById('videoFullscreenBtn');
@@ -2285,6 +2288,9 @@
           const timeTxt = document.getElementById('videoTimeText');
 
           if (videoCard) videoCard.classList.add('is-playing');
+          if (window.SpeakQuestCharVideo && window.SpeakQuestCharVideo.lesson) {
+            window.SpeakQuestCharVideo.lesson.start(`${mod.title || ''} ${turns[idx].text}`, idx, videoDialogueRate);
+          }
           if (hud) hud.style.display = 'flex';
           if (capBox) capBox.style.display = 'block';
           if (hudSpk) hudSpk.textContent = idx % 2 === 0 ? `🗣️ ${turns[idx].speaker}` : `🎙️ ${turns[idx].speaker}`;
@@ -2351,6 +2357,7 @@
               utter.lang = 'en-US';
               utter.rate = videoDialogueRate;
               utter.pitch = idx % 2 === 0 ? 1.06 : 0.92;
+              utter.onboundary = () => { if (window.SpeakQuestCharVideo?.lesson) window.SpeakQuestCharVideo.lesson.pulseWord(); };
               if (!window.SpeakQuestNative) {
                 utter.onend = () => { setTimeout(advance, 220); };
               }
@@ -2377,6 +2384,10 @@
         if (videoImg) {
           videoImg.style.cursor = 'pointer';
           videoImg.onclick = toggleSequentialDialogue;
+        }
+        const videoCanvasEl = document.getElementById('sqLessonVideoCanvas');
+        if (videoCanvasEl) {
+          videoCanvasEl.onclick = toggleSequentialDialogue;
         }
         if (videoSpeedBtn) {
           videoSpeedBtn.onclick = (e) => {
@@ -5355,6 +5366,9 @@
           const hud = document.getElementById('convVideoActiveHud');
           const cap = document.getElementById('convVideoCaptionOverlay');
           if (frame) frame.classList.remove('is-playing');
+          if (window.SpeakQuestCharVideo && window.SpeakQuestCharVideo.conv) {
+            window.SpeakQuestCharVideo.conv.stop(true);
+          }
           if (hud) hud.style.display = 'none';
           if (cap) cap.style.display = 'none';
           if (convPlayBtn) convPlayBtn.textContent = '▶';
@@ -5381,6 +5395,10 @@
           const progFill = document.getElementById('convVideoProgressFill');
 
           if (frame) frame.classList.add('is-playing');
+          if (window.SpeakQuestCharVideo && window.SpeakQuestCharVideo.conv) {
+            const scNow = getCurrentConversationScenario();
+            window.SpeakQuestCharVideo.conv.start(`${scNow?.title || ''} ${turns[idx]}`, idx, 0.94);
+          }
           if (hud) hud.style.display = 'flex';
           if (cap) cap.style.display = 'block';
           if (hudSpk) hudSpk.textContent = idx % 2 === 0 ? '🗣️ Speaker A' : '🎙️ Speaker B';
@@ -5433,6 +5451,7 @@
               utter.lang = 'en-US';
               utter.rate = 0.94;
               utter.pitch = idx % 2 === 0 ? 1.06 : 0.92;
+              utter.onboundary = () => { if (window.SpeakQuestCharVideo?.conv) window.SpeakQuestCharVideo.conv.pulseWord(); };
               if (!window.SpeakQuestNative) utter.onend = () => setTimeout(next, 220);
               try { window.speechSynthesis.speak(utter); } catch (e) {}
             }, 35);

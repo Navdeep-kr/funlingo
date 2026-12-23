@@ -422,6 +422,7 @@
       <!-- Video Player Card (Exact Scrubber Overlay + Interactive Cinema Mode) -->
       <div class="video-player-card" id="lessonVideoCard">
         <img class="video-player-img" src="assets/speakquest/lesson_video_clean.png" alt="Dialogue Scene" id="videoLessonSceneImg">
+        <canvas id="sqLessonVideoCanvas" class="sq-char-video-canvas" style="display:none;"></canvas>
         <div class="sq-video-hud" id="videoPlayerActiveHud" style="display:none;">
           <div class="sq-vh-speaker" id="videoHudSpeakerBadge">
             <span class="sq-vh-eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -865,6 +866,7 @@
       <!-- Hero Dialogue Banner -->
       <div class="scenario-hero-frame" id="convScenarioVideoCard">
         <img src="assets/speakquest/conv_airport_clean.png" alt="At the Airport" id="scenarioHeroImg">
+        <canvas id="sqConvVideoCanvas" class="sq-char-video-canvas" style="display:none;"></canvas>
         <div class="sq-video-hud" id="convVideoActiveHud" style="display:none;">
           <div class="sq-vh-speaker" id="convHudSpeakerBadge">
             <span class="sq-vh-eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -4215,6 +4217,7 @@
 
 <script src="scripts/sq-curriculum-data.js"></script>
 <script src="scripts/sq-i18n.js"></script>
+<script src="scripts/sq-character-video.js"></script>
 <script src="scripts/sq-engines.js"></script>
 <script src="scripts/sq-ai-coach.js"></script>
 <script src="scripts/sq-progress.js"></script>
