@@ -23483,24 +23483,24 @@
     .is-playing .sq-vh-eq i:nth-child(3) { animation: sqEqBounce 0.65s ease-in-out 0.3s infinite; }
     .sq-video-caption-overlay {
       position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 42px;
+      left: 8px;
+      right: 8px;
+      bottom: 34px;
       z-index: 4;
-      background: rgba(15, 10, 35, 0.84);
+      background: rgba(15, 10, 35, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
-      padding: 8px 11px;
+      border-radius: 12px;
+      padding: 5px 10px;
       text-align: center;
       pointer-events: none;
     }
     .sq-video-caption-overlay.conv {
-      bottom: 10px;
+      bottom: 8px;
     }
     .sq-vc-main {
       margin: 0;
-      font-size: 0.84rem;
-      line-height: 1.32;
+      font-size: 0.76rem;
+      line-height: 1.25;
       font-weight: 800;
       color: #FFFFFF;
     }

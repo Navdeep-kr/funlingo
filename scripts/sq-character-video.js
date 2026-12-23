@@ -288,21 +288,20 @@
 
     // Active speaking badge above head
     if (isSpeaking) {
-      const pillW = 68;
+      const pillW = 64;
       ctx.fillStyle = '#FFFFFF';
-      roundRect(ctx, -pillW / 2, -66, pillW, 18, 9);
+      roundRect(ctx, -pillW / 2, -62, pillW, 16, 8);
       ctx.fill();
       ctx.fillStyle = '#5B21B6';
-      ctx.font = '800 9px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '800 8.5px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(spec.name, 0, -57);
-      // Tiny speech bubble tail pointing toward mouth
+      ctx.fillText(spec.name, 0, -54);
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.moveTo(-4, -48);
-      ctx.lineTo(4, -48);
-      ctx.lineTo(0, -42);
+      ctx.moveTo(-4, -46);
+      ctx.lineTo(4, -46);
+      ctx.lineTo(0, -40);
       ctx.closePath();
       ctx.fill();
     }
@@ -367,10 +366,10 @@
         const mouthVal = Math.max(0.08, Math.min(1.0, syllableWave + pulseBoost));
 
         const cast = THEME_CASTS[this.themeKey] || THEME_CASTS.daily;
-        const charScale = Math.min(1.15, Math.max(0.84, cssH / 185));
-        const baseY = cssH * 0.58;
-        drawCharacter(ctx, cast.a, cssW * 0.26, baseY, charScale, 'left', this.activeSpeaker === 0, this.activeSpeaker === 0 ? mouthVal : 0, t);
-        drawCharacter(ctx, cast.b, cssW * 0.74, baseY, charScale, 'right', this.activeSpeaker === 1, this.activeSpeaker === 1 ? mouthVal : 0, t);
+        const charScale = Math.min(0.95, Math.max(0.7, cssH / 225));
+        const baseY = cssH * 0.43;
+        drawCharacter(ctx, cast.a, cssW * 0.24, baseY, charScale, 'left', this.activeSpeaker === 0, this.activeSpeaker === 0 ? mouthVal : 0, t);
+        drawCharacter(ctx, cast.b, cssW * 0.76, baseY, charScale, 'right', this.activeSpeaker === 1, this.activeSpeaker === 1 ? mouthVal : 0, t);
         ctx.restore();
 
         this.rafId = requestAnimationFrame(renderFrame);
