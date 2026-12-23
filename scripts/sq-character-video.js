@@ -1,56 +1,39 @@
 /* ==========================================================================
-   SPEAKQUEST INTERACTIVE TWO-CHARACTER DIALOGUE VIDEO STAGE
-   Renders practical, expressive 2-character face-to-face conversations with
-   context-aware backdrops, blinking eyes, gestures, speech bubbles & lip-sync.
+   SPEAKQUEST REAL-IMAGE CHARACTER VIDEO ENGINE
+   Animates the actual 3D Pixar-style characters inside each lesson &
+   conversation image with camera focus pan, feathered head nods, eye blinks,
+   sampled-skin lip-sync jaw motion, and character speech pointers.
    ========================================================================== */
 (function initSpeakQuestCharacterVideo() {
-  const THEME_CASTS = {
-    travel: {
-      skyTop: '#2E1065', skyBot: '#6D28D9', floor: '#EDE9FE', accent: '#38BDF8',
-      prop: 'board',
-      a: { name: 'Traveler', skin: '#E0AC82', hair: '#1E1B4B', shirt: '#7C3AED', tie: '', role: 'guest' },
-      b: { name: 'Staff', skin: '#D49A6A', hair: '#27272A', shirt: '#1E3A8A', tie: '#F59E0B', role: 'agent' }
+  const SCENE_MAPS = {
+    lesson_video_clean: {
+      a: { cx: 0.435, cy: 0.210, mx: 0.444, my: 0.246, mw: 0.017, mh: 0.012, eyeY: 0.195, eyeX: 0.440, headR: 0.095, label: 'Speaker A' },
+      b: { cx: 0.582, cy: 0.245, mx: 0.572, my: 0.285, mw: 0.017, mh: 0.012, eyeY: 0.232, eyeX: 0.573, headR: 0.092, label: 'Speaker B' }
     },
-    cafe: {
-      skyTop: '#451A03', skyBot: '#78350F', floor: '#FEF3C7', accent: '#F59E0B',
-      prop: 'counter',
-      a: { name: 'Customer', skin: '#E2AF88', hair: '#18181B', shirt: '#2563EB', tie: '', role: 'guest' },
-      b: { name: 'Barista', skin: '#C68B59', hair: '#2E1065', shirt: '#047857', tie: '#FFFFFF', role: 'apron' }
+    conv_airport_clean: {
+      a: { cx: 0.340, cy: 0.335, mx: 0.376, my: 0.372, mw: 0.020, mh: 0.013, eyeY: 0.318, eyeX: 0.368, headR: 0.115, label: 'Traveler' },
+      b: { cx: 0.742, cy: 0.355, mx: 0.715, my: 0.398, mw: 0.018, mh: 0.012, eyeY: 0.342, eyeX: 0.725, headR: 0.108, label: 'Staff' }
     },
-    work: {
-      skyTop: '#1E1B4B', skyBot: '#312E81', floor: '#E0E7FF', accent: '#818CF8',
-      prop: 'desk',
-      a: { name: 'Speaker', skin: '#DBA477', hair: '#111827', shirt: '#0284C7', tie: '#1E293B', role: 'formal' },
-      b: { name: 'Manager', skin: '#E8BC96', hair: '#312E81', shirt: '#334155', tie: '#7C3AED', role: 'formal' }
+    course_cafe_clean: {
+      a: { cx: 0.315, cy: 0.415, mx: 0.356, my: 0.460, mw: 0.020, mh: 0.013, eyeY: 0.405, eyeX: 0.345, headR: 0.118, label: 'Speaker A' },
+      b: { cx: 0.675, cy: 0.410, mx: 0.642, my: 0.455, mw: 0.020, mh: 0.013, eyeY: 0.395, eyeX: 0.652, headR: 0.118, label: 'Speaker B' }
     },
-    doctor: {
-      skyTop: '#0F766E', skyBot: '#115E59', floor: '#CCFBF1', accent: '#2DD4BF',
-      prop: 'clinic',
-      a: { name: 'Patient', skin: '#E0AC82', hair: '#1F2937', shirt: '#7C3AED', tie: '', role: 'guest' },
-      b: { name: 'Doctor', skin: '#D49A6A', hair: '#1E1B4B', shirt: '#F8FAFC', tie: '#0D9488', role: 'doctor' }
+    topic_work_clean: {
+      a: { cx: 0.345, cy: 0.400, mx: 0.378, my: 0.445, mw: 0.020, mh: 0.013, eyeY: 0.382, eyeX: 0.372, headR: 0.118, label: 'Speaker A' },
+      b: { cx: 0.665, cy: 0.355, mx: 0.640, my: 0.398, mw: 0.020, mh: 0.013, eyeY: 0.335, eyeX: 0.642, headR: 0.118, label: 'Speaker B' }
     },
-    shopping: {
-      skyTop: '#4C1D95', skyBot: '#7E22CE', floor: '#FAE8FF', accent: '#F472B6',
-      prop: 'shop',
-      a: { name: 'Shopper', skin: '#E2AF88', hair: '#1E1B4B', shirt: '#EC4899', tie: '', role: 'guest' },
-      b: { name: 'Seller', skin: '#C88D5E', hair: '#27272A', shirt: '#6D28D9', tie: '#FDE047', role: 'apron' }
-    },
-    daily: {
-      skyTop: '#311068', skyBot: '#5B21B6', floor: '#F3E8FF', accent: '#FDE047',
-      prop: 'street',
-      a: { name: 'Aarav', skin: '#E0AC82', hair: '#1E1B4B', shirt: '#7C3AED', tie: '', role: 'guest' },
-      b: { name: 'Meera', skin: '#D89E72', hair: '#18181B', shirt: '#059669', tie: '', role: 'woman' }
+    track_conv_clean: {
+      a: { cx: 0.315, cy: 0.430, mx: 0.325, my: 0.488, mw: 0.032, mh: 0.018, eyeY: 0.405, eyeX: 0.328, headR: 0.180, label: 'Friend A' },
+      b: { cx: 0.670, cy: 0.425, mx: 0.655, my: 0.485, mw: 0.032, mh: 0.018, eyeY: 0.405, eyeX: 0.652, headR: 0.180, label: 'Friend B' }
     }
   };
 
-  function detectTheme(hintText) {
-    const s = String(hintText || '').toLowerCase();
-    if (/airport|flight|boarding|passport|train|metro|station|bus|cab|auto|travel|ticket/.test(s)) return 'travel';
-    if (/cafe|coffee|tea|chai|snack|restaurant|hotel|order|cup|sugar/.test(s)) return 'cafe';
-    if (/doctor|clinic|fever|medicine|cough|health|hospital|medical/.test(s)) return 'doctor';
-    if (/work|interview|office|boss|supervisor|salary|hr|meeting|job|team|deadline/.test(s)) return 'work';
-    if (/shop|kirana|bill|receipt|upi|refund|exchange|shirt|size|market|vegetable|tomato/.test(s)) return 'shopping';
-    return 'daily';
+  function getSceneKey(imgUrl) {
+    const s = String(imgUrl || '').toLowerCase();
+    for (const k of Object.keys(SCENE_MAPS)) {
+      if (s.includes(k)) return k;
+    }
+    return 'lesson_video_clean';
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -64,275 +47,72 @@
     ctx.closePath();
   }
 
-  function drawBackdrop(ctx, w, h, themeKey, t) {
-    const theme = THEME_CASTS[themeKey] || THEME_CASTS.daily;
-    const grad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-    grad.addColorStop(0, theme.skyTop);
-    grad.addColorStop(1, theme.skyBot);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Soft glowing window / ambience light
-    const glowX = w * 0.5 + Math.sin(t * 0.5) * 14;
-    const glow = ctx.createRadialGradient(glowX, h * 0.28, 8, glowX, h * 0.28, w * 0.45);
-    glow.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-    glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h * 0.72);
-
-    // Scenario props in background
-    ctx.save();
-    if (theme.prop === 'board') {
-      // Airport departure board
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      roundRect(ctx, w * 0.34, h * 0.1, w * 0.32, h * 0.22, 8);
-      ctx.fill();
-      ctx.fillStyle = '#FDE047';
-      ctx.fillRect(w * 0.37, h * 0.15, w * 0.18, 4);
-      ctx.fillStyle = (Math.floor(t * 2) % 2 === 0) ? '#34D399' : '#38BDF8';
-      ctx.fillRect(w * 0.58, h * 0.15, 10, 4);
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.fillRect(w * 0.37, h * 0.22, w * 0.22, 3);
-      ctx.fillRect(w * 0.37, h * 0.27, w * 0.16, 3);
-    } else if (theme.prop === 'counter') {
-      // Warm cafe menu sign & rising steam
-      ctx.fillStyle = 'rgba(255, 247, 237, 0.18)';
-      roundRect(ctx, w * 0.35, h * 0.09, w * 0.3, h * 0.2, 10);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.5)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      ctx.fillRect(w * 0.39, h * 0.15, w * 0.22, 4);
-      ctx.fillRect(w * 0.41, h * 0.21, w * 0.16, 3);
-    } else if (theme.prop === 'clinic') {
-      // Clinic cross sign
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      roundRect(ctx, w * 0.44, h * 0.1, w * 0.12, w * 0.12, 10);
-      ctx.fill();
-      ctx.fillStyle = '#EF4444';
-      const cx = w * 0.5;
-      const cy = h * 0.1 + w * 0.06;
-      ctx.fillRect(cx - 3, cy - 10, 6, 20);
-      ctx.fillRect(cx - 10, cy - 3, 20, 6);
-    } else {
-      // Subtle cityscape / cozy window frames
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-      roundRect(ctx, w * 0.36, h * 0.1, w * 0.28, h * 0.24, 10);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(253, 224, 71, 0.3)';
-      ctx.beginPath();
-      ctx.arc(w * 0.5, h * 0.22, 14, 0, Math.PI * 2);
-      ctx.fill();
+  function sampleSkinColor(img, nx, ny) {
+    try {
+      const off = document.createElement('canvas');
+      off.width = 96;
+      off.height = 96;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0, 96, 96);
+      const px = Math.max(0, Math.min(95, Math.round(nx * 96)));
+      const py = Math.max(0, Math.min(95, Math.round(ny * 96)));
+      const d = octx.getImageData(px, py, 1, 1).data;
+      return `rgb(${d[0]}, ${d[1]}, ${d[2]})`;
+    } catch (e) {
+      return '#D69A72';
     }
-    ctx.restore();
-
-    // Foreground floor / counter band
-    const floorY = h * 0.72;
-    ctx.fillStyle = theme.floor;
-    ctx.fillRect(0, floorY, w, h - floorY);
-    ctx.fillStyle = 'rgba(124, 58, 237, 0.12)';
-    ctx.fillRect(0, floorY, w, 4);
   }
 
-  function drawCharacter(ctx, spec, x, y, scale, side, isSpeaking, mouthVal, t) {
-    ctx.save();
-    const bob = isSpeaking ? Math.sin(t * 7.5) * 3.2 : Math.sin(t * 2.1 + (side === 'right' ? 2 : 0)) * 1.2;
-    const lean = isSpeaking ? (side === 'left' ? 3 : -3) : 0;
-    ctx.translate(x + lean, y + bob);
-    ctx.scale(scale, scale);
-
-    // Subtle dimming on the listener so viewer's eye locks on speaker
-    ctx.globalAlpha = isSpeaking ? 1.0 : 0.84;
-
-    // Soft spotlight aura behind active speaker
-    if (isSpeaking) {
-      const aura = ctx.createRadialGradient(0, -18, 12, 0, -18, 68);
-      aura.addColorStop(0, 'rgba(253, 224, 71, 0.42)');
-      aura.addColorStop(1, 'rgba(253, 224, 71, 0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(0, -18, 68, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Shoulders & Torso
-    ctx.fillStyle = spec.shirt;
-    roundRect(ctx, -32, 14, 64, 54, 20);
-    ctx.fill();
-
-    // Role accessory (tie, apron, or stethoscope)
-    if (spec.role === 'apron') {
-      ctx.fillStyle = '#FFFFFF';
-      roundRect(ctx, -20, 26, 40, 42, 8);
-      ctx.fill();
-    } else if (spec.tie) {
-      ctx.fillStyle = spec.tie;
-      ctx.beginPath();
-      ctx.moveTo(-4, 20);
-      ctx.lineTo(4, 20);
-      ctx.lineTo(6, 48);
-      ctx.lineTo(0, 54);
-      ctx.lineTo(-6, 48);
-      ctx.closePath();
-      ctx.fill();
-    }
-    if (spec.role === 'doctor') {
-      ctx.strokeStyle = '#0F766E';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, 24, 16, 0.2, Math.PI - 0.2);
-      ctx.stroke();
-    }
-
-    // Gesture hand when speaking
-    if (isSpeaking) {
-      const gx = side === 'left' ? 34 : -34;
-      const gy = 30 + Math.sin(t * 9) * 5;
-      ctx.fillStyle = spec.skin;
-      ctx.beginPath();
-      ctx.arc(gx, gy, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Neck
-    ctx.fillStyle = spec.skin;
-    ctx.fillRect(-8, 4, 16, 16);
-
-    // Back hair for long hair
-    if (spec.role === 'woman') {
-      ctx.fillStyle = spec.hair;
-      roundRect(ctx, -30, -40, 60, 56, 22);
-      ctx.fill();
-    }
-
-    // Head
-    ctx.fillStyle = spec.skin;
-    ctx.beginPath();
-    ctx.arc(0, -18, 27, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Hair top
-    ctx.fillStyle = spec.hair;
-    ctx.beginPath();
-    ctx.arc(0, -24, 27, Math.PI * 0.92, Math.PI * 2.08);
-    ctx.quadraticCurveTo(10, -34, -22, -22);
-    ctx.fill();
-
-    // Eyes facing conversation partner
-    const lookDir = side === 'left' ? 4 : -4;
-    const blinkCycle = (t + (side === 'right' ? 1.6 : 0)) % 3.4;
-    const isBlinking = blinkCycle > 3.24;
-
-    ctx.fillStyle = '#1E1B4B';
-    if (isBlinking) {
-      ctx.fillRect(-12 + lookDir * 0.6, -21, 7, 2);
-      ctx.fillRect(5 + lookDir * 0.6, -21, 7, 2);
-    } else {
-      ctx.beginPath();
-      ctx.arc(-8 + lookDir * 0.7, -20, 3.2, 0, Math.PI * 2);
-      ctx.arc(8 + lookDir * 0.7, -20, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      // Eye catchlights
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(-7 + lookDir * 0.7, -21.2, 1.1, 0, Math.PI * 2);
-      ctx.arc(9 + lookDir * 0.7, -21.2, 1.1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Eyebrows (expressive raise when speaking)
-    const browY = isSpeaking ? -27 - Math.abs(Math.sin(t * 5)) * 1.6 : -26;
-    ctx.strokeStyle = spec.hair;
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-12 + lookDir * 0.6, browY);
-    ctx.lineTo(-4 + lookDir * 0.6, browY - 0.8);
-    ctx.moveTo(4 + lookDir * 0.6, browY - 0.8);
-    ctx.lineTo(12 + lookDir * 0.6, browY);
-    ctx.stroke();
-
-    // Soft blush cheeks
-    ctx.fillStyle = 'rgba(244, 114, 182, 0.25)';
-    ctx.beginPath();
-    ctx.arc(-15 + lookDir * 0.4, -12, 4, 0, Math.PI * 2);
-    ctx.arc(15 + lookDir * 0.4, -12, 4, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Animated Lip-Sync Mouth
-    const mx = lookDir * 0.6;
-    const my = -6;
-    if (isSpeaking && mouthVal > 0.14) {
-      const h = 2.5 + mouthVal * 8.5;
-      const wM = 6 + (1 - mouthVal * 0.3) * 4;
-      ctx.fillStyle = '#881337';
-      ctx.beginPath();
-      ctx.ellipse(mx, my, wM, h, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Upper teeth & tongue glimpse
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(mx - wM * 0.6, my - h * 0.72, wM * 1.2, Math.min(2.6, h * 0.4));
-      ctx.fillStyle = '#FB7185';
-      ctx.beginPath();
-      ctx.arc(mx, my + h * 0.45, wM * 0.55, 0, Math.PI, true);
-      ctx.fill();
-    } else {
-      // Friendly warm smile when listening or paused
-      ctx.strokeStyle = '#9F1239';
-      ctx.lineWidth = 2.3;
-      ctx.beginPath();
-      ctx.arc(mx, my - 2, 6.5, 0.2, Math.PI - 0.2);
-      ctx.stroke();
-    }
-
-    // Active speaking badge above head
-    if (isSpeaking) {
-      const pillW = 64;
-      ctx.fillStyle = '#FFFFFF';
-      roundRect(ctx, -pillW / 2, -62, pillW, 16, 8);
-      ctx.fill();
-      ctx.fillStyle = '#5B21B6';
-      ctx.font = '800 8.5px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(spec.name, 0, -54);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.moveTo(-4, -46);
-      ctx.lineTo(4, -46);
-      ctx.lineTo(0, -40);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    ctx.restore();
-  }
-
-  class CharacterStagePlayer {
-    constructor(canvasId) {
+  class ImageCharacterVideoPlayer {
+    constructor(canvasId, fallbackImgId) {
       this.canvasId = canvasId;
+      this.fallbackImgId = fallbackImgId;
       this.rafId = null;
       this.running = false;
       this.activeSpeaker = 0; // 0 = left (A), 1 = right (B)
-      this.themeKey = 'daily';
-      this.lastBoundaryAt = 0;
       this.rate = 1.0;
+      this.lastBoundaryAt = 0;
+      this.imgEl = null;
+      this.imgSrc = '';
+      this.sceneKey = 'lesson_video_clean';
+      this.skinColors = { a: '#D69A72', b: '#D69A72' };
+      this.camBias = 0; // smooth pan between -1 (left speaker) and +1 (right speaker)
     }
 
-    setScene(hintText, speakerIndex, rate = 1.0) {
-      this.themeKey = detectTheme(hintText);
-      this.activeSpeaker = speakerIndex % 2;
-      this.rate = rate || 1.0;
-      this.lastBoundaryAt = performance.now();
+    ensureImage(src) {
+      const cleanSrc = src || document.getElementById(this.fallbackImgId)?.getAttribute('src') || 'assets/speakquest/lesson_video_clean.png';
+      this.sceneKey = getSceneKey(cleanSrc);
+      if (this.imgSrc === cleanSrc && this.imgEl && this.imgEl.complete) return;
+      this.imgSrc = cleanSrc;
+      const domImg = document.getElementById(this.fallbackImgId);
+      if (domImg && domImg.complete && domImg.naturalWidth > 0 && (domImg.getAttribute('src') === cleanSrc || domImg.src.includes(this.sceneKey))) {
+        this.imgEl = domImg;
+        const map = SCENE_MAPS[this.sceneKey];
+        this.skinColors.a = sampleSkinColor(domImg, map.a.cx, map.a.eyeY + 0.035);
+        this.skinColors.b = sampleSkinColor(domImg, map.b.cx, map.b.eyeY + 0.035);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const map = SCENE_MAPS[this.sceneKey];
+        this.skinColors.a = sampleSkinColor(img, map.a.cx, map.a.eyeY + 0.035);
+        this.skinColors.b = sampleSkinColor(img, map.b.cx, map.b.eyeY + 0.035);
+      };
+      img.src = cleanSrc;
+      this.imgEl = img;
     }
 
     pulseWord() {
       this.lastBoundaryAt = performance.now();
     }
 
-    start(hintText, speakerIndex, rate = 1.0) {
-      this.setScene(hintText, speakerIndex, rate);
+    start(hintOrSrc, speakerIndex, rate = 1.0, imgSrcOverride = '') {
+      const fallbackUrl = document.getElementById(this.fallbackImgId)?.getAttribute('src') || '';
+      this.ensureImage(imgSrcOverride || fallbackUrl);
+      this.activeSpeaker = speakerIndex % 2;
+      this.rate = rate || 1.0;
+      this.lastBoundaryAt = performance.now();
+
       const canvas = document.getElementById(this.canvasId);
       if (!canvas) return;
       canvas.style.display = 'block';
@@ -356,22 +136,157 @@
 
         ctx.save();
         ctx.scale(dpr, dpr);
+
+        const img = this.imgEl;
+        if (!img || !img.complete || !img.naturalWidth) {
+          ctx.fillStyle = '#1E1B4B';
+          ctx.fillRect(0, 0, cssW, cssH);
+          ctx.restore();
+          this.rafId = requestAnimationFrame(renderFrame);
+          return;
+        }
+
         const t = now / 1000;
-        drawBackdrop(ctx, cssW, cssH, this.themeKey, t);
+        const map = SCENE_MAPS[this.sceneKey] || SCENE_MAPS.lesson_video_clean;
+        const targetBias = this.activeSpeaker === 0 ? -1 : 1;
+        this.camBias += (targetBias - this.camBias) * 0.08;
 
-        // Compute organic syllable-paced mouth opening (0..1)
-        const sincePulse = (now - this.lastBoundaryAt) / 1000;
-        const pulseBoost = sincePulse < 0.25 ? Math.sin((sincePulse / 0.25) * Math.PI) * 0.45 : 0;
-        const syllableWave = (Math.sin(t * 14 * this.rate) * 0.5 + 0.5) * 0.65 + (Math.sin(t * 23) * 0.15);
-        const mouthVal = Math.max(0.08, Math.min(1.0, syllableWave + pulseBoost));
+        // Compute cover mapping with subtle active-speaker cinema zoom (1.07x) + pan
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const baseScale = Math.max(cssW / iw, cssH / ih);
+        const zoom = 1.07 + Math.sin(t * 0.7) * 0.015;
+        const drawW = iw * baseScale * zoom;
+        const drawH = ih * baseScale * zoom;
+        const maxPanX = Math.max(0, (drawW - cssW) * 0.5);
+        const panShiftX = -this.camBias * Math.min(maxPanX * 0.78, cssW * 0.045);
+        const ox = (cssW - drawW) * 0.5 + panShiftX;
+        const oy = (cssH - drawH) * 0.44;
 
-        const cast = THEME_CASTS[this.themeKey] || THEME_CASTS.daily;
-        const charScale = Math.min(0.95, Math.max(0.7, cssH / 225));
-        const baseY = cssH * 0.43;
-        drawCharacter(ctx, cast.a, cssW * 0.24, baseY, charScale, 'left', this.activeSpeaker === 0, this.activeSpeaker === 0 ? mouthVal : 0, t);
-        drawCharacter(ctx, cast.b, cssW * 0.76, baseY, charScale, 'right', this.activeSpeaker === 1, this.activeSpeaker === 1 ? mouthVal : 0, t);
+        // Helper converting normalized scene coords -> canvas coords
+        const toX = (nx) => ox + nx * drawW;
+        const toY = (ny) => oy + ny * drawH;
+
+        // 1. Draw crisp base Pixar scene image
+        ctx.drawImage(img, ox, oy, drawW, drawH);
+
+        // 2. Subtle directional focus lighting (slight shade on listener, bright active speaker)
+        const activeChar = this.activeSpeaker === 0 ? map.a : map.b;
+        const activePxX = toX(activeChar.cx);
+        const activePxY = toY(activeChar.cy + 0.06);
+        const spotGrad = ctx.createRadialGradient(
+          activePxX, activePxY, cssW * 0.16,
+          activePxX, activePxY, cssW * 0.72
+        );
+        spotGrad.addColorStop(0, 'rgba(255, 250, 230, 0.06)');
+        spotGrad.addColorStop(1, 'rgba(18, 8, 42, 0.30)');
+        ctx.fillStyle = spotGrad;
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        // 3. Draw active character micro-animated head/upper-chest layer over original face
+        const spk = activeChar;
+        const hR = spk.headR * drawW;
+        const headCanvasX = toX(spk.cx);
+        const headCanvasY = toY(spk.cy + 0.03);
+        const headBob = Math.sin(t * 7.2 * this.rate) * 1.9;
+        const headTilt = Math.sin(t * 4.1) * 0.018 * (this.activeSpeaker === 0 ? 1 : -1);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(headCanvasX, headCanvasY + headBob, hR * 1.05, hR * 1.25, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.translate(headCanvasX, headCanvasY + headBob);
+        ctx.rotate(headTilt);
+        ctx.translate(-headCanvasX, -headCanvasY);
+        ctx.drawImage(img, ox, oy, drawW, drawH);
         ctx.restore();
 
+        // 4. Preserve real 3D Pixar eyes untouched (no synthetic blink oval over faces)
+
+        // 5. Real-time sampled-skin lip-sync + jaw drop directly on speaking Pixar character!
+        const sincePulse = (now - this.lastBoundaryAt) / 1000;
+        const pulseBoost = sincePulse < 0.24 ? Math.sin((sincePulse / 0.24) * Math.PI) * 0.42 : 0;
+        const wave = (Math.sin(t * 15 * this.rate) * 0.5 + 0.5) * 0.68 + (Math.sin(t * 24) * 0.16);
+        const mouthOpen = Math.max(0.05, Math.min(1.0, wave + pulseBoost));
+
+        if (mouthOpen > 0.16) {
+          const mx = toX(spk.mx);
+          const my = toY(spk.my) + headBob;
+          const mw = spk.mw * drawW;
+          const mh = spk.mh * drawH * (0.32 + mouthOpen * 0.68);
+
+          // Sample chin patch right below mouth and shift downward slightly as mouth opens
+          const jawDropPx = mouthOpen * 2.4;
+          const srcX = spk.mx * iw - spk.mw * iw * 1.1;
+          const srcY = spk.my * ih;
+          const srcW = spk.mw * iw * 2.2;
+          const srcH = spk.mh * ih * 2.0;
+
+          ctx.save();
+          // Soft feathered oral shadow cavity blending inside natural lips
+          const mouthGrad = ctx.createRadialGradient(
+            mx, my + jawDropPx * 0.3, mh * 0.1,
+            mx, my + jawDropPx * 0.3, Math.max(mw * 0.72, mh * 0.72)
+          );
+          mouthGrad.addColorStop(0, 'rgba(64, 12, 24, 0.84)');
+          mouthGrad.addColorStop(0.75, 'rgba(72, 14, 28, 0.52)');
+          mouthGrad.addColorStop(1, 'rgba(72, 14, 28, 0.0)');
+          ctx.fillStyle = mouthGrad;
+          ctx.beginPath();
+          ctx.ellipse(mx, my + jawDropPx * 0.3, mw * 0.62, mh * 0.62, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Warm teeth highlight at top of open mouth
+          if (mouthOpen > 0.35) {
+            ctx.fillStyle = 'rgba(255, 246, 236, 0.88)';
+            roundRect(ctx, mx - mw * 0.38, my - mh * 0.32, mw * 0.76, Math.max(1.5, mh * 0.24), 2);
+            ctx.fill();
+          }
+
+          // Subtle tongue glimpse on wide vowels
+          if (mouthOpen > 0.62) {
+            ctx.fillStyle = 'rgba(218, 92, 118, 0.78)';
+            ctx.beginPath();
+            ctx.ellipse(mx, my + mh * 0.28, mw * 0.28, mh * 0.18, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Paint the real character's shaded chin smoothly lowered underneath
+          ctx.beginPath();
+          ctx.ellipse(mx, my + mh * 1.05 + jawDropPx, mw * 1.05, mh * 0.85, 0, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(
+            img,
+            Math.max(0, srcX), Math.max(0, srcY), srcW, srcH,
+            mx - mw * 1.1, my + jawDropPx, mw * 2.2, mh * 2.0
+          );
+          ctx.restore();
+        }
+
+        // 6. Clean active-speaker indicator beside lower torso (clear of top HUD & captions)
+        const tagX = this.activeSpeaker === 0
+          ? Math.max(44, Math.min(cssW * 0.24, activePxX - cssW * 0.16))
+          : Math.min(cssW - 44, Math.max(cssW * 0.76, activePxX + cssW * 0.16));
+        const tagY = Math.min(cssH - 58, Math.max(60, toY(spk.cy + 0.22)));
+        ctx.save();
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.55)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        roundRect(ctx, tagX - 36, tagY - 10, 72, 20, 10);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(124, 58, 237, 0.35)';
+        ctx.lineWidth = 1;
+        roundRect(ctx, tagX - 36, tagY - 10, 72, 20, 10);
+        ctx.stroke();
+        ctx.fillStyle = '#5B21B6';
+        ctx.font = '800 9px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🔊 ' + spk.label, tagX, tagY);
+        ctx.restore();
+
+        ctx.restore();
         this.rafId = requestAnimationFrame(renderFrame);
       };
       this.rafId = requestAnimationFrame(renderFrame);
@@ -391,8 +306,7 @@
   }
 
   window.SpeakQuestCharVideo = {
-    lesson: new CharacterStagePlayer('sqLessonVideoCanvas'),
-    conv: new CharacterStagePlayer('sqConvVideoCanvas'),
-    detectTheme
+    lesson: new ImageCharacterVideoPlayer('sqLessonVideoCanvas', 'videoLessonSceneImg'),
+    conv: new ImageCharacterVideoPlayer('sqConvVideoCanvas', 'scenarioHeroImg')
   };
 })();

@@ -2289,7 +2289,7 @@
 
           if (videoCard) videoCard.classList.add('is-playing');
           if (window.SpeakQuestCharVideo && window.SpeakQuestCharVideo.lesson) {
-            window.SpeakQuestCharVideo.lesson.start(`${mod.title || ''} ${turns[idx].text}`, idx, videoDialogueRate);
+            window.SpeakQuestCharVideo.lesson.start(`${mod.title || ''} ${turns[idx].text}`, idx, videoDialogueRate, mod.sceneImg || '');
           }
           if (hud) hud.style.display = 'flex';
           if (capBox) capBox.style.display = 'block';
@@ -5397,7 +5397,7 @@
           if (frame) frame.classList.add('is-playing');
           if (window.SpeakQuestCharVideo && window.SpeakQuestCharVideo.conv) {
             const scNow = getCurrentConversationScenario();
-            window.SpeakQuestCharVideo.conv.start(`${scNow?.title || ''} ${turns[idx]}`, idx, 0.94);
+            window.SpeakQuestCharVideo.conv.start(`${scNow?.title || ''} ${turns[idx]}`, idx, 0.94, scNow?.img || '');
           }
           if (hud) hud.style.display = 'flex';
           if (cap) cap.style.display = 'block';
