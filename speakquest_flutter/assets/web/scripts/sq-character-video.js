@@ -1,8 +1,9 @@
 /* ==========================================================================
-   SPEAKQUEST REAL-IMAGE CHARACTER VIDEO ENGINE
-   Animates the actual 3D Pixar-style characters inside each lesson &
-   conversation image with camera focus pan, feathered head nods, eye blinks,
-   sampled-skin lip-sync jaw motion, and character speech pointers.
+   SPEAKQUEST REAL-IMAGE SCENE VIDEO PLAYER
+   Renders the crisp 3D Pixar-style characters in each lesson & conversation
+   scene with smooth cinema camera pan/zoom onto the active speaker,
+   directional focus lighting, and a speech-reactive equalizer pill (without
+   distorting or painting over the character faces).
    ========================================================================== */
 (function initSpeakQuestCharacterVideo() {
   const SCENE_MAPS = {
@@ -47,22 +48,6 @@
     ctx.closePath();
   }
 
-  function sampleSkinColor(img, nx, ny) {
-    try {
-      const off = document.createElement('canvas');
-      off.width = 96;
-      off.height = 96;
-      const octx = off.getContext('2d');
-      octx.drawImage(img, 0, 0, 96, 96);
-      const px = Math.max(0, Math.min(95, Math.round(nx * 96)));
-      const py = Math.max(0, Math.min(95, Math.round(ny * 96)));
-      const d = octx.getImageData(px, py, 1, 1).data;
-      return `rgb(${d[0]}, ${d[1]}, ${d[2]})`;
-    } catch (e) {
-      return '#D69A72';
-    }
-  }
-
   class ImageCharacterVideoPlayer {
     constructor(canvasId, fallbackImgId) {
       this.canvasId = canvasId;
@@ -75,7 +60,6 @@
       this.imgEl = null;
       this.imgSrc = '';
       this.sceneKey = 'lesson_video_clean';
-      this.skinColors = { a: '#D69A72', b: '#D69A72' };
       this.camBias = 0; // smooth pan between -1 (left speaker) and +1 (right speaker)
     }
 
@@ -87,17 +71,9 @@
       const domImg = document.getElementById(this.fallbackImgId);
       if (domImg && domImg.complete && domImg.naturalWidth > 0 && (domImg.getAttribute('src') === cleanSrc || domImg.src.includes(this.sceneKey))) {
         this.imgEl = domImg;
-        const map = SCENE_MAPS[this.sceneKey];
-        this.skinColors.a = sampleSkinColor(domImg, map.a.cx, map.a.eyeY + 0.035);
-        this.skinColors.b = sampleSkinColor(domImg, map.b.cx, map.b.eyeY + 0.035);
         return;
       }
       const img = new Image();
-      img.onload = () => {
-        const map = SCENE_MAPS[this.sceneKey];
-        this.skinColors.a = sampleSkinColor(img, map.a.cx, map.a.eyeY + 0.035);
-        this.skinColors.b = sampleSkinColor(img, map.b.cx, map.b.eyeY + 0.035);
-      };
       img.src = cleanSrc;
       this.imgEl = img;
     }
@@ -183,107 +159,43 @@
         ctx.fillStyle = spotGrad;
         ctx.fillRect(0, 0, cssW, cssH);
 
-        // 3. Draw active character micro-animated head/upper-chest layer over original face
         const spk = activeChar;
-        const hR = spk.headR * drawW;
-        const headCanvasX = toX(spk.cx);
-        const headCanvasY = toY(spk.cy + 0.03);
-        const headBob = Math.sin(t * 7.2 * this.rate) * 1.9;
-        const headTilt = Math.sin(t * 4.1) * 0.018 * (this.activeSpeaker === 0 ? 1 : -1);
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(headCanvasX, headCanvasY + headBob, hR * 1.05, hR * 1.25, 0, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.translate(headCanvasX, headCanvasY + headBob);
-        ctx.rotate(headTilt);
-        ctx.translate(-headCanvasX, -headCanvasY);
-        ctx.drawImage(img, ox, oy, drawW, drawH);
-        ctx.restore();
-
-        // 4. Preserve real 3D Pixar eyes untouched (no synthetic blink oval over faces)
-
-        // 5. Real-time sampled-skin lip-sync + jaw drop directly on speaking Pixar character!
+        // 3. Audio-reactive speech aura & indicator beside speaker (faces untouched)
         const sincePulse = (now - this.lastBoundaryAt) / 1000;
-        const pulseBoost = sincePulse < 0.24 ? Math.sin((sincePulse / 0.24) * Math.PI) * 0.42 : 0;
-        const wave = (Math.sin(t * 15 * this.rate) * 0.5 + 0.5) * 0.68 + (Math.sin(t * 24) * 0.16);
-        const mouthOpen = Math.max(0.05, Math.min(1.0, wave + pulseBoost));
+        const pulseBoost = sincePulse < 0.24 ? Math.sin((sincePulse / 0.24) * Math.PI) * 0.45 : 0;
+        const voiceLevel = Math.max(0.15, Math.min(1.0, (Math.sin(t * 14 * this.rate) * 0.5 + 0.5) * 0.55 + pulseBoost));
 
-        if (mouthOpen > 0.16) {
-          const mx = toX(spk.mx);
-          const my = toY(spk.my) + headBob;
-          const mw = spk.mw * drawW;
-          const mh = spk.mh * drawH * (0.32 + mouthOpen * 0.68);
-
-          // Sample chin patch right below mouth and shift downward slightly as mouth opens
-          const jawDropPx = mouthOpen * 2.4;
-          const srcX = spk.mx * iw - spk.mw * iw * 1.1;
-          const srcY = spk.my * ih;
-          const srcW = spk.mw * iw * 2.2;
-          const srcH = spk.mh * ih * 2.0;
-
-          ctx.save();
-          // Soft feathered oral shadow cavity blending inside natural lips
-          const mouthGrad = ctx.createRadialGradient(
-            mx, my + jawDropPx * 0.3, mh * 0.1,
-            mx, my + jawDropPx * 0.3, Math.max(mw * 0.72, mh * 0.72)
-          );
-          mouthGrad.addColorStop(0, 'rgba(64, 12, 24, 0.84)');
-          mouthGrad.addColorStop(0.75, 'rgba(72, 14, 28, 0.52)');
-          mouthGrad.addColorStop(1, 'rgba(72, 14, 28, 0.0)');
-          ctx.fillStyle = mouthGrad;
-          ctx.beginPath();
-          ctx.ellipse(mx, my + jawDropPx * 0.3, mw * 0.62, mh * 0.62, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Warm teeth highlight at top of open mouth
-          if (mouthOpen > 0.35) {
-            ctx.fillStyle = 'rgba(255, 246, 236, 0.88)';
-            roundRect(ctx, mx - mw * 0.38, my - mh * 0.32, mw * 0.76, Math.max(1.5, mh * 0.24), 2);
-            ctx.fill();
-          }
-
-          // Subtle tongue glimpse on wide vowels
-          if (mouthOpen > 0.62) {
-            ctx.fillStyle = 'rgba(218, 92, 118, 0.78)';
-            ctx.beginPath();
-            ctx.ellipse(mx, my + mh * 0.28, mw * 0.28, mh * 0.18, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          // Paint the real character's shaded chin smoothly lowered underneath
-          ctx.beginPath();
-          ctx.ellipse(mx, my + mh * 1.05 + jawDropPx, mw * 1.05, mh * 0.85, 0, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.drawImage(
-            img,
-            Math.max(0, srcX), Math.max(0, srcY), srcW, srcH,
-            mx - mw * 1.1, my + jawDropPx, mw * 2.2, mh * 2.0
-          );
-          ctx.restore();
-        }
-
-        // 6. Clean active-speaker indicator beside lower torso (clear of top HUD & captions)
         const tagX = this.activeSpeaker === 0
-          ? Math.max(44, Math.min(cssW * 0.24, activePxX - cssW * 0.16))
-          : Math.min(cssW - 44, Math.max(cssW * 0.76, activePxX + cssW * 0.16));
+          ? Math.max(46, Math.min(cssW * 0.24, activePxX - cssW * 0.16))
+          : Math.min(cssW - 46, Math.max(cssW * 0.76, activePxX + cssW * 0.16));
         const tagY = Math.min(cssH - 58, Math.max(60, toY(spk.cy + 0.22)));
         ctx.save();
-        ctx.shadowColor = 'rgba(251, 191, 36, 0.55)';
-        ctx.shadowBlur = 10;
+        ctx.shadowColor = `rgba(251, 191, 36, ${(0.35 + voiceLevel * 0.45).toFixed(2)})`;
+        ctx.shadowBlur = 8 + voiceLevel * 6;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-        roundRect(ctx, tagX - 36, tagY - 10, 72, 20, 10);
+        roundRect(ctx, tagX - 40, tagY - 10, 80, 20, 10);
         ctx.fill();
         ctx.shadowBlur = 0;
         ctx.strokeStyle = 'rgba(124, 58, 237, 0.35)';
         ctx.lineWidth = 1;
-        roundRect(ctx, tagX - 36, tagY - 10, 72, 20, 10);
+        roundRect(ctx, tagX - 40, tagY - 10, 80, 20, 10);
         ctx.stroke();
+
+        // Subtle live voice equalizer bars inside left edge of pill
+        for (let b = 0; b < 3; b++) {
+          const barPhase = Math.abs(Math.sin(t * 12 * this.rate + b * 1.1));
+          const barH = 4 + barPhase * (5 + voiceLevel * 4);
+          ctx.fillStyle = '#7C3AED';
+          roundRect(ctx, tagX - 33 + b * 4, tagY - barH * 0.5, 2.2, barH, 1);
+          ctx.fill();
+        }
+
         ctx.fillStyle = '#5B21B6';
         ctx.font = '800 9px "Plus Jakarta Sans", sans-serif';
-        ctx.textAlign = 'center';
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText('🔊 ' + spk.label, tagX, tagY);
+        ctx.fillText(spk.label, tagX - 18, tagY + 0.5);
         ctx.restore();
 
         ctx.restore();
