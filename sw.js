@@ -1,5 +1,5 @@
-// SpeakQuest Network-First PWA Service Worker v89
-const CACHE_NAME = 'speakquest-pwa-v89';
+// SpeakQuest Network-First PWA Service Worker v90
+const CACHE_NAME = 'speakquest-pwa-v90';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   './scripts/sq-core.js',
   './scripts/sq-curriculum-data.js',
   './scripts/sq-i18n.js',
+  './scripts/sq-pro-tutor.js',
   './scripts/sq-character-video.js',
   './scripts/sq-engines.js',
   './scripts/sq-ai-coach.js',

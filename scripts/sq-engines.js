@@ -4346,7 +4346,7 @@
                 return `<button type="button" class="sq-drill-word ${hit ? 'hit' : 'miss'}" data-drill-word="${safeWord}" title="Tap to hear slowly">${origWord}</button>`;
               }).join(' ');
             },
-            evaluateWords(targetText, spokenText) {
+            evaluateWords(targetText, spokenText, durationSec) {
               const targetRawWords = String(targetText || '').trim().split(/\s+/).filter(Boolean);
               const spokenTokens = this.normalize(spokenText).split(/\s+/).filter(Boolean);
               const spokenSet = new Set(spokenTokens);
@@ -4371,7 +4371,11 @@
               const pron = Math.max(45, Math.min(99, Math.round(pct * 0.7 + orderScore * 0.3)));
               const flu = Math.max(42, Math.min(99, Math.round(pct * 0.65 + Math.min(1, lenRatio) * 35)));
               const highlightedHtml = this.buildDrillTokens(targetText, spokenText, false);
-              return { pct, pron, flu, acc, matched, total: targetRawWords.length, highlightedHtml, spokenText };
+              const elapsedSec = durationSec || (this._captureStartedAt ? Math.max(1.4, (performance.now() - this._captureStartedAt) / 1000) : undefined);
+              const phonemeAnalysis = window.SpeakQuestPronunciationPro
+                ? window.SpeakQuestPronunciationPro.analyzeAttempt(targetText, spokenText, elapsedSec)
+                : null;
+              return { pct, pron, flu, acc, matched, total: targetRawWords.length, highlightedHtml, spokenText, phonemeAnalysis };
             },
             activeRec: null,
             activeFallbackTimer: null,
@@ -4463,6 +4467,7 @@
             },
             capture(targetSentence, { onInterim, onResult, onFallback, onVolume }) {
               this.stop();
+              this._captureStartedAt = performance.now();
               this.startMicVolumeMonitor(onVolume);
 
               // 1. Prefer Native Android SpeechRecognizer bridge inside APK
@@ -6426,11 +6431,23 @@
           const mode = theme === 'dark' ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', mode);
           try { localStorage.setItem('sq_theme', mode); } catch (e) {}
+          if (window.appState) { window.appState.theme = mode; }
           if (window.SpeakQuestNative) {
             try { window.SpeakQuestNative.postMessage(JSON.stringify({ action: 'setTheme', theme: mode })); } catch (e) {}
           }
         }
         window.applySpeakQuestTheme = applySpeakQuestTheme;
+        // One-time cleanup so phones upgrading from legacy dark builds default cleanly to #FFFFFF Light UI
+        try {
+          if (!localStorage.getItem('sq_theme_migrated_v90')) {
+            localStorage.setItem('sq_theme_migrated_v90', '1');
+            if (localStorage.getItem('sq_theme') === 'dark') localStorage.setItem('sq_theme', 'light');
+            if (window.appState && window.appState.theme === 'dark') {
+              window.appState.theme = 'light';
+              if (typeof saveState === 'function') saveState(window.appState);
+            }
+          }
+        } catch (e) {}
         applySpeakQuestTheme(localStorage.getItem('sq_theme') || 'light');
 
         // Wire Streak Modal Quest 2 Claim Button cleanly
@@ -7133,6 +7150,17 @@
                 aud.play().catch(() => { if (pbBtn) pbBtn.textContent = '▶ Hear Yourself'; });
               } catch (e) {}
             };
+          }
+          const phCard = document.getElementById('srPhonemeCard');
+          if (phCard && window.SpeakQuestPronunciationPro) {
+            const targetNow = document.getElementById('targetSentenceDisplay')?.textContent || '';
+            const analysis = (isObj && rawInput.phonemeAnalysis)
+              || window.SpeakQuestPronunciationPro.analyzeAttempt(
+                targetNow,
+                (isObj && rawInput.spokenText) ? rawInput.spokenText : targetNow,
+                3.8
+              );
+            window.SpeakQuestPronunciationPro.renderResultBreakdown(phCard, analysis);
           }
           switchScreen('speakingResult');
         };

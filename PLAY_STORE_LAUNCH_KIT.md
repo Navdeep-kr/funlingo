@@ -57,3 +57,15 @@ Install `SpeakQuest-arm64.apk` on a physical Android phone and verify:
 - [ ] **Hardware Mic & Self-Playback**: Tap Mic -> grant `RECORD_AUDIO` -> speak sentence -> verify **Speaking Result** shows scores + **Your Recording -> ▶ Hear Yourself** playback.
 - [ ] **Offline Mode (Airplane Mode)**: Turn on **Download for Offline** in Settings -> enable Airplane Mode -> relaunch app and verify lessons, vocab, and UI load cleanly.
 - [ ] **Profile Avatar & Rewards Store**: Upload a profile photo, earn XP, and redeem a Streak Freeze inside Rewards.
+
+---
+
+## 6. Cloud AI Voice Tutor & Google Cloud Sync Setup (Vercel + Supabase)
+The client app and Vercel serverless endpoints (`/api/ai-tutor`, `/api/cloud-config`, `/api/cloud-sync`) are pre-wired. To switch on live server AI (without users entering an API key) and real Google OAuth multi-device sync:
+
+1. **Vercel Environment Variables** (Project → Settings → Environment Variables):
+   - `GEMINI_API_KEY` *(or `OPENAI_API_KEY`)* — powers `/api/ai-tutor` for unlimited live AI roleplay & native-language explanations.
+   - `SUPABASE_URL` and `SUPABASE_ANON_KEY` — powers `/api/cloud-config` & `/api/cloud-sync`.
+2. **Supabase Setup**:
+   - Run `d:\funlingo\supabase_schema.sql` once in **Supabase → SQL Editor** to create `public.speakquest_user_backups` with strict Row-Level Security (`auth.uid() = user_id`).
+   - Enable **Google Provider** inside **Supabase → Authentication → Providers** and add `https://speakquest-phi.vercel.app` (and your local test URL if needed) to **Redirect URLs**.

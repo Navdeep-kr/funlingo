@@ -1531,15 +1531,24 @@
 
         <div class="sq-rp-toolbar">
           <select id="rpScenarioSelect" class="sq-select-pill" aria-label="Roleplay Topic">
-            <option value="cafe">☕ Tea Stall &amp; Café</option>
-            <option value="delivery">📦 Delivery Rider Call</option>
-            <option value="bank">🏦 Bank &amp; UPI Counter</option>
-            <option value="clinic">🏥 Clinic &amp; Medical Store</option>
-            <option value="market">🛒 Market &amp; Exchange</option>
-            <option value="airport">✈️ Train &amp; Airport Check-In</option>
-            <option value="interview">💼 First Job / HR Interview</option>
-            <option value="directions">🗺️ Auto &amp; Metro Directions</option>
-            <option value="free">✨ Open Daily Talk</option>
+            <optgroup label="Everyday Conversations">
+              <option value="cafe">☕ Tea Stall &amp; Café</option>
+              <option value="delivery">📦 Delivery Rider Call</option>
+              <option value="bank">🏦 Bank &amp; UPI Counter</option>
+              <option value="clinic">🏥 Clinic &amp; Medical Store</option>
+              <option value="market">🛒 Market &amp; Exchange</option>
+              <option value="airport">✈️ Train &amp; Airport Check-In</option>
+              <option value="interview">💼 First Job / HR Interview</option>
+              <option value="directions">🗺️ Auto &amp; Metro Directions</option>
+              <option value="free">✨ Open Daily Talk</option>
+            </optgroup>
+            <optgroup label="Career &amp; Exam Pro Packs">
+              <option value="hr_interview">👔 Full HR Job Interview</option>
+              <option value="tech_bpo">🎧 Tech &amp; BPO Support Call</option>
+              <option value="client_meeting">📊 Client Meeting &amp; Update</option>
+              <option value="visa_interview">🛂 US / UK Visa Interview</option>
+              <option value="ielts_part12">🎓 IELTS Speaking (Band 4–9)</option>
+            </optgroup>
           </select>
           <span class="sq-rp-level-chip" id="rpLevelBadge">Beginner</span>
         </div>
@@ -1547,6 +1556,8 @@
         <div class="sq-rp-chat-log" id="rpChatLog"></div>
 
         <div class="sq-rp-tip-strip" id="rpCoachTipStrip" style="display: none;"></div>
+        <div class="sq-rp-native-strip" id="rpNativeTipStrip" style="display: none;"></div>
+        <div class="sq-rp-ielts-card" id="rpIeltsBandCard" style="display: none;"></div>
 
         <div class="sq-rp-composer">
           <button type="button" class="sq-rp-mic-btn" id="rpMicBtn" title="Speak Reply">🎤</button>
@@ -1606,6 +1617,7 @@
         <div class="sq-sr-row"><span>Accuracy</span><strong id="srAccPct">86%</strong></div>
         <div class="sq-sr-row" id="srPlaybackRow" style="display:none; cursor:pointer; color:#6D28D9;"><span>Your Recording</span><strong id="srPlaySelfBtn">▶ Hear Yourself</strong></div>
       </div>
+      <div class="sq-sr-phoneme-card" id="srPhonemeCard" style="display:none;"></div>
       <button type="button" class="btn-3d btn-primary sq-full-cta" id="srPracticeAgainBtn">Practice Again ➔</button>
     </section>
 
@@ -1711,7 +1723,7 @@
       </div>
       <div class="profile-menu-card sq-settings-exact-card">
         <div class="profile-menu-row" id="settPageAccountRow">
-          <div class="menu-left-wrap"><span class="menu-icon-pill">👤</span><div class="sq-sett-txt"><strong>Account</strong><small>Manage your profile</small></div></div>
+          <div class="menu-left-wrap"><span class="menu-icon-pill">👤</span><div class="sq-sett-txt"><strong>Account &amp; Cloud Sync</strong><small id="settCloudSyncStatus">Manage your profile &amp; cloud backup</small></div></div>
           <span class="menu-chevron-arrow">›</span>
         </div>
         <div class="profile-menu-row" id="settPagePrefsRow">
@@ -4217,6 +4229,7 @@
 
 <script src="scripts/sq-curriculum-data.js"></script>
 <script src="scripts/sq-i18n.js"></script>
+<script src="scripts/sq-pro-tutor.js"></script>
 <script src="scripts/sq-character-video.js"></script>
 <script src="scripts/sq-engines.js"></script>
 <script src="scripts/sq-ai-coach.js"></script>

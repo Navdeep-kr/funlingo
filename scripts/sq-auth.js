@@ -8,12 +8,14 @@
   const GUEST_VAULT_KEY = 'sq_guest_vault';
 
   const PROGRESS_KEYS = [
-    'sq_user_name', 'sq_user_handle', 'sq_user_bio', 'sq_native_lang', 'sq_target_focus',
+    'sq_user_name', 'sq_user_handle', 'sq_user_bio', 'sq_native_lang', 'sq_target_focus', 'sq_target_langs',
     'sq_user_avatar', 'sq_user_level', 'sq_user_goal', 'sq_daily_xp_goal',
     'sq_user_xp', 'sq_user_gems', 'sq_user_streak', 'sq_last_active_date',
     'sq_xp_history', 'sq_activity_log', 'sq_vocab_mastered', 'sq_vocab_bookmarks',
     'sq_course_bookmarks', 'sq_grammar_completed', 'sq_conv_completed',
-    'sq_course_modules_done', 'sq_tracks_completed', 'sq_track_mastery_badges', 'sq_lesson_quiz_done', 'sq_review_queue', 'sq_quest2_claimed', 'sq_challenge_claimed', 'sq_progress_acc_state'
+    'sq_course_modules_done', 'sq_tracks_completed', 'sq_track_mastery_badges',
+    'sq_lesson_quiz_done', 'sq_review_queue', 'sq_quest2_claimed', 'sq_challenge_claimed',
+    'sq_progress_acc_state', 'sq_video_notes', 'sq_purchases', 'sq_pro_tier'
   ];
 
   const SEC_QUESTIONS = {
@@ -672,8 +674,24 @@
       const activeId = this.getActiveAccountId();
       const accounts = Object.values(reg);
 
-      titleEl.textContent = 'Accounts & Profiles 👥';
+      const sess = window.SpeakQuestCloudSync?.getSession ? window.SpeakQuestCloudSync.getSession() : null;
+      titleEl.textContent = 'Accounts & Cloud Sync ☁️';
       bodyEl.innerHTML = `
+        <div class="sq-sheet-row" style="background:#F5F3FF; border-color:#DDD6FE; flex-direction:column; align-items:stretch; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <p class="sq-sheet-row-title">${sess?.email ? `☁️ Google Cloud Synced` : '📱 On-Device Cloud-Ready Backup'}</p>
+              <p class="sq-sheet-row-sub">${sess?.email ? escapeHtml(sess.email) : 'Connect Google Sign-In to auto-sync streaks, notes &amp; purchases across devices.'}</p>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${sess?.email
+              ? `<button type="button" class="sq-master-toggle-btn completed" id="sheetCloudPushBtn" style="flex:1; padding:8px;">⬆️ Backup Now</button>
+                 <button type="button" class="sq-master-toggle-btn" id="sheetCloudPullBtn" style="flex:1; padding:8px;">⬇️ Restore</button>`
+              : `<button type="button" class="sq-master-toggle-btn completed" id="sheetGoogleOAuthBtn" style="flex:1; padding:8px;">Connect Google Sync</button>`}
+            <button type="button" class="sq-master-toggle-btn" id="sheetCopySyncCodeBtn" style="padding:8px 10px;">📋 Sync Code</button>
+          </div>
+        </div>
         ${accounts.length === 0 ? `<p class="sq-sheet-row-sub" style="margin-bottom:10px;">No saved accounts on this device yet. Create a free account to isolate and track your personal XP &amp; streak!</p>` : accounts.map(a => `
           <div class="sq-sheet-row" style="${a.id === activeId ? 'border-color:#7C3AED; background:#F4EFFE;' : ''}">
             <div>
@@ -690,6 +708,27 @@
           <button type="button" class="sq-master-toggle-btn" id="sheetLoginAccountBtn" style="flex:1; padding:10px; border-color:#7C3AED; color:#7C3AED;">🔑 Log In</button>
         </div>
       `;
+
+      document.getElementById('sheetGoogleOAuthBtn')?.addEventListener('click', async () => {
+        if (!window.SpeakQuestCloudSync) return;
+        const res = await window.SpeakQuestCloudSync.startGoogleOAuth();
+        if (!res.configured) {
+          if (typeof showToast === 'function') showToast('Add SUPABASE_URL & SUPABASE_ANON_KEY on Vercel to enable live Google OAuth — Sync Code works offline!', '☁️');
+        }
+      });
+      document.getElementById('sheetCloudPushBtn')?.addEventListener('click', async () => {
+        const res = await window.SpeakQuestCloudSync?.pushBackup();
+        if (typeof showToast === 'function') showToast(res?.ok ? 'Cloud backup saved! ☁️' : (res?.error || 'Backup failed'), res?.ok ? '✅' : '⚠️');
+      });
+      document.getElementById('sheetCloudPullBtn')?.addEventListener('click', async () => {
+        const res = await window.SpeakQuestCloudSync?.pullBackup();
+        if (typeof showToast === 'function') showToast(res?.ok && res?.found ? 'Restored latest cloud backup! ☁️' : (res?.error || 'No cloud backup found yet'), res?.ok ? '✅' : '⚠️');
+      });
+      document.getElementById('sheetCopySyncCodeBtn')?.addEventListener('click', () => {
+        const code = window.SpeakQuestSyncEngine?.exportCode ? window.SpeakQuestSyncEngine.exportCode() : '';
+        if (code && navigator.clipboard?.writeText) navigator.clipboard.writeText(code).catch(() => {});
+        if (typeof showToast === 'function') showToast('Portable SQ1 Sync Code copied! 📋', '✅');
+      });
 
       bodyEl.querySelectorAll('[data-switch-acct]').forEach(btn => {
         btn.onclick = () => {

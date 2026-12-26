@@ -266,13 +266,14 @@
   const SyncEngine = {
     exportCode() {
       const sqKeys = [
-        'sq_user_name', 'sq_user_avatar', 'sq_user_level', 'sq_user_goal',
+        'sq_user_name', 'sq_user_handle', 'sq_user_bio', 'sq_user_avatar', 'sq_user_level',
+        'sq_user_goal', 'sq_native_lang', 'sq_target_focus', 'sq_target_langs',
         'sq_daily_xp_goal', 'sq_user_xp', 'sq_user_gems', 'sq_user_streak',
-        'sq_xp_history', 'sq_activity_log', 'sq_vocab_mastered', 'sq_vocab_bookmarks',
-        'sq_course_bookmarks', 'sq_grammar_completed', 'sq_conv_completed',
+        'sq_streak_days_map', 'sq_xp_history', 'sq_activity_log', 'sq_vocab_mastered',
+        'sq_vocab_bookmarks', 'sq_course_bookmarks', 'sq_grammar_completed', 'sq_conv_completed',
         'sq_course_modules_done', 'sq_review_queue', 'sq_review_spaced_schedule',
-        'sq_kids_stickers', 'sq_zippy_owned', 'sq_zippy_gear', 'sq_kids_backdrop',
-        'sq_listen_clips_done', 'sq_daily_quest_steps'
+        'sq_listen_clips_done', 'sq_daily_quest_steps', 'sq_video_notes',
+        'sq_purchases', 'sq_pro_tier', 'sq_theme'
       ];
       const data = {};
       sqKeys.forEach(k => {
@@ -590,6 +591,11 @@
     return tips[0];
   }
 
+  function getScenarioData(id) {
+    const proMap = (window.SpeakQuestProScenarios && window.SpeakQuestProScenarios.SCENARIOS) || {};
+    return proMap[id] || SCENARIOS[id] || SCENARIOS.cafe;
+  }
+
   const RoleplayEngine = {
     scenario: 'cafe',
     turn: 0,
@@ -598,7 +604,7 @@
     open(defaultScenario) {
       const modal = document.getElementById('sqRoleplayModal');
       if (!modal) return;
-      if (defaultScenario && SCENARIOS[defaultScenario]) {
+      if (defaultScenario && (SCENARIOS[defaultScenario] || window.SpeakQuestProScenarios?.SCENARIOS?.[defaultScenario])) {
         this.scenario = defaultScenario;
       }
       const sel = document.getElementById('rpScenarioSelect');
@@ -610,7 +616,15 @@
 
       const hasCloudKey = !!(localStorage.getItem('sq_ai_api_key') || '').trim();
       const modeBadge = document.getElementById('rpEngineModeBadge');
-      if (modeBadge) modeBadge.textContent = hasCloudKey ? 'Live Cloud AI + Offline Fallback' : 'Offline Smart Roleplay Coach';
+      if (modeBadge) {
+        const langNow = localStorage.getItem('sq_native_lang') || 'English';
+        modeBadge.textContent = hasCloudKey ? 'Live Cloud AI + Native Coach' : `Smart Voice Tutor (${langNow})`;
+      }
+      if (window.SpeakQuestCloudSync?.getConfig && modeBadge) {
+        window.SpeakQuestCloudSync.getConfig().then(cfg => {
+          if (cfg?.aiConfigured) modeBadge.textContent = '✨ Unlimited Live AI Voice Tutor';
+        }).catch(() => {});
+      }
 
       this.resetConversation();
       modal.classList.add('active');
@@ -627,11 +641,15 @@
     resetConversation() {
       this.turn = 0;
       const lvl = localStorage.getItem('sq_user_level') || 'beginner';
-      const sc = SCENARIOS[this.scenario] || SCENARIOS.cafe;
+      const sc = getScenarioData(this.scenario);
       const opener = sc.openers[lvl] || sc.openers.beginner;
       this.messages = [{ role: 'coach', text: opener }];
       const tipStrip = document.getElementById('rpCoachTipStrip');
       if (tipStrip) tipStrip.style.display = 'none';
+      const natStrip = document.getElementById('rpNativeTipStrip');
+      if (natStrip) natStrip.style.display = 'none';
+      const bandCard = document.getElementById('rpIeltsBandCard');
+      if (bandCard) bandCard.style.display = 'none';
       this.renderMessages();
       speakText(opener);
     },
@@ -671,14 +689,22 @@
         tipStrip.textContent = `💡 Coach Tip: ${tip}`;
       }
 
+      const natStrip = document.getElementById('rpNativeTipStrip');
+      const bandCard = document.getElementById('rpIeltsBandCard');
+      const proMod = window.SpeakQuestProScenarios;
+      const sc = getScenarioData(this.scenario);
+      const lvl = localStorage.getItem('sq_user_level') || 'beginner';
+
+      let reply = null;
+      let nativeExplain = '';
+      let correction = '';
+      let ieltsScores = null;
+
+      // 1. Optional BYO API Key (if user configured one)
       const apiKey = (localStorage.getItem('sq_ai_api_key') || '').trim();
       const endpoint = (localStorage.getItem('sq_ai_endpoint') || 'https://api.openai.com/v1/chat/completions').trim();
-      let reply = null;
-
       if (apiKey && navigator.onLine) {
         try {
-          const lvl = localStorage.getItem('sq_user_level') || 'beginner';
-          const sc = SCENARIOS[this.scenario] || SCENARIOS.cafe;
           const resp = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
@@ -698,9 +724,67 @@
         } catch (e) {}
       }
 
+      // 2. Managed Vercel /api/ai-tutor + Native-Language Explainer + Exam Simulator
+      if (proMod?.TutorClient) {
+        const res = await proMod.TutorClient.requestReply({
+          scenario: this.scenario,
+          scenarioTitle: sc.title,
+          level: lvl,
+          history: this.messages.slice(-8),
+          userText: clean,
+          turn: this.turn
+        });
+        if (!reply && res.reply) reply = res.reply;
+        if (res.tip && tipStrip) tipStrip.textContent = `💡 Coach Tip: ${res.tip}`;
+        correction = res.correction || '';
+        nativeExplain = res.nativeExplanation || '';
+        ieltsScores = res.ieltsScores || null;
+        if (res.source === 'live-server') {
+          const modeBadge = document.getElementById('rpEngineModeBadge');
+          if (modeBadge) modeBadge.textContent = '✨ Live AI Voice Tutor';
+        }
+      }
+
       if (!reply) {
-        reply = buildContextualReply(this.scenario, clean, this.turn);
-        this.turn++;
+        if (proMod?.SCENARIOS?.[this.scenario]) {
+          reply = proMod.SCENARIOS[this.scenario].followups[this.turn % proMod.SCENARIOS[this.scenario].followups.length];
+        } else {
+          reply = buildContextualReply(this.scenario, clean, this.turn);
+        }
+      }
+      this.turn++;
+
+      if (natStrip) {
+        const uiLang = localStorage.getItem('sq_native_lang') || 'English';
+        const parts = [];
+        if (correction) parts.push(`✨ Better phrasing: "${correction}"`);
+        if (nativeExplain) parts.push(`🌐 ${uiLang}: ${nativeExplain}`);
+        if (parts.length) {
+          natStrip.style.display = 'block';
+          natStrip.innerHTML = parts.map(p => `<div>${escapeHtml(p)}</div>`).join('');
+        } else {
+          natStrip.style.display = 'none';
+        }
+      }
+
+      if (bandCard) {
+        if (ieltsScores) {
+          bandCard.style.display = 'block';
+          bandCard.innerHTML = `
+            <div class="sq-rp-ielts-top">
+              <span>🎓 Live Interview / IELTS Estimate</span>
+              <span>Band ${ieltsScores.overall}</span>
+            </div>
+            <div class="sq-rp-ielts-grid">
+              <div><strong>${ieltsScores.fluency}</strong>Fluency</div>
+              <div><strong>${ieltsScores.lexical}</strong>Lexical</div>
+              <div><strong>${ieltsScores.grammar}</strong>Grammar</div>
+              <div><strong>${ieltsScores.pronunciation}</strong>Clarity</div>
+            </div>
+          `;
+        } else {
+          bandCard.style.display = 'none';
+        }
       }
 
       this.messages.push({ role: 'coach', text: reply });
@@ -756,7 +840,8 @@
     const rpSuggest = document.getElementById('rpSuggestBtn');
     if (rpSuggest) {
       rpSuggest.onclick = () => {
-        const list = SUGGESTED_REPLIES[RoleplayEngine.scenario] || SUGGESTED_REPLIES.free;
+        const proSug = window.SpeakQuestProScenarios?.SCENARIOS?.[RoleplayEngine.scenario]?.suggestions;
+        const list = proSug || SUGGESTED_REPLIES[RoleplayEngine.scenario] || SUGGESTED_REPLIES.free;
         const idx = RoleplayEngine.turn % list.length;
         const suggestion = list[idx];
         if (rpInput) {
